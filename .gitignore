@@ -7,8 +7,8 @@
 *.pyc
 __pycache__/
 local_settings.py
-db.sqlite3
-db.sqlite3-journal
+*.sqlite3
+*.sqlite3-journal
 media
 
 # If your build process includes running collectstatic, then you probably don't need or want to include staticfiles/
@@ -69,7 +69,8 @@ coverage.xml
 cover/
 
 # Translations
-*.mo
+# Don't ignore .mo files, as they contain the compiled translations used by Django
+#*.mo
 
 # Django stuff:
 
