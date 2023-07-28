@@ -2,6 +2,8 @@ from pathlib import Path
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+REPO_DIR = BASE_DIR.parent
+TESTS_DIR = BASE_DIR
 
 
 # SECURITY WARNING: Keep the secret key used in production secret!
@@ -16,6 +18,11 @@ ALLOWED_HOSTS = []
 # Application definition
 
 INSTALLED_APPS = [
+    # App used for things regarding the whole project or across other apps
+    # (Should be listed first, to be able to override things like management commands)
+    'SkyCalc.apps.SkyCalcConfig',
+
+    # Built-in Django apps
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -62,7 +69,7 @@ WSGI_APPLICATION = 'SkyCalc.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+        'NAME': REPO_DIR / 'db.sqlite3',
     }
 }
 
