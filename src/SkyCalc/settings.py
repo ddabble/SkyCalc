@@ -1,3 +1,4 @@
+from importlib.util import find_spec
 from pathlib import Path
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -46,6 +47,9 @@ CSRF_COOKIE_SECURE = COOKIE_SECURE
 LANGUAGE_COOKIE_SECURE = COOKIE_SECURE
 
 
+# The call to `find_spec()` returns something other than `None` only if `django-debug-toolbar` is installed
+USE_DEBUG_TOOLBAR = DEBUG and find_spec('debug_toolbar') is not None  # (Custom setting)
+
 # Application definition
 
 INSTALLED_APPS = [
@@ -65,9 +69,13 @@ INSTALLED_APPS = [
     # See this page for a list of all management commands:
     # https://django-extensions.readthedocs.io/en/latest/command_extensions.html
     'django_extensions',
+
+    *(['debug_toolbar'] if USE_DEBUG_TOOLBAR else []),
 ]
 
 MIDDLEWARE = [
+    *(['debug_toolbar.middleware.DebugToolbarMiddleware'] if USE_DEBUG_TOOLBAR else []),
+
     # (See hints for ordering at https://docs.djangoproject.com/en/stable/ref/middleware/#middleware-ordering)
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
@@ -165,6 +173,27 @@ MEDIA_URL = '/media/'
 # https://docs.djangoproject.com/en/stable/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+
+if USE_DEBUG_TOOLBAR:
+    DEBUG_TOOLBAR_CONFIG = {
+        'RENDER_PANELS': False,
+        'DISABLE_PANELS': {
+            # 'debug_toolbar.panels.history.HistoryPanel',
+            'debug_toolbar.panels.versions.VersionsPanel',
+            # 'debug_toolbar.panels.timer.TimerPanel',
+            # 'debug_toolbar.panels.settings.SettingsPanel',
+            # 'debug_toolbar.panels.headers.HeadersPanel',
+            # 'debug_toolbar.panels.request.RequestPanel',
+            'debug_toolbar.panels.sql.SQLPanel',
+            'debug_toolbar.panels.staticfiles.StaticFilesPanel',
+            'debug_toolbar.panels.templates.TemplatesPanel',
+            'debug_toolbar.panels.cache.CachePanel',
+            'debug_toolbar.panels.signals.SignalsPanel',
+            'debug_toolbar.panels.redirects.RedirectsPanel',
+            'debug_toolbar.panels.profiling.ProfilingPanel',
+        },
+    }
 
 
 # See https://docs.djangoproject.com/en/stable/topics/logging/ for
