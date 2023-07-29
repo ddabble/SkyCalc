@@ -12,7 +12,38 @@ SECRET_KEY = "django-insecure-s52r086bt*@qv@op_6=b#4aj36zieyo=8pb%5*s7f$!v99v&&2
 # SECURITY WARNING: Don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+# SECURITY WARNING: These must be changed in production!
+ALLOWED_HOSTS = ['*']
+INTERNAL_IPS = ['127.0.0.1']
+
+# Whether to enforce HTTP Strict Transport Security
+# (see https://docs.djangoproject.com/en/stable/ref/middleware/#http-strict-transport-security);
+# the value of this determines whether to set some HSTS settings below
+# SECURITY WARNING: This should be set to `True` in production!
+ENFORCE_HSTS = False  # (Custom setting)
+
+# The `SESSION_COOKIE_SECURE`, `CSRF_COOKIE_SECURE` and `LANGUAGE_COOKIE_SECURE` will be set to this value
+# SECURITY WARNING: This should be set to `True` in production!
+COOKIE_SECURE = False  # (Custom setting)
+
+# Set local settings
+try:
+    from .local_settings import *
+except ImportError:
+    pass
+
+
+if ENFORCE_HSTS:
+    SECURE_HSTS_SECONDS = 63072000  # 2 years
+    # SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+    SECURE_HSTS_PRELOAD = True  # See https://hstspreload.org/
+
+# Whether browsers may ensure that the session cookie is only sent under an HTTPS connection
+SESSION_COOKIE_SECURE = COOKIE_SECURE
+# Whether browsers may ensure that the CSRF cookie is only sent under an HTTPS connection
+CSRF_COOKIE_SECURE = COOKIE_SECURE
+# Whether browsers may ensure that the language cookie is only sent under an HTTPS connection
+LANGUAGE_COOKIE_SECURE = COOKIE_SECURE
 
 
 # Application definition
@@ -59,6 +90,8 @@ TEMPLATES = [
         },
     },
 ]
+# TODO: should be removed when upgrading to Django 5.0 (see https://docs.djangoproject.com/en/4.1/releases/4.1/#forms)
+FORM_RENDERER = 'django.forms.renderers.DjangoDivFormRenderer'
 
 WSGI_APPLICATION = 'SkyCalc.wsgi.application'
 
@@ -108,9 +141,83 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/stable/howto/static-files/
 
+STATIC_ROOT = REPO_DIR.parent / 'static'
 STATIC_URL = 'static/'
+
+# ManifestStaticFilesStorage appends every static file's MD5 hash to its filename,
+# which avoids waiting for browsers' cache to update if a file's contents change
+STATICFILES_STORAGE = 'django.contrib.staticfiles.storage.ManifestStaticFilesStorage'
+
+# User-uploaded files
+# https://docs.djangoproject.com/en/stable/howto/static-files/#serving-files-uploaded-by-a-user-during-development
+
+MEDIA_ROOT = REPO_DIR.parent / 'media'
+MEDIA_URL = '/media/'
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/stable/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+
+# See https://docs.djangoproject.com/en/stable/topics/logging/ for
+# more details on how to customize your logging configuration.
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'formatters': {
+        'standard': {
+            'format': "{message}",
+            'style': '{',
+        },
+        'verbose': {
+            'format': "{levelname}\t| {name}\t|\t{message}",
+            'style': '{',
+        },
+    },
+    'filters': {
+        'require_debug_false': {
+            '()': 'django.utils.log.RequireDebugFalse',
+        },
+        'require_debug_true': {
+            '()': 'django.utils.log.RequireDebugTrue',
+        },
+    },
+    'handlers': {
+        'mail_admins': {
+            'level': 'ERROR',
+            'filters': ['require_debug_false'],
+            'class': 'django.utils.log.AdminEmailHandler',
+        },
+        'console': {
+            'level': 'DEBUG',
+            'class': 'logging.StreamHandler',
+            'formatter': 'standard',
+        },
+    },
+    'loggers': {
+        'django': {
+            'handlers': ['console'],
+            'level': 'DEBUG',
+            'propagate': True,
+        },
+        'django.request': {
+            'handlers': ['mail_admins'],
+            'level': 'ERROR',
+            'propagate': True,
+        },
+        **{
+            f'django.{disabled_logger_name}': {'propagate': False}
+            for disabled_logger_name in ['db', 'template', 'utils']
+        },
+    },
+}
+
+"""
+Uncomment to print all database queries to the console;
+useful for checking e.g. that a request doesn't query the database more times than necessary.
+"""
+# LOGGING['loggers']['django.db'] = {
+#     'level': 'DEBUG',
+#     'propagate': True,
+# }
