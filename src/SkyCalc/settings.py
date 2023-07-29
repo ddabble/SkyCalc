@@ -60,6 +60,11 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+
+    # Contains a lot of useful management commands, but is not strictly necessary for the project.
+    # See this page for a list of all management commands:
+    # https://django-extensions.readthedocs.io/en/latest/command_extensions.html
+    'django_extensions',
 ]
 
 MIDDLEWARE = [
