@@ -27,6 +27,8 @@ ENFORCE_HSTS = False  # (Custom setting)
 # SECURITY WARNING: This should be set to `True` in production!
 COOKIE_SECURE = False  # (Custom setting)
 
+ITEMS_API_URL = "https://api.hypixel.net/resources/skyblock/items"  # (Custom setting)
+
 # Set local settings
 try:
     from .local_settings import *
@@ -65,12 +67,26 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
 
+    # Third-party packages
+    'simple_history',
+
+    # Project apps, listed alphabetically
+    'item',
+    'minion',
+    'user',
+
+    'util',
+
     # Contains a lot of useful management commands, but is not strictly necessary for the project.
     # See this page for a list of all management commands:
     # https://django-extensions.readthedocs.io/en/latest/command_extensions.html
     'django_extensions',
 
     *(['debug_toolbar'] if USE_DEBUG_TOOLBAR else []),
+
+    # Should be placed last, "to ensure that exceptions inside other apps' signal handlers do not affect the integrity
+    # of file deletions within transactions" (from https://github.com/un1t/django-cleanup/tree/8.0.0#configuration)
+    # 'django_cleanup.apps.CleanupConfig',
 ]
 
 MIDDLEWARE = [
@@ -84,6 +100,8 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+
+    'simple_history.middleware.HistoryRequestMiddleware',
 ]
 
 ROOT_URLCONF = 'SkyCalc.urls'
@@ -173,6 +191,9 @@ MEDIA_URL = '/media/'
 # https://docs.djangoproject.com/en/stable/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+# See https://django-simple-history.readthedocs.io/en/stable/historical_model.html#filefield-as-a-charfield
+SIMPLE_HISTORY_FILEFIELD_TO_CHARFIELD = True
 
 
 if USE_DEBUG_TOOLBAR:

@@ -3,9 +3,16 @@ from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
 
+from . import views
+
 
 urlpatterns = [
     *static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT),  # For development only; Nginx is used in production
+
+    path("", views.IndexView.as_view(), name='index'),
+
+    path("items/", include('item.urls')),
+    path("minions/", include('minion.urls')),
 
     path("admin/", admin.site.urls),
 ]

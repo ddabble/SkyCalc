@@ -1,0 +1,13 @@
+html, body {
+    height: 100%;
+    min-width: 320px;
+    font-size: 16px;
+    font-family: system-ui !important;
+    background-color: #121212; /* The value of the Django admin dark theme's `--body-bg` variable */
+    color: #E0E0E0; /* The value of the Django admin dark theme's `--body-quiet-color` variable */
+}
+
+.object-link-list a,
+a.item-link {
+    text-decoration: none;
+}

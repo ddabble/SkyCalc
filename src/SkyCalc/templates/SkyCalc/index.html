@@ -1,0 +1,33 @@
+{% extends 'SkyCalc/base.html' %}
+{% load static %}
+
+
+{% block extra_head %}
+    <link rel="stylesheet" href="{% static 'SkyCalc/css/index.css' %}"/>
+{% endblock extra_head %}
+
+{% block body %}
+
+    {% if user_can_update_items_from_api %}
+        <h3>Update items from Hypixel's API</h3>
+        <form method="POST" action="{% url 'update_items_from_API' %}">
+            {% csrf_token %}
+            <input type="submit" value="Click to update"/>
+        </form>
+    {% endif %}
+
+    {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+                {{ message }}
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    Link to minion calc
+
+    Display currently best minion fuel
+
+    Display currently best composter material
+
+{% endblock body %}
