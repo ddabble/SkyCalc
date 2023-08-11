@@ -8,7 +8,7 @@ from django.utils.safestring import mark_safe
 from util import html_utils
 from util.admin_utils import link_to_admin_change_form, list_filter_factory
 from util.color_utils import MinecraftColor
-from util.misc_utils import get_attrs
+from util.misc_utils import format_num_str, get_attrs
 from util.templatetags.html_tags import colored_text
 from .forms import ItemForm
 from .models import Item, ItemCategory, ItemTier, Material, Recipe, RecipeItem
@@ -207,8 +207,12 @@ class RecipeAdmin(admin.ModelAdmin):
     list_display = ['__str__', 'get_input_items', 'get_output_item', 'num_output_items', 'compacting']
     list_filter = [
         'compacting',
-        'input_items__tier', ('input_items__category', admin.RelatedOnlyFieldListFilter),
-        'output_item__tier', ('output_item__category', admin.RelatedOnlyFieldListFilter),
+        'input_items_through__num_items',
+        'num_output_items',
+        'input_items__tier',
+        'output_item__tier',
+        ('input_items__category', admin.RelatedOnlyFieldListFilter),
+        ('output_item__category', admin.RelatedOnlyFieldListFilter),
     ]
     search_fields = [
         'input_items__id', 'input_items__name',
@@ -222,10 +226,10 @@ class RecipeAdmin(admin.ModelAdmin):
     def get_input_items(self, recipe: Recipe):
         item_num_strings = [
             mark_safe(f"""
-                {colored_text(f"{recipe_item.num_items}x", MinecraftColor.GREEN.value)}
+                {colored_text(format_num_str(recipe_item.num_items), MinecraftColor.GREEN.value)}
                 {item_text(recipe_item.item, admin_link=True)}
             """)
-            for recipe_item in recipe.input_recipe_items.all()
+            for recipe_item in recipe.input_items_through.all()
         ]
         return html_utils.block_join(item_num_strings, sep="<b>&bull;</b>")
 
@@ -238,7 +242,7 @@ class RecipeAdmin(admin.ModelAdmin):
             super().get_queryset(request)
             .select_related('output_item__tier')
             .prefetch_related(
-                'input_items__tier', 'input_recipe_items__item__tier',
+                'input_items__tier', 'input_items_through__item__tier',
             )
         )
 

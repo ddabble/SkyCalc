@@ -2,13 +2,15 @@ from abc import ABC
 
 from django.db.models import Model
 
-from item.caching import CacheStruct, MaterialStruct
 from item.models import Item, ItemCategory, ItemTier, Material
 from minion.models import Minion, MinionType
 from util.material_utils import convert_rgb_to_hex
+from util.model_utils import update_if_different
+from .caching import LazyCacheStruct, MaterialStruct
 
 
-def deserialize_and_update_items(decoded_json_response: dict) -> tuple[list[Model], list[Model]]:
+def deserialize_and_update_items(decoded_json_response: dict,
+                                 *, caches: LazyCacheStruct) -> tuple[list[Model], list[Model]]:
     """
     Deserializes the response from `Hypixel's items API <https://api.hypixel.net/resources/skyblock/items>`_
     by creating/updating model objects based on the contents.
@@ -17,8 +19,6 @@ def deserialize_and_update_items(decoded_json_response: dict) -> tuple[list[Mode
     """
     created: list[Model] = []
     updated: list[Model] = []
-
-    caches = CacheStruct.with_populated_caches()
 
     for item_dict in decoded_json_response['items']:
         item_deserializer = ItemDeserializer(item_dict, caches=caches)
@@ -35,7 +35,7 @@ def deserialize_and_update_items(decoded_json_response: dict) -> tuple[list[Mode
 
 
 class ModelDeserializer(ABC):
-    def __init__(self, *, caches: CacheStruct):
+    def __init__(self, *, caches: LazyCacheStruct):
         self.caches = caches
         self.created: list[Model] = []
         self.updated: list[Model] = []
@@ -43,7 +43,7 @@ class ModelDeserializer(ABC):
 
 class ItemDeserializer(ModelDeserializer):
 
-    def __init__(self, item_dict: dict, *, caches: CacheStruct):
+    def __init__(self, item_dict: dict, *, caches: LazyCacheStruct):
         super().__init__(caches=caches)
 
         self.id = item_dict.pop('id')
@@ -73,6 +73,7 @@ class ItemDeserializer(ModelDeserializer):
         item_tier = self.caches.tier.get(name=tier)
         if not item_tier:
             item_tier = ItemTier.objects.create(name=tier)
+            self.caches.tier.update(item_tier)
             self.created.append(item_tier)
         return item_tier
 
@@ -85,6 +86,7 @@ class ItemDeserializer(ModelDeserializer):
         item_category = self.caches.category.get(name=category)
         if not item_category:
             item_category = ItemCategory.objects.create(name=category)
+            self.caches.category.update(item_category)
             self.created.append(item_category)
         return item_category
 
@@ -111,6 +113,7 @@ class ItemDeserializer(ModelDeserializer):
                 color_code=material_struct.color_code,
                 skull_skin=material_struct.skull_skin,
             )
+            self.caches.material.update(item_material)
             self.created.append(item_material)
         return item_material
 
@@ -124,16 +127,15 @@ class ItemDeserializer(ModelDeserializer):
             # A created item will necessarily be changed
             created = changed = True
 
-        for field_name in field_names:
-            new_value = getattr(self, field_name)
-            if new_value != getattr(item, field_name, None):
-                setattr(item, field_name, new_value)
-                changed = True
+        new_fields = {field_name: getattr(self, field_name) for field_name in field_names}
+        if update_if_different(item, **new_fields):
+            changed = True
 
         if changed:
             item.save()
             # A created item has necessarily been changed
             if created:
+                self.caches.item.update(item)
                 self.created.append(item)
             else:
                 self.updated.append(item)
@@ -142,7 +144,7 @@ class ItemDeserializer(ModelDeserializer):
 
 class MinionDeserializer(ModelDeserializer):
 
-    def __init__(self, deserialized_item: Item, *, caches: CacheStruct):
+    def __init__(self, deserialized_item: Item, *, caches: LazyCacheStruct):
         super().__init__(caches=caches)
 
         self.item = deserialized_item
@@ -157,17 +159,9 @@ class MinionDeserializer(ModelDeserializer):
             return None
         generator_tier = self.extra_data['generator_tier']
 
-        minion: Minion | None = getattr(self.item, 'minion', None)
+        minion = self.caches.minion.get(type=minion_type, tier=generator_tier)
         if minion:
-            updated = False
-            if minion.type != minion_type:
-                minion.type = minion_type
-                updated = True
-            if minion.tier != generator_tier:
-                minion.tier = generator_tier
-                updated = True
-            if updated:
-                minion.save()
+            if update_if_different(minion, type=minion_type, tier=generator_tier):
                 self.updated.append(minion)
         else:
             minion = Minion.objects.create(
@@ -175,6 +169,7 @@ class MinionDeserializer(ModelDeserializer):
                 type=minion_type,
                 tier=generator_tier,
             )
+            self.caches.minion.update(minion)
             self.created.append(minion)
         return minion
 
@@ -186,9 +181,7 @@ class MinionDeserializer(ModelDeserializer):
 
         minion_type = self.caches.minion_type.get(id=generator)
         if minion_type:
-            if minion_type.name != name:
-                minion_type.name = name
-                minion_type.save()
+            if update_if_different(minion_type, name=name):
                 self.updated.append(minion_type)
         else:
             minion_type = MinionType.objects.create(

@@ -27,7 +27,8 @@ ENFORCE_HSTS = False  # (Custom setting)
 # SECURITY WARNING: This should be set to `True` in production!
 COOKIE_SECURE = False  # (Custom setting)
 
-ITEMS_API_URL = "https://api.hypixel.net/resources/skyblock/items"  # (Custom setting)
+HYPIXEL_ITEMS_API_URL = "https://api.hypixel.net/resources/skyblock/items"  # (Custom setting)
+WIKI_MINION_DATA_URL = "https://hypixel-skyblock.fandom.com/wiki/Module:Minion/Data"  # (Custom setting)
 
 # Set local settings
 try:

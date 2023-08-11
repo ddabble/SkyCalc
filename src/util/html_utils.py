@@ -2,14 +2,14 @@ from collections.abc import Sequence
 
 from django.db.models import QuerySet
 from django.utils.html import escape, format_html_join
-from django.utils.safestring import mark_safe
+from django.utils.safestring import SafeString, mark_safe
 
 
 # Code based on
 # https://github.com/MAKENTNU/web/blob/a90ac79f5756721c9a3864658a87fa62633dbc6c/src/util/html_utils.py#L35-L53
-def block_join(object_collection: Sequence | QuerySet, sep="<b>&bull;</b>", multiline=True):
+def block_join(object_collection: Sequence | QuerySet, sep="<b>&bull;</b>", multiline=True) -> SafeString:
     if len(object_collection) == 0:
-        return ""
+        return mark_safe("")
 
     tag = '<div style="display: inline-block; white-space: nowrap;">'
     if multiline:

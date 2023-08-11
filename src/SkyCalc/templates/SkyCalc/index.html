@@ -8,9 +8,21 @@
 
 {% block body %}
 
-    {% if user_can_update_items_from_api %}
+    {% if user_can_update_items_from_hypixel %}
         <h3>Update items from Hypixel's API</h3>
-        <form method="POST" action="{% url 'update_items_from_API' %}">
+        <form method="POST" action="{% url 'update_items_from_hypixel' %}">
+            {% csrf_token %}
+            <input type="submit" value="Click to update"/>
+        </form>
+    {% endif %}
+    {% if user_can_update_items_from_wiki %}
+        <h3>
+            Update items from
+            <a href="https://hypixel-skyblock.fandom.com/wiki/Hypixel_SkyBlock_Wiki" target="_blank">
+                the unofficial SkyBlock wiki
+            </a>
+        </h3>
+        <form method="POST" action="{% url 'update_items_from_wiki' %}">
             {% csrf_token %}
             <input type="submit" value="Click to update"/>
         </form>
@@ -24,10 +36,12 @@
         </div>
     {% endif %}
 
+    <br/>
+    <br/>
     Link to minion calc
-
+    <br/>
     Display currently best minion fuel
-
+    <br/>
     Display currently best composter material
 
 {% endblock body %}

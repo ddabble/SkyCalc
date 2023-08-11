@@ -6,6 +6,7 @@ from django.db import models
 from roman import toRoman
 
 from item.models import Item, ItemConversionBase, ItemConversionThroughBase
+from util.admin_utils import url_to_admin_change_form
 from util.datetime_utils import verbosify_duration
 
 
@@ -24,6 +25,9 @@ class MinionType(models.Model):
     def __str__(self):
         return self.name
 
+    def get_absolute_url(self):
+        return url_to_admin_change_form(self)
+
     @staticmethod
     def get_name_from_item_name(item_name: str) -> str:
         tier_regex = re.compile(r" [IVX]+$")
@@ -33,13 +37,16 @@ class MinionType(models.Model):
 
 
 class MinionProductionItem(ItemConversionThroughBase):
+    num_items = ItemConversionThroughBase.get_num_items_field(
+        field=models.FloatField,
+    )
     item = ItemConversionThroughBase.get_item_field(
-        related_name='minion_item_productions',
+        related_name='minion_types_produced_by_through',
     )
     minion_type = models.ForeignKey(
         to=MinionType,
         on_delete=models.CASCADE,
-        related_name='minion_production_items',
+        related_name='production_items_through',
         verbose_name="minion type",
     )
 
@@ -47,6 +54,12 @@ class MinionProductionItem(ItemConversionThroughBase):
         constraints = (
             models.UniqueConstraint(fields=('item', 'minion_type'), name="%(class)s_unique_item_per_minion_type"),
         )
+
+    def __str__(self):
+        return f"{self.num_items_string} produced by {self.minion_type}"
+
+    def get_absolute_url(self):
+        return url_to_admin_change_form(self.minion_type)
 
 
 class Minion(models.Model):
@@ -88,6 +101,9 @@ class Minion(models.Model):
     def cooldown_display(self):
         return f"{self.cooldown_seconds}s"
 
+    def get_absolute_url(self):
+        return url_to_admin_change_form(self)
+
 
 class MinionItemType(models.Model):
     name = models.CharField(max_length=100, unique=True, verbose_name="name")
@@ -116,6 +132,9 @@ class MinionItemType(models.Model):
     def __str__(self):
         return self.name
 
+    def get_absolute_url(self):
+        return url_to_admin_change_form(self)
+
     # def apply_effects(self, minion, existing_generated_items, ...)
 
 
@@ -132,54 +151,70 @@ class MinionItem(models.Model):
         to=MinionItemType,
         related_name='minion_items',
         verbose_name="types",
-        help_text="Only one type is normally selected.",
+        help_text="Only one type is normally selected. However, items like the Dwarven Super Compactor would naturally"
+                  " select e.g. Smelter *and* Super Compactor.",
     )
+
+    def __str__(self):
+        return f"{self.item_ptr} [{self.__class__.__name__}]"
+
+    def get_absolute_url(self):
+        return url_to_admin_change_form(self)
 
 
 class MinionItemConversion(ItemConversionBase):
     """
-    Practically the same as :class:`item.models.Recipe`, but connected to a specific :class:`MinionItemType`.
+    Practically the same as :class:`item.models.Recipe`, but represents a conversion a minion does (through a
+    :class:`MinionItem` of a specific :class:`MinionItemType`) of one or more items to another item.
 
-    E.g. converting iron ores to iron ingots for a "Smelter" ``MinionItemType``.
+    E.g. converting iron ores to iron ingots for a "Smelter" ``MinionItemType``,
+    or converting *nothing* to diamonds (i.e. generating diamonds) for a "Diamond Spreading" ``MinionItemType``.
     """
+    input_items = ItemConversionBase.get_input_items_field(
+        through='MinionItemConversionInput',
+        related_name='minion_item_conversions_this_is_an_input_for',
+        help_text="Only one item is normally selected. If none are selected, a minion will produce the output item(s)"
+                  " without needing any input items to convert - which is e.g. the case for the Diamond Spreading.",
+    )
+    num_output_items = ItemConversionBase.get_num_output_items_field(
+        field=models.FloatField,
+    )
+    output_item = ItemConversionBase.get_output_item_field(
+        related_name='minion_item_conversions_this_is_an_output_for',
+    )
     for_minion_item_type = models.ForeignKey(
         to=MinionItemType,
         on_delete=models.CASCADE,
         related_name='item_conversions',
         verbose_name="for minion item type",
     )
-    input_items = ItemConversionBase.get_input_items_field(
-        through='MinionItemConversionThrough',
-        related_name='minion_item_conversions_this_is_an_input_for',
+
+
+class MinionItemConversionInput(ItemConversionThroughBase):
+    num_items = ItemConversionThroughBase.get_num_items_field(
+        field=models.IntegerField,
     )
-    output_item = ItemConversionBase.get_output_item_field(
-        related_name='minion_item_conversions_this_is_an_output_for',
-    )
-
-    @property
-    def input_items__through(self) -> models.QuerySet['MinionItemConversionThrough']:
-        return self.input_item_through_objs
-
-
-class MinionItemConversionThrough(ItemConversionThroughBase):
     item = ItemConversionThroughBase.get_item_field(
-        related_name='minion_item_conversion_through_objs',
+        related_name='minion_item_conversions_this_is_an_input_for_through',
     )
     item_conversion = models.ForeignKey(
         to=MinionItemConversion,
         on_delete=models.CASCADE,
-        related_name='input_item_through_objs',
+        related_name='input_items_through',
         verbose_name="minion item conversion",
     )
 
     class Meta:
         constraints = (
-            models.UniqueConstraint(fields=('item', 'minion_item_conversion'),
+            models.UniqueConstraint(fields=('item', 'item_conversion'),
                                     name="%(class)s_unique_item_per_item_conversion"),
         )
 
     def __str__(self):
         return f"{self.num_items_string} for the item conversion {self.item_conversion}"
+
+    def get_absolute_url(self):
+        return url_to_admin_change_form(self.item_conversion)
 
 
 class MinionItemComponent(models.Model):
@@ -189,55 +224,20 @@ class MinionItemComponent(models.Model):
     class Meta:
         abstract = True
 
+    def __str__(self):
+        return f"{self.item_ptr} [{self.__class__.__name__}]"
+
+    def get_absolute_url(self):
+        return url_to_admin_change_form(self)
+
     @staticmethod
-    def get_item_ptr_field(*, one_to_one=True, related_name: str):
-        related_field = models.OneToOneField if one_to_one else models.ForeignKey
-        return related_field(
-            primary_key=one_to_one,
+    def get_item_ptr_field(*, related_name: str) -> models.OneToOneField:
+        return models.OneToOneField(
+            primary_key=True,
             to=MinionItem,
             on_delete=models.CASCADE,
             related_name=related_name,
             verbose_name="item pointer",
-        )
-
-
-class MinionItemConverterComponent(MinionItemComponent):
-    item_ptr = MinionItemComponent.get_item_ptr_field(
-        one_to_one=False,
-        related_name='item_converters',
-    )
-    input_items = models.ManyToManyField(
-        to=Item,
-        through='MinionItemConversionInput',
-        related_name='item_converters_this_is_an_input_for',
-        verbose_name="input items",
-        help_text="Only one item is normally selected. If none are selected, the minion will produce the output item(s)"
-                  " without needing any input items to convert - which is e.g. used for the Diamond Spreading.",
-    )
-    output_item = models.ForeignKey(
-        to=Item,
-        on_delete=models.CASCADE,
-        related_name='item_converters_this_is_an_output_for',
-        verbose_name="output item",
-    )
-    num_output_items = models.IntegerField(validators=[MinValueValidator(1), MaxValueValidator(64)],
-                                           verbose_name="number of output items")
-
-
-class MinionItemConversionInput(ItemConversionThroughBase):
-    item = ItemConversionThroughBase.get_item_field(
-        related_name='minion_item_conversion_inputs',
-    )
-    item_converter = models.ForeignKey(
-        to=MinionItemConverterComponent,
-        on_delete=models.CASCADE,
-        related_name='minion_item_conversion_inputs',
-        verbose_name="minion item converter component",
-    )
-
-    class Meta:
-        constraints = (
-            models.UniqueConstraint(fields=('item', 'item_converter'), name="%(class)s_unique_item_per_item_converter"),
         )
 
 

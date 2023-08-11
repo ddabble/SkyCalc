@@ -4,5 +4,6 @@ from . import views
 
 
 urlpatterns = [
-    path("update-from-api", views.UpdateItemsFromAPIView.as_view(), name='update_items_from_API'),
+    path("update-from-hypixel/", views.UpdateItemsFromHypixelAPIView.as_view(), name='update_items_from_hypixel'),
+    path("update-from-wiki/", views.UpdateItemsFromWikiView.as_view(), name='update_items_from_wiki'),
 ]

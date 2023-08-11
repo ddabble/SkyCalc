@@ -1,4 +1,5 @@
 import json
+from abc import ABC, abstractmethod
 from urllib.request import urlopen
 
 from django.conf import settings
@@ -6,39 +7,26 @@ from django.contrib import messages
 from django.contrib.auth.mixins import PermissionRequiredMixin
 from django.db.models import Model
 from django.shortcuts import redirect
-from django.utils.safestring import mark_safe
+from django.urls import NoReverseMatch
+from django.utils.safestring import SafeString, mark_safe
 from django.views import View
 
-from SkyCalc.deserializers import deserialize_and_update_items
+from SkyCalc.deserializers import hypixel, wiki
+from SkyCalc.deserializers.caching import LazyCacheStruct
 from user.models import User
-from util.admin_utils import link_to_admin_change_form
+from util.templatetags.html_tags import anchor_tag
 from .models import Item
 from .templatetags.item_tags import item_text, tier_colored_text
 
 
-class UpdateItemsFromAPIView(PermissionRequiredMixin, View):
-    permission_required = (
-        'item.add_item', 'item.change_item',
-        'item.add_itemtier', 'item.change_itemtier',
-        'item.add_itemcategory', 'item.change_itemcategory',
-        'item.add_material', 'item.change_material',
-    )
+class UpdateItemsFromAPIBaseView(PermissionRequiredMixin, View, ABC):
 
     def has_permission(self):
         return self.user_has_permission(self.request.user)
 
+    @abstractmethod
     def post(self, request, *args, **kwargs):
-        # with urlopen(settings.ITEMS_API_URL) as file_response:
-        #     json_response = file_response.read().decode()
-        # decoded_json_response = json.loads(json_response)
-        # created, updated = deserialize_and_update_items(decoded_json_response)
-        #
-        # self.add_objects_message(created, "created", request)
-        # self.add_objects_message(updated, "updated", request)
-        from SkyCalc import asdf
-        asdf.parse_minion_data()
-
-        return redirect('index')
+        ...
 
     @classmethod
     def add_objects_message(cls, objects: list[Model], verb: str, request):
@@ -60,19 +48,91 @@ class UpdateItemsFromAPIView(PermissionRequiredMixin, View):
             {contents_html or ""}
         """))
 
-    @staticmethod
-    def get_object_links(objects: list[Model]):
+    @classmethod
+    def get_object_links(cls, objects: list[Model]) -> list[SafeString]:
         links = []
         for obj in objects:
-            if isinstance(obj, Item):
-                link = item_text(obj, admin_link=True)
-            elif item := (getattr(obj, 'item', None) or getattr(obj, 'item_ptr', None)):
-                link = link_to_admin_change_form(obj, text=tier_colored_text(obj, item.tier))
-            else:
-                link = link_to_admin_change_form(obj)
+            try:
+                link = cls.get_object_link(obj)
+            except NoReverseMatch:
+                error_message = f'<small>(no link found)</small>'
+                link = mark_safe(f"{obj} {error_message}")
+            except Exception as e:
+                error_message = f'<span style="color: red;">{e}</span>'
+                link = mark_safe(f"{obj} ({error_message})")
             links.append(link)
         return links
 
+    @staticmethod
+    def get_object_link(obj: Model) -> SafeString:
+        if isinstance(obj, Item):
+            text = item_text(obj)
+        elif item := (getattr(obj, 'item', None) or getattr(obj, 'item_ptr', None)):
+            # Try to get an item-colored text, if possible
+            # noinspection PyBroadException
+            try:
+                text = tier_colored_text(obj, item.tier)
+            except Exception:
+                text = str(obj)
+        else:
+            text = str(obj)
+
+        if hasattr(obj, 'get_absolute_url'):
+            link = anchor_tag(obj.get_absolute_url(), text)
+        else:
+            link = f"{text} <i><small>(no link found)</small></i>"
+        return mark_safe(link)
+
+    @staticmethod
+    def get_success_response():
+        return redirect('index')
+
     @classmethod
-    def user_has_permission(cls, user: User):
+    def user_has_permission(cls, user: User) -> bool:
         return user.has_perms(cls.permission_required)
+
+
+class UpdateItemsFromHypixelAPIView(UpdateItemsFromAPIBaseView):
+    permission_required = (
+        'item.add_item', 'item.change_item',
+        'item.add_itemtier', 'item.change_itemtier',
+        'item.add_itemcategory', 'item.change_itemcategory',
+        'item.add_material', 'item.change_material',
+    )
+
+    def post(self, request, *args, **kwargs):
+        caches = LazyCacheStruct()
+        with urlopen(settings.HYPIXEL_ITEMS_API_URL) as file_response:
+            json_response = file_response.read().decode()
+        decoded_json_response = json.loads(json_response)
+
+        created, updated = hypixel.deserialize_and_update_items(decoded_json_response, caches=caches)
+
+        self.add_objects_message(created, "created", request)
+        self.add_objects_message(updated, "updated", request)
+
+        return self.get_success_response()
+
+
+class UpdateItemsFromWikiView(UpdateItemsFromAPIBaseView):
+    permission_required = (
+        'item.change_minion',
+        'item.add_minionproductionitem', 'item.change_minionproductionitem',
+        'item.add_minionitemconversion', 'item.change_minionitemconversion',
+        'item.add_recipe', 'item.change_recipe',
+    )
+
+    def post(self, request, *args, **kwargs):
+        caches = LazyCacheStruct()
+        with urlopen(settings.WIKI_MINION_DATA_URL) as file_response:
+            minion_data_response = file_response.read().decode()
+
+        created, updated = wiki.deserialize_and_update_objects(
+            decoded_minion_data_html_response=minion_data_response,
+            caches=caches,
+        )
+
+        self.add_objects_message(created, "created", request)
+        self.add_objects_message(updated, "updated", request)
+
+        return self.get_success_response()

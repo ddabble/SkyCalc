@@ -4,21 +4,27 @@ from django.contrib import admin
 from django.contrib.admin.widgets import ForeignKeyRawIdWidget
 from django.db.models import Model, QuerySet
 from django.urls import reverse
+from django.utils.safestring import SafeString
 
 from .templatetags.html_tags import anchor_tag
 
 
+def url_to_admin_change_form(obj: Model):
+    return reverse(
+        f'admin:{obj._meta.app_label}_{obj._meta.model_name}_change', args=[obj.pk]
+    )
+
+
 # Code based on
 # https://github.com/MAKENTNU/web/blob/a90ac79f5756721c9a3864658a87fa62633dbc6c/src/util/admin_utils.py#L21-L30
-def link_to_admin_change_form(obj: Model, *, text=None, should_open_new_tab=True, classes: str = None):
+def link_to_admin_change_form(obj: Model, *, text=None, should_open_new_tab=True, classes: str = None) -> SafeString:
     """
     Constructs a string consisting of an ``<a>`` tag which links to the Django admin change form of ``obj``.
+
     The tag's text is set to ``text``, or ``obj`` if not given.
     If ``should_open_new_tab`` is ``True``, the link is opened in a new tab or window when clicked.
     """
-    url = reverse(
-        f'admin:{obj._meta.app_label}_{obj._meta.model_name}_change', args=[obj.pk]
-    )
+    url = url_to_admin_change_form(obj)
     return anchor_tag(url, text or obj, target_blank=should_open_new_tab, classes=classes)
 
 

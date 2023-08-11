@@ -19,3 +19,12 @@ def get_attrs(obj, attr_names: list[str], *, none_if_error=False) -> tuple:
         return tuple(attrs)
     else:
         return attrgetter(*attr_names)(obj)
+
+
+def format_num_str(num: int | float) -> str:
+    if isinstance(num, float):
+        if num >= 1:
+            num = f"{num:g}"
+        else:
+            num = f"{num:.15f}".rstrip("0")
+    return f"{num}x"

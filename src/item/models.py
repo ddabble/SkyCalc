@@ -1,10 +1,13 @@
-from abc import abstractmethod
-from functools import cache
+from collections.abc import Sequence
+from functools import cache, cached_property
+from typing import TypeVar
 
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
-from django.db.models import JSONField, Q, Value
+from django.db.models import Count, JSONField, Q, Value
 
+from util.admin_utils import url_to_admin_change_form
+from util.misc_utils import format_num_str
 from util.validators import hex_color_validator
 
 
@@ -23,6 +26,9 @@ class ItemTier(models.Model):
     @property
     def color_code_display(self):
         return f"#{self.color_code}"
+
+    def get_absolute_url(self):
+        return url_to_admin_change_form(self)
 
     @classmethod
     @cache
@@ -45,6 +51,9 @@ class ItemCategory(models.Model):
 
     def __str__(self):
         return self.name
+
+    def get_absolute_url(self):
+        return url_to_admin_change_form(self)
 
 
 class MaterialQueryset(models.QuerySet):
@@ -88,6 +97,9 @@ class Material(models.Model):
     @property
     def color_code_display(self):
         return f"#{self.color_code}"
+
+    def get_absolute_url(self):
+        return url_to_admin_change_form(self)
 
 
 class ItemQuerySet(models.QuerySet):
@@ -145,31 +157,80 @@ class Item(models.Model):
     def __str__(self):
         return self.name
 
-    def get_num_string(self, num: int):
-        return f"{num}x {self}"
+    def get_absolute_url(self):
+        return url_to_admin_change_form(self)
+
+    def get_num_string(self, num: int | float):
+        return f"{format_num_str(num)} {self}"
+
+
+class ItemConversionBaseQuerySet(models.QuerySet):
+
+    def get_from_inputs_and_output(self, *,
+                                   input_items: Sequence[Item] | models.QuerySet[Item],
+                                   output_item: Item) -> 'ItemConversionBase':
+        """
+        :return: The :class:`ItemConversionBase` object having the *exact* set of ``input_items`` and ``output_item``
+                 as provided. *(This assumes that exactly one object has the mentioned combination of values,
+                 or an exception will be raised.)*
+        :raise DoesNotExist:
+        :raise MultipleObjectsReturned:
+        """
+        qs = (
+            self.filter(output_item=output_item)
+            .annotate(input_items_count=Count('input_items'))
+            # Filter away (exclude) the objects that might have the same `input_items` *in addition to* some extra ones
+            .filter(input_items_count=len(input_items))
+        )
+        # Filter the objects that have all of the `input_items`
+        for input_item in input_items:
+            qs = qs.filter(input_items=input_item)
+        # Remove duplicates that can appear when filtering on values across tables
+        qs = qs.distinct()
+        return qs.get()
 
 
 class ItemConversionBase(models.Model):
+    NumOutputItemsT = TypeVar('NumOutputItemsT', bound=models.IntegerField | models.FloatField)
+
     input_items: models.QuerySet[Item]
-    num_output_items = models.IntegerField(default=1, validators=[MinValueValidator(1), MaxValueValidator(64)],
-                                           verbose_name="number of output items")
+    num_output_items: int | float
     output_item: Item
+
+    objects = ItemConversionBaseQuerySet.as_manager()
 
     class Meta:
         abstract = True
 
     def __str__(self):
         item_through: ItemConversionThroughBase
-        input_item_num_strings = (item_through.num_items_string for item_through in self.input_items__through.all())
-        return f"{' + '.join(input_item_num_strings)} → {self.output_item.get_num_string(self.num_output_items)}"
+        input_item_num_strings = (item_through.num_items_string for item_through in self._input_items_through.all())
+        input_items_str = ' + '.join(input_item_num_strings)
+        return f"{input_items_str or '∅'} → {self.output_item.get_num_string(self.num_output_items)}"
 
-    @property
-    @abstractmethod
-    def input_items__through(self) -> models.QuerySet['ItemConversionThroughBase']: ...
+    @cached_property
+    def _input_items_through(self) -> models.QuerySet['ItemConversionThroughBase']:
+        return getattr(self, self._get_input_items__through__related_name())
+
+    def get_absolute_url(self):
+        return url_to_admin_change_form(self)
+
+    @classmethod
+    def _get_input_items__through__related_name(cls) -> str:
+        # `m2m_field_name()` is part of Django's internal API
+        through_model_foreign_key_name = cls._meta.get_field('input_items').m2m_field_name()
+        through_model = cls._get_input_items__through_model()
+        through_model_foreign_key_rel = getattr(through_model, through_model_foreign_key_name).field
+        return through_model_foreign_key_rel.remote_field.related_name
+
+    @classmethod
+    def _get_input_items__through_model(cls) -> type['ItemConversionThroughBase']:
+        # noinspection PyUnresolvedReferences
+        return cls.input_items.through
 
     @staticmethod
     def get_input_items_field(*, through: str | type['ItemConversionThroughBase'], related_name: str,
-                              help_text: str = None):
+                              help_text: str = None) -> models.ManyToManyField:
         return models.ManyToManyField(
             to=Item,
             through=through,
@@ -179,7 +240,15 @@ class ItemConversionBase(models.Model):
         )
 
     @staticmethod
-    def get_output_item_field(*, related_name: str, help_text: str = None):
+    def get_num_output_items_field(*, field: type(NumOutputItemsT)) -> NumOutputItemsT:
+        return field(
+            default=1,
+            validators=[MinValueValidator(1), MaxValueValidator(64)],
+            verbose_name="number of output items",
+        )
+
+    @staticmethod
+    def get_output_item_field(*, related_name: str, help_text: str = None) -> models.ForeignKey:
         return models.ForeignKey(
             to=Item,
             on_delete=models.CASCADE,
@@ -194,6 +263,9 @@ class Recipe(ItemConversionBase):
         through='RecipeItem',
         related_name='recipes_this_is_an_input_for',
     )
+    num_output_items = ItemConversionBase.get_num_output_items_field(
+        field=models.IntegerField,
+    )
     output_item = ItemConversionBase.get_output_item_field(
         related_name='recipes_this_is_an_output_for',
     )
@@ -202,17 +274,15 @@ class Recipe(ItemConversionBase):
         default=False,
         verbose_name="compacting",
         help_text="Whether the recipe is a compacting recipe for the input item(s), such that a Compactor"
-                  " (or any of its variants) would automatically compact the input item(s) into the output item.")
-
-    @property
-    def input_items__through(self) -> models.QuerySet['RecipeItem']:
-        return self.input_recipe_items
+                  " (or any of its variants) would automatically compact the input item(s) into the output item.",
+    )
 
 
 class ItemConversionThroughBase(models.Model):
+    NumItemsT = TypeVar('NumItemsT', bound=models.IntegerField | models.FloatField)
+
+    num_items: int | float
     item: Item
-    num_items = models.IntegerField(default=1, validators=[MinValueValidator(1), MaxValueValidator(9 * 64)],
-                                    verbose_name="number of items")
 
     class Meta:
         abstract = True
@@ -221,11 +291,19 @@ class ItemConversionThroughBase(models.Model):
         return self.num_items_string
 
     @property
-    def num_items_string(self):
+    def num_items_string(self) -> str:
         return self.item.get_num_string(self.num_items)
 
     @staticmethod
-    def get_item_field(*, related_name: str, help_text: str = None):
+    def get_num_items_field(*, field: type(NumItemsT)) -> NumItemsT:
+        return field(
+            default=1,
+            validators=[MinValueValidator(1), MaxValueValidator(9 * 64)],
+            verbose_name="number of items",
+        )
+
+    @staticmethod
+    def get_item_field(*, related_name: str, help_text: str = None) -> models.ForeignKey:
         return models.ForeignKey(
             to=Item,
             on_delete=models.CASCADE,
@@ -236,13 +314,16 @@ class ItemConversionThroughBase(models.Model):
 
 
 class RecipeItem(ItemConversionThroughBase):
+    num_items = ItemConversionThroughBase.get_num_items_field(
+        field=models.IntegerField,
+    )
     item = ItemConversionThroughBase.get_item_field(
-        related_name='recipe_items',
+        related_name='recipes_this_is_an_input_for_through',
     )
     recipe = models.ForeignKey(
         to=Recipe,
         on_delete=models.CASCADE,
-        related_name='input_recipe_items',
+        related_name='input_items_through',
         verbose_name="recipe",
     )
 
@@ -253,3 +334,6 @@ class RecipeItem(ItemConversionThroughBase):
 
     def __str__(self):
         return f"{self.num_items_string} for the recipe {self.recipe}"
+
+    def get_absolute_url(self):
+        return url_to_admin_change_form(self.recipe)
