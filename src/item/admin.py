@@ -218,6 +218,7 @@ class RecipeAdmin(admin.ModelAdmin):
         'input_items__id', 'input_items__name',
         'output_item__id', 'output_item__name',
     ]
+    list_editable = ['compacting']
 
     inlines = [RecipeItemInline]
     raw_id_fields = ['output_item']

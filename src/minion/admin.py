@@ -117,6 +117,7 @@ class MinionItemConversionAdmin(RecipeAdmin):
         'for_minion_item_type__name',
     ]
     ordering = ['for_minion_item_type__name']
+    list_editable = []
 
     inlines = [MinionItemConversionInputInline]
 

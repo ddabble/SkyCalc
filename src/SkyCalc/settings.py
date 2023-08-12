@@ -1,6 +1,9 @@
 from importlib.util import find_spec
 from pathlib import Path
 
+from django.conf.locale.en import formats as en_formats
+
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 REPO_DIR = BASE_DIR.parent
@@ -27,8 +30,7 @@ ENFORCE_HSTS = False  # (Custom setting)
 # SECURITY WARNING: This should be set to `True` in production!
 COOKIE_SECURE = False  # (Custom setting)
 
-HYPIXEL_ITEMS_API_URL = "https://api.hypixel.net/resources/skyblock/items"  # (Custom setting)
-WIKI_MINION_DATA_URL = "https://hypixel-skyblock.fandom.com/wiki/Module:Minion/Data"  # (Custom setting)
+DATA_UPLOAD_MAX_MEMORY_SIZE = 5 * 2 ** 20  # 5 MiB (should be enough for the various API responses)
 
 # Set local settings
 try:
@@ -170,6 +172,11 @@ TIME_ZONE = 'UTC'
 USE_I18N = True
 
 USE_TZ = True
+
+# Set 24-hour time format for English
+for format_name in ('TIME_FORMAT', 'DATETIME_FORMAT', 'SHORT_DATETIME_FORMAT'):
+    format_str: str = getattr(en_formats, format_name)
+    setattr(en_formats, format_name, format_str.replace('P', 'H:i'))
 
 
 # Static files (CSS, JavaScript, Images)

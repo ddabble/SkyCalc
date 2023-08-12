@@ -1,9 +1,8 @@
 import enum
 from enum import Enum
-from functools import cache
+from functools import cache, cached_property
 from typing import TypeVar
 
-from bs4 import BeautifulSoup
 from django.db.models import Model
 from lupa import LuaRuntime
 
@@ -59,7 +58,8 @@ LUA_TABLE_REPLACEMENT_RECIPES_DICT: dict[
 
 class DropConditionType(Enum):
     HAS_MINION_PRODUCTION_ITEMS = enum.auto()
-    HAS_COMPACTING_RECIPES = enum.auto()
+    HAS_NORMAL_COMPACTING_RECIPES = enum.auto()
+    HAS_SUPER_COMPACTING_RECIPES = enum.auto()
     HAS_MINION_ITEM_CONVERSIONS = enum.auto()
     SHOULD_IGNORE = enum.auto()
 
@@ -79,28 +79,31 @@ class DropCondition(Enum):
     LEGENDARY_INFERNO_FUEL = 'legendaryinfernofuel'
     HUNTER_KNIFE = 'hunterknife'  # Ignore (used to make the Potato Minion produce the since-removed French Fries)
 
-    def get_type(self) -> DropConditionType | None:
-        if self.has_minion_production_items():
+    @cached_property
+    def type(self) -> DropConditionType | None:
+        if self == self.NONE:
             return DropConditionType.HAS_MINION_PRODUCTION_ITEMS
-        if self.has_compacting_recipes():
-            return DropConditionType.HAS_COMPACTING_RECIPES
-        if self.has_minion_item_conversions():
+        if self in self._get_conditions_having_normal_compacting_recipes():
+            return DropConditionType.HAS_NORMAL_COMPACTING_RECIPES
+        if self in self._get_conditions_having_super_compacting_recipes():
+            return DropConditionType.HAS_SUPER_COMPACTING_RECIPES
+        if self in self._get__condition__to__minion_item_type_name__dict():
             return DropConditionType.HAS_MINION_ITEM_CONVERSIONS
         if self.should_ignore():
             return DropConditionType.SHOULD_IGNORE
         return None
 
-    def has_minion_production_items(self) -> bool:
-        return self == self.NONE
-
-    def has_compacting_recipes(self) -> bool:
-        return self in self._get_conditions_having_compacting_recipes()
-
-    def has_minion_item_conversions(self) -> bool:
-        return self in self._get__condition__to__minion_item_type_name__dict()
+    def get_recipe_compacting_choice(self) -> Recipe.CompactingChoice:
+        return {
+            DropConditionType.HAS_NORMAL_COMPACTING_RECIPES: Recipe.CompactingChoice.NORMAL,
+            DropConditionType.HAS_SUPER_COMPACTING_RECIPES: Recipe.CompactingChoice.SUPER,
+        }[self.type]
 
     def minion_item_conversions__have__from_items(self) -> bool:
-        return self in self._get__minion_item_conversions__having__from_items()
+        return self in {
+            self.SMELTER,
+            self.FLINT_SHOVEL,
+        }
 
     def get_minion_item_type_name(self) -> str:
         return self._get__condition__to__minion_item_type_name__dict()[self]
@@ -110,10 +113,18 @@ class DropCondition(Enum):
 
     @classmethod
     @cache
-    def _get_conditions_having_compacting_recipes(cls) -> set['DropCondition']:
+    def _get_conditions_having_normal_compacting_recipes(cls) -> set['DropCondition']:
         return {
             condition for condition in cls
-            if 'COMPACTOR' in condition.name or 'SC3000' in condition.name
+            if 'COMPACTOR' in condition.name and 'SC3000' not in condition.name
+        }
+
+    @classmethod
+    @cache
+    def _get_conditions_having_super_compacting_recipes(cls) -> set['DropCondition']:
+        return {
+            condition for condition in cls
+            if 'SC3000' in condition.name
         }
 
     @classmethod
@@ -126,18 +137,10 @@ class DropCondition(Enum):
             cls.LEGENDARY_INFERNO_FUEL: 'Legendary Inferno Fuel',
         }
 
-    @classmethod
-    @cache
-    def _get__minion_item_conversions__having__from_items(cls) -> set['DropCondition']:
-        return {
-            cls.SMELTER,
-            cls.FLINT_SHOVEL,
-        }
-
 
 def deserialize_and_update_objects(
-        *, decoded_minion_data_html_response: str,
-        caches: LazyCacheStruct) -> tuple[list[Model], list[Model]]:
+        *, minion_data_lua_response: str,
+        model_caches: LazyCacheStruct) -> tuple[list[Model], list[Model]]:
     """
     Deserializes the response from `Hypixel's items API <https://api.hypixel.net/resources/skyblock/items>`_
     by creating/updating model objects based on the contents.
@@ -148,8 +151,8 @@ def deserialize_and_update_objects(
     updated: list[Model] = []
 
     minion_data_deserializer = MinionDataDeserializer(
-        minion_data_response=decoded_minion_data_html_response,
-        caches=caches,
+        minion_data_lua_response=minion_data_lua_response,
+        model_caches=model_caches,
     )
     minion_data_deserializer.create_or_update_minion_objects()
 
@@ -161,13 +164,10 @@ def deserialize_and_update_objects(
 
 class MinionDataDeserializer(ModelDeserializer):
 
-    def __init__(self, minion_data_response: str, *, caches: LazyCacheStruct):
-        super().__init__(caches=caches)
+    def __init__(self, minion_data_lua_response: str, *, model_caches: LazyCacheStruct):
+        super().__init__(model_caches=model_caches)
 
-        soup = BeautifulSoup(minion_data_response, 'html.parser')
-        lua_script = soup.find("main").find(id="content").find("pre", class_="mw-code").get_text()
-
-        lua_table_code = lua_script.strip().removeprefix('return').strip()
+        lua_table_code = minion_data_lua_response
         lua = LuaRuntime(unpack_returned_tuples=True)
         self.lua_minion_table = lua.eval(lua_table_code)
 
@@ -199,7 +199,7 @@ class MinionDataDeserializer(ModelDeserializer):
 
             self._create_or_update_item_conversion_obj(
                 model=Recipe,
-                cache=self.caches.recipe,
+                cache=self.model_caches.recipe,
                 input_num__and__item__tuples=[
                     (num, self._get_item_from_lua_table_item_name(item_str))
                     for num, item_str in input_num__and__item_str__tuples
@@ -220,11 +220,12 @@ class MinionDataDeserializer(ModelDeserializer):
                 num_items: int | float = item_data_table['avg'] or 1  # Assuming 1 if not present
 
                 drop_condition = DropCondition(drop_condition_str)
-                match drop_condition.get_type():
+                match drop_condition.type:
                     case DropConditionType.SHOULD_IGNORE:
                         pass
                     case DropConditionType.HAS_MINION_PRODUCTION_ITEMS:
-                        production_item = self.caches.minion_production_item.get(item=item, minion_type=minion_type)
+                        production_item = self.model_caches.minion_production_item.get(item=item,
+                                                                                       minion_type=minion_type)
                         if production_item:
                             if update_if_different(production_item, num_items=num_items):
                                 self.updated.append(production_item)
@@ -233,16 +234,17 @@ class MinionDataDeserializer(ModelDeserializer):
                                 item=item,
                                 minion_type=minion_type,
                             )
-                            self.caches.minion_production_item.update(production_item)
+                            self.model_caches.minion_production_item.update(production_item)
                             self.created.append(production_item)
-                    case DropConditionType.HAS_COMPACTING_RECIPES:
+                    case (DropConditionType.HAS_NORMAL_COMPACTING_RECIPES
+                          | DropConditionType.HAS_SUPER_COMPACTING_RECIPES):
                         self._create_or_update_item_conversion_obj(
                             model=Recipe,
-                            cache=self.caches.recipe,
+                            cache=self.model_caches.recipe,
                             input_num__and__item__tuples=[self._get__from_num_items__and__from_item(item_data_table)],
                             output_item=item,
                             num_output_items=num_items,
-                            compacting=True,
+                            compacting=drop_condition.get_recipe_compacting_choice(),
                         )
                     case DropConditionType.HAS_MINION_ITEM_CONVERSIONS:
                         if drop_condition.minion_item_conversions__have__from_items():
@@ -251,7 +253,7 @@ class MinionDataDeserializer(ModelDeserializer):
                             input_num__and__item__tuples = []
                         self._create_or_update_item_conversion_obj(
                             model=MinionItemConversion,
-                            cache=self.caches.minion_item_conversion,
+                            cache=self.model_caches.minion_item_conversion,
                             input_num__and__item__tuples=input_num__and__item__tuples,
                             output_item=item,
                             num_output_items=num_items,
@@ -264,7 +266,7 @@ class MinionDataDeserializer(ModelDeserializer):
             cooldown_seconds: int | float = stats_data_table['tba']
             storage: int = stats_data_table['storage']
 
-            minion = self.caches.minion.get(type=minion_type, tier=minion_tier)
+            minion = self.model_caches.minion.get(type=minion_type, tier=minion_tier)
             if minion:
                 if update_if_different(minion, cooldown_seconds=cooldown_seconds, storage=storage):
                     self.updated.append(minion)
@@ -273,7 +275,7 @@ class MinionDataDeserializer(ModelDeserializer):
 
     def _get_minion_type_from_lua_table_minion_name(self, minion_table_key: str) -> MinionType:
         minion_type_name = f'{minion_table_key} Minion'
-        minion_type = self.caches.minion_type__name.get(lowercase_name=minion_type_name.lower())
+        minion_type = self.model_caches.minion_type__name.get(lowercase_name=minion_type_name.lower())
         if not minion_type:
             raise MinionType.DoesNotExist(f"Minion type with name '{minion_type_name}' was not found")
         return minion_type
@@ -304,9 +306,9 @@ class MinionDataDeserializer(ModelDeserializer):
             if item_id is None:
                 # The item was removed or should be ignored
                 return None
-            item = self.caches.item.get(id=item_id)
+            item = self.model_caches.item.get(id=item_id)
         else:
-            item = self.caches.item__name.get(lowercase_name=item_name.lower())
+            item = self.model_caches.item__name.get(lowercase_name=item_name.lower())
 
         if not item:
             raise ValueError(f"The item name '{item_name}' was not found (or registered as duplicate/nonexistent)")
@@ -353,7 +355,7 @@ class MinionDataDeserializer(ModelDeserializer):
 
     def _get__minion_item_type__from__drop_condition(self, condition: DropCondition) -> MinionItemType:
         minion_item_type_name = condition.get_minion_item_type_name()
-        minion_item_type = self.caches.minion_item_type.get(name=minion_item_type_name)
+        minion_item_type = self.model_caches.minion_item_type.get(name=minion_item_type_name)
         if not minion_item_type:
             raise MinionItemType.DoesNotExist(f"Minion item type with name '{minion_item_type_name}' was not found")
         return minion_item_type

@@ -161,7 +161,7 @@ class Migration(migrations.Migration):
                 ),
                 (
                     "num_output_items",
-                    models.IntegerField(
+                    models.PositiveIntegerField(
                         default=1,
                         validators=[
                             django.core.validators.MinValueValidator(1),
@@ -172,10 +172,12 @@ class Migration(migrations.Migration):
                 ),
                 (
                     "compacting",
-                    models.BooleanField(
+                    models.CharField(
                         blank=True,
-                        default=False,
-                        help_text="Whether the recipe is a compacting recipe for the input item(s), such that a Compactor (or any of its variants) would automatically compact the input item(s) into the output item.",
+                        choices=[("no", "No"), ("nor", "Normal"), ("sup", "Super")],
+                        default="no",
+                        help_text="Whether the recipe is a compacting recipe for the input item(s), such that e.g. a Compactor (if 'Normal' is selected) or a Super Compactor 3000 (if 'Super' is selected) would automatically compact the input item(s) into the output item.",
+                        max_length=3,
                         verbose_name="compacting",
                     ),
                 ),
@@ -198,7 +200,7 @@ class Migration(migrations.Migration):
                 ),
                 (
                     "num_items",
-                    models.IntegerField(
+                    models.PositiveIntegerField(
                         default=1,
                         validators=[
                             django.core.validators.MinValueValidator(1),

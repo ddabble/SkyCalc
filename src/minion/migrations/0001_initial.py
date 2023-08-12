@@ -255,7 +255,7 @@ class Migration(migrations.Migration):
                 ),
                 (
                     "max_simultaneously_present",
-                    models.IntegerField(
+                    models.PositiveIntegerField(
                         default=1,
                         help_text="How many items of this type can be simultaneously present for each minion. E.g. 1 for fuels, pets or beacons, and 2 for minion upgrades.",
                         validators=[django.core.validators.MinValueValidator(1)],
@@ -296,7 +296,7 @@ class Migration(migrations.Migration):
                 ),
                 (
                     "num_items",
-                    models.IntegerField(
+                    models.PositiveIntegerField(
                         default=1,
                         validators=[
                             django.core.validators.MinValueValidator(1),
@@ -384,7 +384,7 @@ class Migration(migrations.Migration):
                 ),
                 (
                     "tier",
-                    models.IntegerField(
+                    models.PositiveIntegerField(
                         help_text="The 'generator_tier' field from Hypixel's items API.",
                         validators=[
                             django.core.validators.MinValueValidator(1),
@@ -404,7 +404,7 @@ class Migration(migrations.Migration):
                 ),
                 (
                     "storage",
-                    models.IntegerField(
+                    models.PositiveIntegerField(
                         null=True,
                         validators=[
                             django.core.validators.MinValueValidator(64),

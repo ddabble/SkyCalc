@@ -191,7 +191,7 @@ class ItemConversionBaseQuerySet(models.QuerySet):
 
 
 class ItemConversionBase(models.Model):
-    NumOutputItemsT = TypeVar('NumOutputItemsT', bound=models.IntegerField | models.FloatField)
+    NumOutputItemsT = TypeVar('NumOutputItemsT', bound=models.PositiveIntegerField | models.FloatField)
 
     input_items: models.QuerySet[Item]
     num_output_items: int | float
@@ -259,27 +259,36 @@ class ItemConversionBase(models.Model):
 
 
 class Recipe(ItemConversionBase):
+    class CompactingChoice(models.TextChoices):
+        NO = 'no', "No"
+        NORMAL = 'nor', "Normal"
+        SUPER = 'sup', "Super"
+
     input_items = ItemConversionBase.get_input_items_field(
         through='RecipeItem',
         related_name='recipes_this_is_an_input_for',
     )
     num_output_items = ItemConversionBase.get_num_output_items_field(
-        field=models.IntegerField,
+        field=models.PositiveIntegerField,
     )
     output_item = ItemConversionBase.get_output_item_field(
         related_name='recipes_this_is_an_output_for',
     )
-    compacting = models.BooleanField(
+    compacting = models.CharField(
         blank=True,
-        default=False,
+        max_length=3,
+        choices=CompactingChoice.choices,
+        default=CompactingChoice.NO,
         verbose_name="compacting",
-        help_text="Whether the recipe is a compacting recipe for the input item(s), such that a Compactor"
-                  " (or any of its variants) would automatically compact the input item(s) into the output item.",
+        help_text=f"Whether the recipe is a compacting recipe for the input item(s), such that e.g. a Compactor"
+                  f" (if '{CompactingChoice.NORMAL.label}' is selected) or a Super Compactor 3000"
+                  f" (if '{CompactingChoice.SUPER.label}' is selected) would automatically compact the input item(s)"
+                  f" into the output item.",
     )
 
 
 class ItemConversionThroughBase(models.Model):
-    NumItemsT = TypeVar('NumItemsT', bound=models.IntegerField | models.FloatField)
+    NumItemsT = TypeVar('NumItemsT', bound=models.PositiveIntegerField | models.FloatField)
 
     num_items: int | float
     item: Item
@@ -315,7 +324,7 @@ class ItemConversionThroughBase(models.Model):
 
 class RecipeItem(ItemConversionThroughBase):
     num_items = ItemConversionThroughBase.get_num_items_field(
-        field=models.IntegerField,
+        field=models.PositiveIntegerField,
     )
     item = ItemConversionThroughBase.get_item_field(
         related_name='recipes_this_is_an_input_for_through',

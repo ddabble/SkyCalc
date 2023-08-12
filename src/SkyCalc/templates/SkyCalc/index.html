@@ -27,11 +27,20 @@
             <input type="submit" value="Click to update"/>
         </form>
     {% endif %}
+    {% if perms.SkyCalc.change_jsonapiresponsecache %}
+        <h3>Update bazaar from Hypixel's API</h3>
+        <form method="POST" action="{% url 'update_bazaar_cache' %}">
+            {% csrf_token %}
+            <input type="submit" value="Click to update"/>
+        </form>
+    {% endif %}
 
     {% if messages %}
         <div class="messages">
             {% for message in messages %}
-                {{ message }}
+                <div class="{{ message.tags }} message">
+                    {{ message }}
+                </div>
             {% endfor %}
         </div>
     {% endif %}

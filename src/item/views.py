@@ -1,8 +1,6 @@
 import json
 from abc import ABC, abstractmethod
-from urllib.request import urlopen
 
-from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.mixins import PermissionRequiredMixin
 from django.db.models import Model
@@ -13,6 +11,7 @@ from django.views import View
 
 from SkyCalc.deserializers import hypixel, wiki
 from SkyCalc.deserializers.caching import LazyCacheStruct
+from SkyCalc.models import HTMLAPIResponseCache, JSONAPIResponseCache
 from user.models import User
 from util.templatetags.html_tags import anchor_tag
 from .models import Item
@@ -44,7 +43,7 @@ class UpdateItemsFromAPIBaseView(PermissionRequiredMixin, View, ABC):
             contents_html = None
 
         messages.info(request, mark_safe(f"""
-            <h5 class="title">{title_text}</h5>
+            <h4 class="title">{title_text}</h4>
             {contents_html or ""}
         """))
 
@@ -94,6 +93,7 @@ class UpdateItemsFromAPIBaseView(PermissionRequiredMixin, View, ABC):
 
 class UpdateItemsFromHypixelAPIView(UpdateItemsFromAPIBaseView):
     permission_required = (
+        'SkyCalc.change_jsonapiresponsecache',
         'item.add_item', 'item.change_item',
         'item.add_itemtier', 'item.change_itemtier',
         'item.add_itemcategory', 'item.change_itemcategory',
@@ -101,12 +101,11 @@ class UpdateItemsFromHypixelAPIView(UpdateItemsFromAPIBaseView):
     )
 
     def post(self, request, *args, **kwargs):
-        caches = LazyCacheStruct()
-        with urlopen(settings.HYPIXEL_ITEMS_API_URL) as file_response:
-            json_response = file_response.read().decode()
-        decoded_json_response = json.loads(json_response)
+        model_caches = LazyCacheStruct()
+        response_cache: JSONAPIResponseCache = JSONAPIResponseCache.HYPIXEL_ITEMS_API
+        response_cache.update_response_if_expired()
 
-        created, updated = hypixel.deserialize_and_update_items(decoded_json_response, caches=caches)
+        created, updated = hypixel.deserialize_and_update_items(response_cache.response, model_caches=model_caches)
 
         self.add_objects_message(created, "created", request)
         self.add_objects_message(updated, "updated", request)
@@ -116,6 +115,7 @@ class UpdateItemsFromHypixelAPIView(UpdateItemsFromAPIBaseView):
 
 class UpdateItemsFromWikiView(UpdateItemsFromAPIBaseView):
     permission_required = (
+        'SkyCalc.change_htmlapiresponsecache',
         'item.change_minion',
         'item.add_minionproductionitem', 'item.change_minionproductionitem',
         'item.add_minionitemconversion', 'item.change_minionitemconversion',
@@ -123,13 +123,13 @@ class UpdateItemsFromWikiView(UpdateItemsFromAPIBaseView):
     )
 
     def post(self, request, *args, **kwargs):
-        caches = LazyCacheStruct()
-        with urlopen(settings.WIKI_MINION_DATA_URL) as file_response:
-            minion_data_response = file_response.read().decode()
+        model_caches = LazyCacheStruct()
+        response_cache: HTMLAPIResponseCache = HTMLAPIResponseCache.WIKI_MINION_DATA
+        response_cache.update_response_if_expired()
 
         created, updated = wiki.deserialize_and_update_objects(
-            decoded_minion_data_html_response=minion_data_response,
-            caches=caches,
+            minion_data_lua_response=response_cache.response,
+            model_caches=model_caches,
         )
 
         self.add_objects_message(created, "created", request)

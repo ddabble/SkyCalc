@@ -1,4 +1,24 @@
 html, body {
+    /* @formatter:off */
+    /* See https://minecraft.fandom.com/wiki/Formatting_codes#Color_codes for the text/hex code values */
+    --minecraft-black: #000000; /* §0 */
+    --minecraft-dark-blue: #0000AA; /* §1 */
+    --minecraft-dark-green: #00AA00; /* §2 */
+    --minecraft-dark-aqua: #00AAAA; /* §3 */
+    --minecraft-dark-red: #AA0000; /* §4 */
+    --minecraft-dark-purple: #AA00AA; /* §5 */
+    --minecraft-gold: #FFAA00; /* §6 */
+    --minecraft-gray: #AAAAAA; /* §7 */
+    --minecraft-dark-gray: #555555; /* §8 */
+    --minecraft-blue: #5555FF; /* §9 */
+    --minecraft-green: #55FF55; /* §a */
+    --minecraft-aqua: #55FFFF; /* §b */
+    --minecraft-red: #FF5555; /* §c */
+    --minecraft-light-purple: #FF55FF; /* §d */
+    --minecraft-yellow: #FFFF55; /* §e */
+    --minecraft-white: #FFFFFF; /* §f */
+    /* @formatter:on */
+
     height: 100%;
     min-width: 320px;
     font-size: 16px;
@@ -10,4 +30,24 @@ html, body {
 .object-link-list a,
 a.item-link {
     text-decoration: none;
+}
+
+.debug.message {
+    color: var(--minecraft-dark-gray);
+}
+
+.info.message {
+    color: var(--minecraft-gray);
+}
+
+.success.message {
+    color: var(--minecraft-green);
+}
+
+.warning.message {
+    color: var(--minecraft-yellow);
+}
+
+.error.message {
+    color: var(--minecraft-red);
 }

@@ -6,11 +6,16 @@ from django.urls import include, path
 from . import views
 
 
+caches_urlpatterns = [
+    path("bazaar/update/", views.UpdateBazaarCacheView.as_view(), name='update_bazaar_cache'),
+]
+
 urlpatterns = [
     *static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT),  # For development only; Nginx is used in production
 
     path("", views.IndexView.as_view(), name='index'),
 
+    path("caches/", include(caches_urlpatterns)),
     path("items/", include('item.urls')),
     path("minions/", include('minion.urls')),
 

@@ -76,14 +76,14 @@ class Minion(models.Model):
         related_name='minions',
         verbose_name="type",
     )
-    tier = models.IntegerField(validators=[MinValueValidator(1), MaxValueValidator(12)], verbose_name="tier",
-                               help_text="The 'generator_tier' field from Hypixel's items API.")
+    tier = models.PositiveIntegerField(validators=[MinValueValidator(1), MaxValueValidator(12)], verbose_name="tier",
+                                       help_text="The 'generator_tier' field from Hypixel's items API.")
     # `null=True` so that the API deserializers can create objects without knowing this
     cooldown_seconds = models.FloatField(null=True, validators=[MinValueValidator(0.1)],
                                          verbose_name="time between actions", help_text="The unit is seconds.")
     # `null=True` so that the API deserializers can create objects without knowing this
-    storage = models.IntegerField(null=True, validators=[MinValueValidator(64), MaxValueValidator(960)],
-                                  verbose_name="max storage")
+    storage = models.PositiveIntegerField(null=True, validators=[MinValueValidator(64), MaxValueValidator(960)],
+                                          verbose_name="max storage")
 
     class Meta:
         constraints = (
@@ -115,7 +115,7 @@ class MinionItemType(models.Model):
         help_text="If set, minion items of this type can only be used by minions of the set types."
                   " Otherwise, they can be used by minions of all types.",
     )
-    max_simultaneously_present = models.IntegerField(
+    max_simultaneously_present = models.PositiveIntegerField(
         default=1,
         validators=[MinValueValidator(1)],
         verbose_name="max number simultaneously present",
@@ -192,7 +192,7 @@ class MinionItemConversion(ItemConversionBase):
 
 class MinionItemConversionInput(ItemConversionThroughBase):
     num_items = ItemConversionThroughBase.get_num_items_field(
-        field=models.IntegerField,
+        field=models.PositiveIntegerField,
     )
     item = ItemConversionThroughBase.get_item_field(
         related_name='minion_item_conversions_this_is_an_input_for_through',
