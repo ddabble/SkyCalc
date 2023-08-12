@@ -16,6 +16,11 @@
     {# jQuery #}
     <script src="{% static 'lib/jquery/jquery.min.js' %}"></script>
 
+    {# Fomantic-UI #}
+    <link rel="stylesheet" href="{% static 'lib/fomantic-ui/semantic.min.css' %}"/>
+    <script src="{% static 'lib/fomantic-ui/semantic.min.js' %}"></script>
+
+    {# This should be placed after other libraries' stylesheets so that it has a higher selector priority #}
     <link rel="stylesheet" href="{% static 'SkyCalc/css/style.css' %}"/>
 
     {# Should be kept at the bottom of `<head>`, so that deferred form media scripts are loaded after the scripts linked above #}

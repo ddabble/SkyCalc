@@ -7,50 +7,52 @@
 {% endblock extra_head %}
 
 {% block body %}
+    <div class="ui text container">
 
-    {% if user_can_update_items_from_hypixel %}
-        <h3>Update items from Hypixel's API</h3>
-        <form method="POST" action="{% url 'update_items_from_hypixel' %}">
-            {% csrf_token %}
-            <input type="submit" value="Click to update"/>
-        </form>
-    {% endif %}
-    {% if user_can_update_items_from_wiki %}
-        <h3>
-            Update items from
-            <a href="https://hypixel-skyblock.fandom.com/wiki/Hypixel_SkyBlock_Wiki" target="_blank">
-                the unofficial SkyBlock wiki
-            </a>
-        </h3>
-        <form method="POST" action="{% url 'update_items_from_wiki' %}">
-            {% csrf_token %}
-            <input type="submit" value="Click to update"/>
-        </form>
-    {% endif %}
-    {% if perms.SkyCalc.change_jsonapiresponsecache %}
-        <h3>Update bazaar from Hypixel's API</h3>
-        <form method="POST" action="{% url 'update_bazaar_cache' %}">
-            {% csrf_token %}
-            <input type="submit" value="Click to update"/>
-        </form>
-    {% endif %}
+        {% if user_can_update_items_from_hypixel %}
+            <h3>Update items from Hypixel's API</h3>
+            <form method="POST" action="{% url 'update_items_from_hypixel' %}">
+                {% csrf_token %}
+                <input class="ui inverted button" type="submit" value="Click to update"/>
+            </form>
+        {% endif %}
+        {% if user_can_update_items_from_wiki %}
+            <h3>
+                Update items from
+                <a href="https://hypixel-skyblock.fandom.com/wiki/Hypixel_SkyBlock_Wiki" target="_blank">
+                    the unofficial SkyBlock wiki
+                </a>
+            </h3>
+            <form method="POST" action="{% url 'update_items_from_wiki' %}">
+                {% csrf_token %}
+                <input class="ui inverted button" type="submit" value="Click to update"/>
+            </form>
+        {% endif %}
+        {% if perms.SkyCalc.change_jsonapiresponsecache %}
+            <h3>Update bazaar from Hypixel's API</h3>
+            <form method="POST" action="{% url 'update_bazaar_cache' %}">
+                {% csrf_token %}
+                <input class="ui inverted button" type="submit" value="Click to update"/>
+            </form>
+        {% endif %}
 
-    {% if messages %}
-        <div class="messages">
-            {% for message in messages %}
-                <div class="{{ message.tags }} message">
-                    {{ message }}
-                </div>
-            {% endfor %}
-        </div>
-    {% endif %}
+        {% if messages %}
+            <div class="messages ui inverted segment">
+                {% for message in messages %}
+                    <div class="{{ message.tags }} message">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
 
-    <br/>
-    <br/>
-    Link to minion calc
-    <br/>
-    Display currently best minion fuel
-    <br/>
-    Display currently best composter material
+        <br/>
+        <br/>
+        Link to minion calc
+        <br/>
+        Display currently best minion fuel
+        <br/>
+        Display currently best composter material
 
+    </div>
 {% endblock body %}
