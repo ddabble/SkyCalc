@@ -1,0 +1,36 @@
+{# Linking `semantic_select.js` is required when including this template #}
+
+{# TODO: update link #}
+{# Code based on https://github.com/MAKENTNU/web/blob/a90ac79f5756721c9a3864658a87fa62633dbc6c/src/web/templates/web/forms/widgets/semantic_select.html #}
+<div class="semantic-select-widget ui {% if widget.attrs.disabled %}disabled{% endif %}
+            {% if widget.clearable %}clearable{% endif %}
+            {{ widget.extra_classes }} selection dropdown">
+    <input type="hidden" name="{{ widget.name }}"
+            {% if widget.value %}
+           value="{{ widget.rendered_value }}"
+            {% endif %}
+            {% include 'django/forms/widgets/attrs.html' %}
+    />
+    <i class="dropdown icon"></i>
+    <div class="default text">{{ widget.empty_label }}</div>
+    <div class="menu">
+        {% for group_name, group_choices, group_index in widget.optgroups %}
+            {% if group_name %}
+                <div class="header">{{ group_name }}</div>
+            {% endif %}
+            {% for option in group_choices %}
+                {% if option.value %}
+                    <div class="item" data-value="{{ option.value }}">
+                        {{ option.label }}
+                    </div>
+                {% endif %}
+            {% endfor %}
+        {% endfor %}
+    </div>
+</div>
+
+{% if widget.js_settings %}
+    <span class="semantic-select-widget-json">
+        {{ widget.js_settings|json_script }}
+    </span>
+{% endif %}

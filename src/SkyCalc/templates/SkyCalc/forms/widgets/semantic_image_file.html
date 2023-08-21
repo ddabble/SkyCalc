@@ -1,0 +1,52 @@
+{% load i18n %}
+
+
+{# Linking `semantic_image_file.css` and `semantic_image_file.js` is required when including this template #}
+
+{# TODO: update link #}
+{# Code based on https://github.com/MAKENTNU/web/blob/a90ac79f5756721c9a3864658a87fa62633dbc6c/src/web/templates/web/forms/widgets/semantic_image_file.html #}
+<div class="semantic-image-file-widget">
+    <div class="ui file action input">
+        <input type="file" name="{{ widget.name }}"
+                {% if widget.value %}
+               value="{{ widget.value }}"
+                {% endif %}
+                {% include 'django/forms/widgets/attrs.html' %}
+        />
+        {% if widget.clearable %}
+            <a class="clear-button display-none" href="javascript:void(0);" role="button"
+               aria-label="{% translate "Clear field" %}">
+                <i class="remove icon"></i>
+            </a>
+        {% endif %}
+        <label for="{{ widget.attrs.id }}" class="ui yellow make-bg-yellow button">
+            <i class="image icon"></i>
+            {% translate "Choose image" %}
+        </label>
+    </div>
+    {% if widget.value %}
+        <div class="ui right floated segment">
+            <a href="{{ widget.value.url }}" target="_blank">
+                <div class="ui top attached label">{{ widget.initial_text }}</div>
+                <img class="ui small image" src="{{ widget.value.url }}"
+                     alt="{{ widget.initial_text }}"/>
+            </a>
+            {% if widget.clearable %}
+                <div class="ui checkbox field">
+                    {# Code copied from https://github.com/django/django/blob/4.2.2/django/forms/templates/django/forms/widgets/clearable_file_input.html#L2-L3 #}
+                    <input type="checkbox" name="{{ widget.checkbox_name }}" id="{{ widget.checkbox_id }}"
+                           {% if widget.attrs.disabled %}disabled{% endif %}/>
+                    <label for="{{ widget.checkbox_id }}">{{ widget.clear_checkbox_label }}</label>
+                </div>
+            {% endif %}
+        </div>
+    {% endif %}
+    <div class="image-too-big ui negative small message">
+        <i class="close icon"></i>
+        <b>{% translate "The image is too big" %} (> {{ widget.FILE_MAX_SIZE|filesizeformat }})</b>
+    </div>
+</div>
+
+<span class="semantic-image-file-widget-json">
+    {{ widget.js_settings|json_script }}
+</span>

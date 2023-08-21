@@ -1,0 +1,18 @@
+#minion-table-form {
+    max-width: 40em;
+}
+
+#minion-table-form .ui.field label {
+    color: unset;
+}
+
+#minion-table thead th {
+    padding: 0;
+    height: 3em;
+}
+
+#minion-table thead th > a {
+    display: block;
+    height: 100%;
+    padding: 1em;
+}

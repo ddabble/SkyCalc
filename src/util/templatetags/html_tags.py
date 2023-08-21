@@ -1,5 +1,6 @@
 from typing import Any
 
+from bs4 import BeautifulSoup
 from django import template
 from django.template.defaultfilters import stringfilter, urlize
 from django.utils.html import format_html
@@ -8,17 +9,22 @@ from django.utils.safestring import SafeString, mark_safe
 register = template.Library()
 
 
+@register.filter(is_safe=True)
+@stringfilter
+def append(value, arg) -> str:
+    return f"{value}{arg}"
+
+
 # Code based on
 # https://github.com/MAKENTNU/web/blob/a90ac79f5756721c9a3864658a87fa62633dbc6c/src/util/templatetags/html_tags.py#L9-L17
 @register.filter(is_safe=True, needs_autoescape=True)
 @stringfilter
 def urlize_target_blank(value, autoescape=True) -> SafeString:
-    url: str = urlize(value, autoescape=autoescape)
-    prefix, tag_start, rest = url.partition("<a ")
-    # If tag start was not found:
-    if not tag_start:
-        return mark_safe("")
-    return mark_safe(f'{prefix}{tag_start}target="_blank" {rest}')
+    text: SafeString = urlize(value, autoescape=autoescape)
+    text_soup = BeautifulSoup(text, 'html.parser')
+    for a_tag in text_soup.find_all("a"):
+        a_tag['target'] = "_blank"
+    return mark_safe(str(text_soup))
 
 
 # Code based on

@@ -9,18 +9,24 @@ from .models import APIResponseCache, HTMLAPIResponseCache, JSONAPIResponseCache
 
 
 class APIResponseCacheAdmin(admin.ModelAdmin):
-    list_display = ['name', 'get_url', 'get_last_updated', 'get_expiration_duration_minutes', 'get_is_expired']
+    list_display = [
+        'name', 'get_url', 'get_comment', 'get_last_updated', 'get_expiration_duration_minutes', 'get_is_expired',
+    ]
     list_filter = ['expiration_duration_minutes']
-    search_fields = ['name', 'url']
+    search_fields = ['name', 'url', 'comment']
     ordering = ['name']
 
     form: APIResponseCacheForm
 
-    @admin.display(ordering='url', description="URL")
+    @admin.display(ordering='url', description=APIResponseCache._meta.get_field('url').verbose_name)
     def get_url(self, response_cache: APIResponseCache):
         return urlize_target_blank(response_cache.url)
 
-    @admin.display(ordering='last_updated', description="last updated")
+    @admin.display(ordering='comment', description=APIResponseCache._meta.get_field('comment').verbose_name)
+    def get_comment(self, response_cache: APIResponseCache):
+        return urlize_target_blank(response_cache.comment)
+
+    @admin.display(ordering='last_updated', description=APIResponseCache._meta.get_field('last_updated').verbose_name)
     def get_last_updated(self, response_cache: APIResponseCache):
         return mark_safe(f'{long_datetime_format(response_cache.last_updated)}<br/>'
                          f'<span style="opacity: 75%;">({timesince(response_cache.last_updated)} ago)</span>')

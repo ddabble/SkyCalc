@@ -1,0 +1,11 @@
+{# TODO: update link #}
+{# Code based on https://github.com/MAKENTNU/web/blob/a90ac79f5756721c9a3864658a87fa62633dbc6c/src/web/templates/web/forms/widgets/directional_checkbox_select.html #}
+{% with id=widget.attrs.id %}
+    <div {% if id %}id="{{ id }}"{% endif %} class="ui {{ widget.container_classes }} {{ widget.attrs.class }}">
+        {% for _group, options, _index in widget.optgroups %}
+            {% for option in options %}
+                {% include option.template_name with widget=option %}
+            {% endfor %}
+        {% endfor %}
+    </div>
+{% endwith %}

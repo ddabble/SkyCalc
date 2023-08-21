@@ -5,6 +5,7 @@ from typing import TypeVar
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.db.models import Count, JSONField, Q, Value
+from simple_history.models import HistoricalRecords
 
 from util.admin_utils import url_to_admin_change_form
 from util.misc_utils import format_num_str
@@ -24,7 +25,7 @@ class ItemTier(models.Model):
         return self.name
 
     @property
-    def color_code_display(self):
+    def color_code_display(self) -> str:
         return f"#{self.color_code}"
 
     def get_absolute_url(self):
@@ -83,6 +84,7 @@ class Material(models.Model):
                                             " (requires 'base_material_id' to have the value 'SKULL_ITEM').")
 
     objects = MaterialQueryset.as_manager()
+    history = HistoricalRecords()
 
     def __str__(self):
         string = self.base_material_id
@@ -95,7 +97,7 @@ class Material(models.Model):
         return string
 
     @property
-    def color_code_display(self):
+    def color_code_display(self) -> str:
         return f"#{self.color_code}"
 
     def get_absolute_url(self):
@@ -153,6 +155,7 @@ class Item(models.Model):
                                   help_text="The remaining fields from Hypixel's API.")
 
     objects = ItemQuerySet.as_manager()
+    history = HistoricalRecords()
 
     def __str__(self):
         return self.name
@@ -243,7 +246,7 @@ class ItemConversionBase(models.Model):
     def get_num_output_items_field(*, field: type(NumOutputItemsT)) -> NumOutputItemsT:
         return field(
             default=1,
-            validators=[MinValueValidator(1), MaxValueValidator(64)],
+            validators=[MinValueValidator(2 ** -32), MaxValueValidator(64)],
             verbose_name="number of output items",
         )
 
@@ -285,6 +288,9 @@ class Recipe(ItemConversionBase):
                   f" (if '{CompactingChoice.SUPER.label}' is selected) would automatically compact the input item(s)"
                   f" into the output item.",
     )
+
+    # TODO:
+    # history = HistoricalRecords(m2m_fields=[input_items])
 
 
 class ItemConversionThroughBase(models.Model):
@@ -335,6 +341,8 @@ class RecipeItem(ItemConversionThroughBase):
         related_name='input_items_through',
         verbose_name="recipe",
     )
+
+    history = HistoricalRecords()
 
     class Meta:
         constraints = (

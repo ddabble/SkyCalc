@@ -7,5 +7,6 @@ django-simple-history==3.3.0
 
 # Misc. packages
 beautifulsoup4==4.12.2
+django-js-asset==2.1.0
 lupa==2.0
 roman==4.1

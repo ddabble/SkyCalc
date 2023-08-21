@@ -3,11 +3,33 @@ from datetime import timedelta
 
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
+from django.db.models import Prefetch
 from roman import toRoman
+from simple_history.models import HistoricalRecords
 
 from item.models import Item, ItemConversionBase, ItemConversionThroughBase
 from util.admin_utils import url_to_admin_change_form
 from util.datetime_utils import verbosify_duration
+from util.misc_utils import standard_format_number
+from util.model_utils import CachedModelInstanceDescriptor
+
+
+class MinionTypeQuerySet(models.QuerySet):
+
+    def default_order_by(self):
+        return self.order_by('name')
+
+    def prefetch_minions(self, *, minion_queryset=None, minions_attr_name: str = None):
+        """
+        Returns a ``QuerySet`` where all the minion types' minions have been prefetched
+        and can be accessed through the attribute with the same name as ``minions_attr_name``
+        (or simply the default attr name ``minions`` if not given).
+        """
+        if minion_queryset is None:
+            minion_queryset = Minion.objects.default_order_by()
+        return self.prefetch_related(
+            Prefetch('minions', queryset=minion_queryset, to_attr=minions_attr_name)
+        )
 
 
 class MinionType(models.Model):
@@ -22,11 +44,22 @@ class MinionType(models.Model):
         verbose_name="production items",
     )
 
+    objects = MinionTypeQuerySet.as_manager()
+
+    # TODO:
+    # history = HistoricalRecords(m2m_fields=[production_items])
+
     def __str__(self):
         return self.name
 
+    @property
+    def short_name(self):
+        return self.name.removesuffix("Minion").rstrip()
+
     def get_absolute_url(self):
         return url_to_admin_change_form(self)
+
+    # TODO: Inferno minions get an 18% boost for each minion, up to 180% (for 10 minions)
 
     @staticmethod
     def get_name_from_item_name(item_name: str) -> str:
@@ -50,6 +83,8 @@ class MinionProductionItem(ItemConversionThroughBase):
         verbose_name="minion type",
     )
 
+    history = HistoricalRecords()
+
     class Meta:
         constraints = (
             models.UniqueConstraint(fields=('item', 'minion_type'), name="%(class)s_unique_item_per_minion_type"),
@@ -60,6 +95,12 @@ class MinionProductionItem(ItemConversionThroughBase):
 
     def get_absolute_url(self):
         return url_to_admin_change_form(self.minion_type)
+
+
+class MinionQuerySet(models.QuerySet):
+
+    def default_order_by(self):
+        return self.order_by('type__name', 'tier')
 
 
 class Minion(models.Model):
@@ -85,6 +126,9 @@ class Minion(models.Model):
     storage = models.PositiveIntegerField(null=True, validators=[MinValueValidator(64), MaxValueValidator(960)],
                                           verbose_name="max storage")
 
+    objects = MinionQuerySet.as_manager()
+    history = HistoricalRecords()
+
     class Meta:
         constraints = (
             models.UniqueConstraint(fields=('tier', 'type'), name="%(class)s_unique_tier_per_minion_type"),
@@ -98,8 +142,13 @@ class Minion(models.Model):
         return f"{self.type} {toRoman(self.tier)}"
 
     @property
-    def cooldown_display(self):
-        return f"{self.cooldown_seconds}s"
+    def cooldown_display(self) -> str:
+        return f"{standard_format_number(self.cooldown_seconds)}s"
+
+    @property
+    def harvests_per_second(self) -> float:
+        # Every harvest consists of 2 actions: resource generation, followed by harvesting
+        return 1 / (2 * self.cooldown_seconds)
 
     def get_absolute_url(self):
         return url_to_admin_change_form(self)
@@ -124,10 +173,15 @@ class MinionItemType(models.Model):
     )
     requires_presence = models.BooleanField(
         default=False,
-        verbose_name="requires presence",
+        verbose_name="requires player presence",
         help_text="Whether items of this type requires that the player is online and on their island"
                   " for the items to take effect.",
     )
+
+    history = HistoricalRecords(m2m_fields=[only_used_by])
+
+    COMPACTOR: 'MinionItemType' = CachedModelInstanceDescriptor(name='Compactor')
+    SUPER_COMPACTOR: 'MinionItemType' = CachedModelInstanceDescriptor(name='Super Compactor')
 
     def __str__(self):
         return self.name
@@ -135,11 +189,17 @@ class MinionItemType(models.Model):
     def get_absolute_url(self):
         return url_to_admin_change_form(self)
 
-    # def apply_effects(self, minion, existing_generated_items, ...)
+    # def apply_effects(self, minion, existing_generated_items, ...):
+    # TODO: Solar Panel has different speed boost depending of player presence
+    #       (https://hypixel-skyblock.fandom.com/wiki/Solar_Panel#Day_Saver)
+    # TODO: Berberis Fuel Injector produces 1 Lush Berberis per 5 minutes
+    #       (https://hypixel.net/threads/whats-the-berberis-fuel-injector-chance-to-create-lush-berberis.5411699/#post-38431768)
 
 
 class MinionItem(models.Model):
     """A model for all :class:`Item` objects that affect minions in some way."""
+    RELATED_FIELDS = ('speed_booster', 'minion_fuel', 'automated_shipping', 'minion_upgrade')
+
     item_ptr = models.OneToOneField(
         primary_key=True,
         to=Item,
@@ -155,8 +215,18 @@ class MinionItem(models.Model):
                   " select e.g. Smelter *and* Super Compactor.",
     )
 
+    history = HistoricalRecords(m2m_fields=[types])
+
     def __str__(self):
         return f"{self.item_ptr} [{self.__class__.__name__}]"
+
+    @property
+    def only_used_by(self) -> list[MinionType]:
+        return [
+            minion_type
+            for item_type in self.types.all()
+            for minion_type in item_type.only_used_by.all()
+        ]
 
     def get_absolute_url(self):
         return url_to_admin_change_form(self)
@@ -189,6 +259,9 @@ class MinionItemConversion(ItemConversionBase):
         verbose_name="for minion item type",
     )
 
+    # TODO:
+    # history = HistoricalRecords(m2m_fields=[input_items])
+
 
 class MinionItemConversionInput(ItemConversionThroughBase):
     num_items = ItemConversionThroughBase.get_num_items_field(
@@ -203,6 +276,8 @@ class MinionItemConversionInput(ItemConversionThroughBase):
         related_name='input_items_through',
         verbose_name="minion item conversion",
     )
+
+    history = HistoricalRecords()
 
     class Meta:
         constraints = (
@@ -225,7 +300,7 @@ class MinionItemComponent(models.Model):
         abstract = True
 
     def __str__(self):
-        return f"{self.item_ptr} [{self.__class__.__name__}]"
+        return f"{self.item_ptr.item_ptr} [{self.__class__.__name__}]"
 
     def get_absolute_url(self):
         return url_to_admin_change_form(self)
@@ -237,7 +312,7 @@ class MinionItemComponent(models.Model):
             to=MinionItem,
             on_delete=models.CASCADE,
             related_name=related_name,
-            verbose_name="item pointer",
+            verbose_name="minion item pointer",
         )
 
 
@@ -252,6 +327,20 @@ class MinionSpeedBoosterComponent(MinionItemComponent):
                   " and a value of 100 would mean a doubling.",
     )
 
+    history = HistoricalRecords()
+
+    @property
+    def boost_percentage_multiplier(self) -> float:
+        return self.boost_percentage / 100
+
+    @property
+    def boost_percentage_display(self) -> str:
+        boost_str = f"{standard_format_number(self.boost_percentage)}%"
+        if self.boost_percentage >= 100:
+            boost_multiplier = (self.boost_percentage + 100) / 100
+            boost_str = f"{boost_str} (x{standard_format_number(boost_multiplier)})"
+        return boost_str
+
 
 class MinionFuelComponent(MinionItemComponent):
     INFINITE_DURATION = 1234567890
@@ -259,11 +348,11 @@ class MinionFuelComponent(MinionItemComponent):
     item_ptr = MinionItemComponent.get_item_ptr_field(
         related_name='minion_fuel',
     )
-    speed_booster_id = models.OneToOneField(
+    speed_booster = models.OneToOneField(
         to=MinionSpeedBoosterComponent,
         on_delete=models.CASCADE,
         related_name='minion_fuel',
-        verbose_name="speed booster component ID",
+        verbose_name="speed booster component",
     )
     duration_seconds = models.FloatField(
         validators=[MinValueValidator(1), MaxValueValidator(INFINITE_DURATION)],
@@ -271,8 +360,24 @@ class MinionFuelComponent(MinionItemComponent):
         help_text=f"The unit is seconds. The special value {INFINITE_DURATION} means that the fuel never runs out.",
     )
 
+    history = HistoricalRecords()
+
     @property
-    def duration_display(self):
+    def boost_percentage(self) -> float:
+        return self.speed_booster.boost_percentage
+
+    @property
+    def boost_percentage_multiplier(self) -> float:
+        return self.speed_booster.boost_percentage_multiplier
+
+    @property
+    def boost_percentage_display(self) -> str:
+        return self.speed_booster.boost_percentage_display
+
+    @property
+    def duration_display(self) -> str:
+        if self.duration_seconds == self.INFINITE_DURATION:
+            return "∞"
         return verbosify_duration(timedelta(seconds=self.duration_seconds))
 
 
@@ -288,8 +393,29 @@ class AutomatedShippingComponent(MinionItemComponent):
                   " and a value of 0 would effectively mean that the items are destroyed.",
     )
 
+    history = HistoricalRecords()
+
+    @property
+    def npc_sell_price_multiplier(self) -> float:
+        return self.npc_sell_price_percentage / 100
+
+    @property
+    def npc_sell_price_percentage_display(self) -> str:
+        return f"{standard_format_number(self.npc_sell_price_percentage)}%"
+
 
 class MinionUpgradeComponent(MinionItemComponent):
     item_ptr = MinionItemComponent.get_item_ptr_field(
         related_name='minion_upgrade',
     )
+
+    history = HistoricalRecords()
+
+
+class MinionStorageComponent(MinionItemComponent):
+    item_ptr = MinionItemComponent.get_item_ptr_field(
+        related_name='storage',
+    )
+    slots = models.PositiveIntegerField(verbose_name="storage slots")
+
+    history = HistoricalRecords()

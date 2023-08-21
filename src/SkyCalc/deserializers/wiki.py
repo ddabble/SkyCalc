@@ -134,7 +134,7 @@ class DropCondition(Enum):
             cls.SMELTER: 'Smelter',
             cls.FLINT_SHOVEL: 'Flint Shovel',
             cls.ENCHANTED_EGG: 'Enchanted Egg',
-            cls.LEGENDARY_INFERNO_FUEL: 'Legendary Inferno Fuel',
+            cls.LEGENDARY_INFERNO_FUEL: 'Legendary Inferno Minion Fuel',
         }
 
 

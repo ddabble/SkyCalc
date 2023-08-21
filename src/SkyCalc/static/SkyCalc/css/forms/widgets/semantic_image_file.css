@@ -1,0 +1,31 @@
+/* Code based on
+   https://github.com/MAKENTNU/web/blob/a90ac79f5756721c9a3864658a87fa62633dbc6c/src/web/static/web/css/forms/widgets/semantic_time.css */
+
+/* Ensures that this input field does not push the upload button
+   farther to the right than the edge of the content */
+.semantic-image-file-widget .ui.input input[type="file"] {
+    width: 100% !important; /* Overrides Fomantic-UI */
+    flex: auto;
+}
+
+.semantic-image-file-widget .clear-button {
+    color: unset;
+}
+
+.semantic-image-file-widget .clear-button .remove.icon {
+    /* Copy styling for Fomantic-UI's `.ui.dropdown>.remove.icon` */
+    font-size: 0.85714286em;
+    margin: -0.78571429em;
+    padding: 0.91666667em;
+    right: 11em; /* ...except for this property, which has been customized */
+    top: 0.78571429em;
+    position: absolute;
+    opacity: 60%;
+    z-index: 3;
+    transition: opacity 0.1s ease;
+}
+
+.semantic-image-file-widget .clear-button .remove.icon:hover {
+    /* Copy styling for Fomantic-UI's `.ui.dropdown>.remove.icon:hover` */
+    opacity: 100%;
+}

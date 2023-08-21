@@ -6,9 +6,9 @@ from urllib.request import urlopen
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.utils import timezone as timezone_utils
-from django.utils.functional import classproperty
 
 from util.datetime_utils import verbosify_duration
+from util.model_utils import ModelInstanceDescriptor
 
 if TYPE_CHECKING:
     # This import can only be used for type checking
@@ -18,6 +18,7 @@ if TYPE_CHECKING:
 class APIResponseCache(models.Model):
     name = models.CharField(max_length=100, unique=True, verbose_name="name")
     url = models.URLField(max_length=500, unique=True, verbose_name="URL")
+    comment = models.TextField(verbose_name="comment")
     last_updated = models.DateTimeField(default=timezone_utils.now, verbose_name="last updated")
     expiration_duration_minutes = models.PositiveIntegerField(
         default=30,
@@ -84,6 +85,9 @@ class APIResponseCache(models.Model):
 class JSONAPIResponseCache(APIResponseCache):
     response = models.JSONField(verbose_name="response")
 
+    HYPIXEL_BAZAAR_API: 'JSONAPIResponseCache' = ModelInstanceDescriptor(name='Hypixel bazaar API')
+    HYPIXEL_ITEMS_API: 'JSONAPIResponseCache' = ModelInstanceDescriptor(name='Hypixel items API')
+
     class Meta:
         verbose_name = "JSON API response cache"
         verbose_name_plural = "JSON API response caches"
@@ -94,23 +98,11 @@ class JSONAPIResponseCache(APIResponseCache):
 
         return JSONAPIResponseCacheResponseForm
 
-    # noinspection PyPep8Naming,PyMethodParameters
-    @classproperty
-    def HYPIXEL_BAZAAR_API(cls):
-        return cls.objects.get(name__iexact='Hypixel bazaar API')
-
-    HYPIXEL_BAZAAR_API: 'JSONAPIResponseCache'
-
-    # noinspection PyPep8Naming,PyMethodParameters
-    @classproperty
-    def HYPIXEL_ITEMS_API(cls):
-        return cls.objects.get(name__iexact='Hypixel items API')
-
-    HYPIXEL_ITEMS_API: 'JSONAPIResponseCache'
-
 
 class HTMLAPIResponseCache(APIResponseCache):
     response = models.TextField(verbose_name="response")
+
+    WIKI_MINION_DATA: 'HTMLAPIResponseCache' = ModelInstanceDescriptor(name='SkyBlock (unofficial) wiki minion data')
 
     class Meta:
         verbose_name = "HTML API response cache"
@@ -121,10 +113,3 @@ class HTMLAPIResponseCache(APIResponseCache):
         from .forms import HTMLAPIResponseCacheResponseForm  # Avoids circular importing
 
         return HTMLAPIResponseCacheResponseForm
-
-    # noinspection PyPep8Naming,PyMethodParameters
-    @classproperty
-    def WIKI_MINION_DATA(cls):
-        return cls.objects.get(name__iexact='SkyBlock (unofficial) wiki minion data')
-
-    WIKI_MINION_DATA: 'HTMLAPIResponseCache'

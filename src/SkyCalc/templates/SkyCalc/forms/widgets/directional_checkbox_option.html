@@ -1,0 +1,8 @@
+{# TODO: update link #}
+{# Code based on https://github.com/MAKENTNU/web/blob/a90ac79f5756721c9a3864658a87fa62633dbc6c/src/web/templates/web/forms/widgets/directional_checkbox_option.html #}
+<div class="{{ widget.option_classes }}">
+    <div class="ui checkbox" {% if widget.is_vertical %}style="margin: 0;"{% endif %}>
+        {% include 'django/forms/widgets/input.html' %}
+        <label {% if widget.attrs.id %}for="{{ widget.attrs.id }}"{% endif %}>{{ widget.label }}</label>
+    </div>
+</div>

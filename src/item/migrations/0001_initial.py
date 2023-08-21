@@ -164,7 +164,7 @@ class Migration(migrations.Migration):
                     models.PositiveIntegerField(
                         default=1,
                         validators=[
-                            django.core.validators.MinValueValidator(1),
+                            django.core.validators.MinValueValidator(2.3283064365386963e-10),
                             django.core.validators.MaxValueValidator(64),
                         ],
                         verbose_name="number of output items",

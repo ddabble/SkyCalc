@@ -1,4 +1,7 @@
 html, body {
+    --background-color: #121212; /* The value of the Django admin dark theme's `--body-bg` variable */
+    --default-text-color: #E0E0E0; /* The value of the Django admin dark theme's `--body-quiet-color` variable */
+
     /* @formatter:off */
     /* See https://minecraft.fandom.com/wiki/Formatting_codes#Color_codes for the text/hex code values */
     --minecraft-black: #000000; /* §0 */
@@ -23,8 +26,8 @@ html, body {
     min-width: 320px;
     font-size: 14px;
     font-family: "Lato", system-ui, sans-serif !important;
-    background-color: #121212; /* The value of the Django admin dark theme's `--body-bg` variable */
-    color: #E0E0E0; /* The value of the Django admin dark theme's `--body-quiet-color` variable */
+    background-color: var(--background-color);
+    color: var(--default-text-color);
 }
 
 .object-link-list a,
@@ -50,4 +53,30 @@ a.item-link {
 
 .error.message {
     color: var(--minecraft-red);
+}
+
+
+/*
+ * Various accessibility-related styling
+ */
+
+/* Code from https://webaim.org/techniques/css/invisiblecontent/#offscreen */
+.visible-to-screen-readers-only {
+    position: absolute;
+    left: -10000px;
+    top: auto;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    /* Also set `display` and `visibility` (in case other styling has set them to `none` or `hidden`),
+       so that it's guaranteed that screen readers can read the text inside elements with this class */
+    display: initial !important;
+    visibility: visible !important;
+}
+
+/* Styling to make it easier to see the element the user has tab-focused */
+:where(.ui.button, .ui.dropdown, input, textarea):focus-visible,
+input:where([type="checkbox"], [type="radio"]):focus-visible + label::before,
+input + a.clear-button:focus-visible .remove.icon {
+    outline: 2px solid #54C8FF !important; /* Same color as Fomantic-UI's `.ui.inverted.blue.button` */
 }

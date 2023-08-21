@@ -102,7 +102,7 @@ class UpdateItemsFromHypixelAPIView(UpdateItemsFromAPIBaseView):
 
     def post(self, request, *args, **kwargs):
         model_caches = LazyCacheStruct()
-        response_cache: JSONAPIResponseCache = JSONAPIResponseCache.HYPIXEL_ITEMS_API
+        response_cache = JSONAPIResponseCache.HYPIXEL_ITEMS_API
         response_cache.update_response_if_expired()
 
         created, updated = hypixel.deserialize_and_update_items(response_cache.response, model_caches=model_caches)
@@ -124,7 +124,7 @@ class UpdateItemsFromWikiView(UpdateItemsFromAPIBaseView):
 
     def post(self, request, *args, **kwargs):
         model_caches = LazyCacheStruct()
-        response_cache: HTMLAPIResponseCache = HTMLAPIResponseCache.WIKI_MINION_DATA
+        response_cache = HTMLAPIResponseCache.WIKI_MINION_DATA
         response_cache.update_response_if_expired()
 
         created, updated = wiki.deserialize_and_update_objects(

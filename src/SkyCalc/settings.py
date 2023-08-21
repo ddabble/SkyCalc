@@ -31,6 +31,7 @@ ENFORCE_HSTS = False  # (Custom setting)
 COOKIE_SECURE = False  # (Custom setting)
 
 DATA_UPLOAD_MAX_MEMORY_SIZE = 5 * 2 ** 20  # 5 MiB (should be enough for the various API responses)
+FILE_MAX_SIZE = 25 * 2 ** 20  # 25 MiB (Custom setting)
 
 # Set local settings
 try:
@@ -74,6 +75,7 @@ INSTALLED_APPS = [
     'simple_history',
 
     # Project apps, listed alphabetically
+    'calc',
     'item',
     'minion',
     'user',
@@ -137,7 +139,24 @@ DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
         'NAME': REPO_DIR / 'db.sqlite3',
-    }
+        'TEST': {
+            'MIRROR': 'default',
+        },
+    },
+}
+
+
+# Storage
+# https://docs.djangoproject.com/en/stable/ref/settings/#std-setting-STORAGES
+STORAGES = {
+    'default': {
+        'BACKEND': 'django.core.files.storage.FileSystemStorage',
+    },
+    'staticfiles': {
+        # ManifestStaticFilesStorage appends every static file's MD5 hash to its filename,
+        # which avoids waiting for browsers' cache to update if a file's contents change
+        'BACKEND': 'django.contrib.staticfiles.storage.ManifestStaticFilesStorage',
+    },
 }
 
 
@@ -184,10 +203,6 @@ for format_name in ('TIME_FORMAT', 'DATETIME_FORMAT', 'SHORT_DATETIME_FORMAT'):
 
 STATIC_ROOT = REPO_DIR.parent / 'static'
 STATIC_URL = 'static/'
-
-# ManifestStaticFilesStorage appends every static file's MD5 hash to its filename,
-# which avoids waiting for browsers' cache to update if a file's contents change
-STATICFILES_STORAGE = 'django.contrib.staticfiles.storage.ManifestStaticFilesStorage'
 
 # User-uploaded files
 # https://docs.djangoproject.com/en/stable/howto/static-files/#serving-files-uploaded-by-a-user-during-development

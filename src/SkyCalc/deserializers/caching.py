@@ -33,6 +33,7 @@ class MaterialStruct:
 
 
 class ModelCache(ABC):
+
     @abstractmethod
     def get(self, **kwargs): ...
 
@@ -229,10 +230,7 @@ class MinionItemConversionCache(ItemConversionCache):
     model = MinionItemConversion
 
     def get_queryset(self) -> ItemConversionBaseQuerySet[MinionItemConversion]:
-        return (
-            super().get_queryset()
-            .select_related('for_minion_item_type')
-        )
+        return super().get_queryset().select_related('for_minion_item_type')
 
 
 class LazyCacheStruct:

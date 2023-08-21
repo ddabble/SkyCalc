@@ -1,0 +1,131 @@
+{% extends 'SkyCalc/base.html' %}
+{% load static %}
+{% load url_tags %}
+{% load html_tags %}
+{% load math_tags %}
+{% load item_tags %}
+{% load minion_table_tags %}
+
+
+{% block title %}Minion Calculator (Table){% endblock title %}
+
+{% block extra_head %}
+    {{ form.media }}
+    <link rel="stylesheet" href="{% static 'calc/css/minion_table.css' %}"/>
+    <script defer src="{% static 'calc/js/minion_table.js' %}"></script>
+{% endblock extra_head %}
+
+{% block body %}
+    <div class="ui container">
+
+        <h1>Minion Calculator (Table)</h1>
+
+        <form id="minion-table-form" class="ui inverted form" method="GET">
+
+            {% for error in form.non_field_errors %}
+                {% include 'SkyCalc/forms/field_error_message.html' with error=error %}
+            {% endfor %}
+
+            {% for field in form %}
+                <div class="ui {% if field.widget_type == 'checkbox' %}checkbox{% endif %} field
+                        {% if field.errors %}error{% endif %}">
+
+                    {# Checkbox fields should have the field before the label #}
+                    {% if field.widget_type == 'checkbox' %}
+                        {{ field }}
+                    {% endif %}
+                    {% block field_label %}
+                        <label for="{{ field.id_for_label }}">
+                            {% block field_label_text %}
+                                {{ field.label }}
+                            {% endblock field_label_text %}
+                            {% if field.help_text %}
+                                <span class="popup-trigger" data-content="{{ field.help_text }}" aria-hidden="true">
+                                    <i class="inverted blue question circle icon"></i>
+                                </span>
+                            {% endif %}
+                        </label>
+                    {% endblock field_label %}
+                    {# Non-checkbox fields should have the field after the label #}
+                    {% if field.widget_type != 'checkbox' %}
+                        {{ field }}
+                    {% endif %}
+
+                    {% if field.help_text %}
+                        {# The popup message above will not be read by screen readers, so insert it below the field, off-screen #}
+                        <p class="visible-to-screen-readers-only">
+                            {{ field.help_text }}
+                        </p>
+                    {% endif %}
+
+                    {% for error in field.errors %}
+                        {% include 'SkyCalc/forms/field_error_message.html' with error=error extra_classes="small" %}
+                    {% endfor %}
+
+                </div>
+            {% endfor %}
+
+            {# Insert the other query parameters not on the form as hidden fields, #}
+            {# to not lose them when submitting the form #}
+            {% for name, value in query_params_not_on_form.items %}
+                <input type="hidden" name="{{ name }}" value="{{ value }}"/>
+            {% endfor %}
+            <input class="ui inverted blue submit button" type="submit" value="Submit"/>
+
+        </form>
+
+        <table id="minion-table" class="ui unstackable inverted striped celled sortable table"
+               aria-label="Table of profits for each minion and tier, based on the selected options"
+               aria-readonly="true">
+            <thead>
+            <tr>
+                {% minion_table_header_cell order_by='minion' title="Minion" %}
+                {% for tier in listed_minion_tiers %}
+                    {% with order_by='T'|append:tier tier_romanized=tier|romanize %}
+                        {% if tier == 12 %}
+                            {% minion_table_header_cell title="Tier XI/"|add:tier_romanized %}
+                        {% else %}
+                            {% minion_table_header_cell title="Tier "|add:tier_romanized %}
+                        {% endif %}
+                    {% endwith %}
+                {% endfor %}
+            </tr>
+            </thead>
+            <tbody>
+            {% for minion_type_dict in minion_type_dicts %}
+                <tr>
+                    <td>
+                        {% anchor_tag minion_type_dict.type.get_absolute_url minion_type_dict.type.short_name %}
+                    </td>
+                    {% for minion_dict in minion_type_dict.minion_dicts %}
+                        <td {% if minion_dict.minion.tier == 11 and forloop.last %}
+                            colspan="2"
+                        {% endif %}>
+                            <small>{% item_text minion_dict.minion.item_ptr link=True %}</small>
+                            <br/>
+                            <b>{{ minion_dict.profit|floatformat:"0g" }} coins</b>
+                            <details>
+                                <summary>Produces</summary>
+                                <ul>
+                                    {% for item_dict in minion_dict.item_dicts %}
+                                        <li>
+                                            {% num_items_text item_dict.num item_dict.item link=True %}
+                                            {% if item_dict.sold_to %}
+                                                (sold to {{ item_dict.sold_to }}
+                                                for {{ item_dict.price|floatformat:"0g" }} coins each)
+                                            {% else %}
+                                                (not sold)
+                                            {% endif %}
+                                        </li>
+                                    {% endfor %}
+                                </ul>
+                            </details>
+                        </td>
+                    {% endfor %}
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+
+    </div>
+{% endblock body %}

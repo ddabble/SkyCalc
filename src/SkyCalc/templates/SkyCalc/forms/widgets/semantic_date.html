@@ -1,0 +1,26 @@
+{% load i18n %}
+{% load datetime_tags %}
+
+
+{# Linking `semantic_date.js` is required when including this template #}
+
+{# TODO: update link #}
+{# Code based on https://github.com/MAKENTNU/web/blob/a90ac79f5756721c9a3864658a87fa62633dbc6c/src/web/templates/web/forms/widgets/semantic_date.html #}
+<div class="semantic-date-widget ui calendar">
+    <div class="ui input left icon">
+        <i class="calendar icon"></i>
+        <!--suppress HtmlFormInputWithoutLabel : The label should be added by the form template -->
+        <input type="text" name="{{ widget.name }}"
+               placeholder="{% translate "date"|capfirst %}" {% if widget.value %}
+               value="{{ widget.value }}"
+        {% elif widget.default_to_now %}
+               value="{{ widget.now_value }}"
+        {% endif %}
+                {% include 'django/forms/widgets/attrs.html' %}
+        />
+    </div>
+</div>
+
+<span class="semantic-date-widget-json">
+    {{ widget.js_settings|json_script }}
+</span>

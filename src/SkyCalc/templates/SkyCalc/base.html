@@ -25,6 +25,12 @@
     {# This should be placed after other libraries' stylesheets so that it has a higher selector priority #}
     <link rel="stylesheet" href="{% static 'SkyCalc/css/style.css' %}"/>
 
+    {# These files should not be deferred, as they only contain function definitions that are commonly used by other code #}
+    <script src="{% static 'SkyCalc/js/common_utils.js' %}"></script>
+    <script src="{% static 'SkyCalc/js/accessibility_utils.js' %}"></script>
+
+    <script defer src="{% static 'SkyCalc/js/common_deferred_code.js' %}"></script>
+
     {# Should be kept at the bottom of `<head>`, so that deferred form media scripts are loaded after the scripts linked above #}
     {% block extra_head %}{% endblock extra_head %}
 </head>

@@ -4,26 +4,30 @@ from django.contrib import admin
 from django.db.models import Count
 from django.utils.html import format_html
 from django.utils.safestring import mark_safe
+from simple_history.admin import SimpleHistoryAdmin
 
+from minion.models import MinionItem
 from util import html_utils
 from util.admin_utils import link_to_admin_change_form, list_filter_factory
-from util.color_utils import MinecraftColor
-from util.misc_utils import format_num_str, get_attrs
+from util.misc_utils import get_attrs, standard_format_number
 from util.templatetags.html_tags import colored_text
 from .forms import ItemForm
-from .models import Item, ItemCategory, ItemTier, Material, Recipe, RecipeItem
-from .templatetags.item_tags import item_text, tier_colored_text
+from .models import (
+    Item, ItemCategory, ItemConversionBase, ItemConversionThroughBase, ItemTier, Material, Recipe,
+    RecipeItem,
+)
+from .templatetags.item_tags import item_text, num_items_text, tier_colored_text
 
 
 class ItemTierAdmin(admin.ModelAdmin):
     list_display = ['get_name', 'value', 'get_color_code', 'get_num_items']
     ordering = ['value']
 
-    @admin.display(ordering='name', description="name")
+    @admin.display(ordering='name', description=ItemTier._meta.get_field('name').verbose_name)
     def get_name(self, item_tier: ItemTier):
         return tier_colored_text(item_tier.name, item_tier)
 
-    @admin.display(ordering='color_code', description="color code")
+    @admin.display(ordering='color_code', description=ItemTier._meta.get_field('color_code').verbose_name)
     def get_color_code(self, item_tier: ItemTier):
         text = mark_safe(f"<b>{item_tier.color_code_display}</b>")
         return tier_colored_text(text, item_tier)
@@ -36,7 +40,7 @@ class ItemTierAdmin(admin.ModelAdmin):
     def get_queryset(self, request):
         return (
             super().get_queryset(request)
-            .annotate(item_count=Count('items'))  # Facilitates querying `item_count`
+            .annotate(item_count=Count('items'))
         )
 
 
@@ -52,11 +56,11 @@ class ItemCategoryAdmin(admin.ModelAdmin):
     def get_queryset(self, request):
         return (
             super().get_queryset(request)
-            .annotate(item_count=Count('items'))  # Facilitates querying `item_count`
+            .annotate(item_count=Count('items'))
         )
 
 
-class MaterialAdmin(admin.ModelAdmin):
+class MaterialAdmin(SimpleHistoryAdmin):
     list_display = ['base_material_id', 'glowing', 'get_color_code', 'get_skull_skin', 'get_num_items']
     list_filter = [
         'glowing',
@@ -69,9 +73,10 @@ class MaterialAdmin(admin.ModelAdmin):
             lambda qs, yes_filter: qs.has_skull_skin() if yes_filter else qs.has_non_skull_skin(),
         ),
     ]
+    search_fields = ['base_material_id', 'color_code', 'skull_skin']
     ordering = ['base_material_id']
 
-    @admin.display(ordering='color_code', description="color code")
+    @admin.display(ordering='color_code', description=Material._meta.get_field('color_code').verbose_name)
     def get_color_code(self, material: Material):
         if not material.color_code:
             return None
@@ -79,7 +84,7 @@ class MaterialAdmin(admin.ModelAdmin):
         text = mark_safe(f"<b>{material.color_code_display}</b>")
         return colored_text(text, material.color_code_display)
 
-    @admin.display(ordering='skull_skin', description="skull skin")
+    @admin.display(ordering='skull_skin', description=Material._meta.get_field('skull_skin').verbose_name)
     def get_skull_skin(self, material: Material):
         if not material.skull_skin:
             return None
@@ -99,14 +104,11 @@ class MaterialAdmin(admin.ModelAdmin):
     def get_queryset(self, request):
         return (
             super().get_queryset(request)
-            .annotate(item_count=Count('items'))  # Facilitates querying `item_count`
+            .annotate(item_count=Count('items'))
         )
 
 
-class ItemAdmin(admin.ModelAdmin):
-    MINION_ITEM_RELATED_FIELDS = ('speed_booster', 'minion_fuel', 'automated_shipping', 'minion_upgrade')
-    MINION_ITEM_RELATED_MANAGER_FIELDS = ('item_converters',)
-
+class ItemAdmin(SimpleHistoryAdmin):
     list_display = [
         'id', 'get_name', 'get_tier', 'get_category', 'get_material', 'get_related_objects',
         'npc_sell_price', 'get_extra_data',
@@ -135,20 +137,20 @@ class ItemAdmin(admin.ModelAdmin):
     form = ItemForm
     raw_id_fields = ['material']
 
-    @admin.display(ordering='name', description="name")
+    @admin.display(ordering='name', description=Item._meta.get_field('name').verbose_name)
     def get_name(self, item: Item):
-        text = mark_safe(f"<b>{item.name}</b>")
-        return tier_colored_text(text, item.tier)
+        text = item_text(item)
+        return mark_safe(f"<b>{text}</b>")
 
-    @admin.display(ordering='tier__value', description="tier")
+    @admin.display(ordering='tier__value', description=Item._meta.get_field('tier').verbose_name)
     def get_tier(self, item: Item):
         return link_to_admin_change_form(item.tier, text=tier_colored_text(item.tier, item.tier))
 
-    @admin.display(ordering='category__name', description="category")
+    @admin.display(ordering='category__name', description=Item._meta.get_field('category').verbose_name)
     def get_category(self, item: Item):
         return link_to_admin_change_form(item.category) if item.category else None
 
-    @admin.display(description="material")
+    @admin.display(description=Item._meta.get_field('material').verbose_name)
     def get_material(self, item: Item):
         return link_to_admin_change_form(item.material) if item.material else None
 
@@ -156,11 +158,8 @@ class ItemAdmin(admin.ModelAdmin):
     def get_related_objects(self, item: Item):
         related_objects = list(get_attrs(item, [
             'minion', 'minion_item',
-            *(f'minion_item.{field}' for field in self.MINION_ITEM_RELATED_FIELDS),
+            *(f'minion_item.{field}' for field in MinionItem.RELATED_FIELDS),
         ], none_if_error=True))
-        if hasattr(item, 'minion_item'):
-            for field in self.MINION_ITEM_RELATED_MANAGER_FIELDS:
-                related_objects.extend(getattr(item.minion_item, field).all())
 
         obj_strings = [
             link_to_admin_change_form(obj)
@@ -168,7 +167,7 @@ class ItemAdmin(admin.ModelAdmin):
         ]
         return html_utils.block_join(obj_strings, sep="<b>&bull;</b>") or None
 
-    @admin.display(ordering='extra_data', description="extra data")
+    @admin.display(ordering='extra_data', description=Item._meta.get_field('extra_data').verbose_name)
     def get_extra_data(self, item: Item):
         if not item.extra_data:
             # This should display "{}"
@@ -186,9 +185,52 @@ class ItemAdmin(admin.ModelAdmin):
             .select_related(
                 'tier', 'category', 'material',
                 'minion', 'minion_item',
-                *(f'minion_item__{field}' for field in self.MINION_ITEM_RELATED_FIELDS),
-            ).prefetch_related(
-                *(f'minion_item__{field}' for field in self.MINION_ITEM_RELATED_MANAGER_FIELDS),
+                *(f'minion_item__{field}' for field in MinionItem.RELATED_FIELDS),
+            )
+        )
+
+
+class ItemConversionBaseAdmin(SimpleHistoryAdmin):
+    list_display = ['__str__', 'get_input_items', 'get_output_item', 'get_num_output_items']
+    list_filter = [
+        'input_items_through__num_items',
+        'num_output_items',
+        'input_items__tier',
+        'output_item__tier',
+        ('input_items__category', admin.RelatedOnlyFieldListFilter),
+        ('output_item__category', admin.RelatedOnlyFieldListFilter),
+    ]
+    search_fields = [
+        'input_items__id', 'input_items__name',
+        'output_item__id', 'output_item__name',
+    ]
+
+    raw_id_fields = ['output_item']
+
+    @admin.display(description="input items")
+    def get_input_items(self, item_conversion: ItemConversionBase):
+        input_item_through: ItemConversionThroughBase
+        # noinspection PyProtectedMember
+        item_num_strings = [
+            num_items_text(input_item_through.num_items, input_item_through.item, link=True)
+            for input_item_through in item_conversion._input_items_through.all()
+        ]
+        return html_utils.block_join(item_num_strings, sep="<b>&bull;</b>")
+
+    @admin.display(ordering='output_item__name', description="output item")
+    def get_output_item(self, item_conversion: ItemConversionBase):
+        return item_text(item_conversion.output_item, link=True)
+
+    @admin.display(ordering='num_output_items', description="number of output items")
+    def get_num_output_items(self, item_conversion: ItemConversionBase):
+        return standard_format_number(item_conversion.num_output_items)
+
+    def get_queryset(self, request):
+        return (
+            super().get_queryset(request)
+            .select_related('output_item__tier')
+            .prefetch_related(
+                'input_items__tier', 'input_items_through__item__tier',
             )
         )
 
@@ -203,49 +245,12 @@ class RecipeItemInline(admin.TabularInline):
     extra = 0
 
 
-class RecipeAdmin(admin.ModelAdmin):
-    list_display = ['__str__', 'get_input_items', 'get_output_item', 'num_output_items', 'compacting']
-    list_filter = [
-        'compacting',
-        'input_items_through__num_items',
-        'num_output_items',
-        'input_items__tier',
-        'output_item__tier',
-        ('input_items__category', admin.RelatedOnlyFieldListFilter),
-        ('output_item__category', admin.RelatedOnlyFieldListFilter),
-    ]
-    search_fields = [
-        'input_items__id', 'input_items__name',
-        'output_item__id', 'output_item__name',
-    ]
+class RecipeAdmin(ItemConversionBaseAdmin):
+    list_display = ItemConversionBaseAdmin.list_display + ['compacting']
+    list_filter = ['compacting'] + ItemConversionBaseAdmin.list_filter
     list_editable = ['compacting']
 
     inlines = [RecipeItemInline]
-    raw_id_fields = ['output_item']
-
-    @admin.display(description="input items")
-    def get_input_items(self, recipe: Recipe):
-        item_num_strings = [
-            mark_safe(f"""
-                {colored_text(format_num_str(recipe_item.num_items), MinecraftColor.GREEN.value)}
-                {item_text(recipe_item.item, admin_link=True)}
-            """)
-            for recipe_item in recipe.input_items_through.all()
-        ]
-        return html_utils.block_join(item_num_strings, sep="<b>&bull;</b>")
-
-    @admin.display(ordering='output_item__name', description="output item")
-    def get_output_item(self, recipe: Recipe):
-        return item_text(recipe.output_item, admin_link=True)
-
-    def get_queryset(self, request):
-        return (
-            super().get_queryset(request)
-            .select_related('output_item__tier')
-            .prefetch_related(
-                'input_items__tier', 'input_items_through__item__tier',
-            )
-        )
 
 
 admin.site.register(ItemTier, ItemTierAdmin)

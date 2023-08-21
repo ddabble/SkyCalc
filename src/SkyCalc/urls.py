@@ -16,6 +16,7 @@ urlpatterns = [
     path("", views.IndexView.as_view(), name='index'),
 
     path("caches/", include(caches_urlpatterns)),
+    path("calculators/", include('calc.urls')),
     path("items/", include('item.urls')),
     path("minions/", include('minion.urls')),
 

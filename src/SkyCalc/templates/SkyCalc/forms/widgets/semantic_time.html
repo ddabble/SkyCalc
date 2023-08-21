@@ -1,0 +1,11 @@
+{# Linking `semantic_time.js` is required when including this template #}
+
+{# TODO: update link #}
+{# Code based on https://github.com/MAKENTNU/web/blob/a90ac79f5756721c9a3864658a87fa62633dbc6c/src/web/templates/web/forms/widgets/semantic_time.html #}
+<div class="semantic-time-widget ui calendar">
+    {% include 'django/forms/widgets/input.html' %}
+</div>
+
+<span class="semantic-time-widget-json">
+    {{ widget.js_settings|json_script }}
+</span>

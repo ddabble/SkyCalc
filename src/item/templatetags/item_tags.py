@@ -1,10 +1,11 @@
 from typing import Any
 
 from django import template
-from django.utils.safestring import SafeString
+from django.utils.safestring import SafeString, mark_safe
 
-from util.admin_utils import link_to_admin_change_form
-from util.templatetags.html_tags import colored_text
+from util.color_utils import MinecraftColor
+from util.misc_utils import format_num_str
+from util.templatetags.html_tags import anchor_tag, colored_text
 from ..models import Item, ItemTier
 
 register = template.Library()
@@ -16,8 +17,15 @@ def tier_colored_text(text: Any, tier: ItemTier, *, classes="tier-colored-text")
 
 
 @register.simple_tag
-def item_text(item: Item, *, admin_link=False, classes="item-link") -> SafeString:
+def item_text(item: Item, *, link=False, link_classes="item-link") -> SafeString:
     text = tier_colored_text(item, item.tier)
-    if admin_link:
-        return link_to_admin_change_form(item, text=text, classes=classes)
+    if link:
+        return anchor_tag(item.get_absolute_url(), text, classes=link_classes)
     return text
+
+
+@register.simple_tag
+def num_items_text(num: int | float, item: Item, *, link=False, link_classes="item-link") -> SafeString:
+    num_html = colored_text(format_num_str(num), MinecraftColor.GREEN)
+    item_html = item_text(item, link=link, link_classes=link_classes)
+    return mark_safe(f"{num_html} {item_html}")

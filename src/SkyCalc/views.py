@@ -30,7 +30,7 @@ class UpdateBazaarCacheView(PermissionRequiredMixin, View):
     permission_required = ('SkyCalc.change_jsonapiresponsecache',)
 
     def post(self, request, *args, **kwargs):
-        response_cache: JSONAPIResponseCache = JSONAPIResponseCache.HYPIXEL_BAZAAR_API
+        response_cache = JSONAPIResponseCache.HYPIXEL_BAZAAR_API
         if response_cache.update_response_if_expired():
             self.add_message(messages.success, request, "Bazaar cache successfully updated!")
         else:
