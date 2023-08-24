@@ -1,5 +1,6 @@
 import re
 from datetime import timedelta
+from functools import cached_property
 
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
@@ -150,6 +151,10 @@ class Minion(models.Model):
         # Every harvest consists of 2 actions: resource generation, followed by harvesting
         return 1 / (2 * self.cooldown_seconds)
 
+    @property
+    def storage_slots(self) -> int:
+        return self.storage // 64
+
     def get_absolute_url(self):
         return url_to_admin_change_form(self)
 
@@ -190,6 +195,7 @@ class MinionItemType(models.Model):
         return url_to_admin_change_form(self)
 
     # def apply_effects(self, minion, existing_generated_items, ...):
+    # TODO: Diamond Spreading: 10%; Potato Spreading: 5%
     # TODO: Solar Panel has different speed boost depending of player presence
     #       (https://hypixel-skyblock.fandom.com/wiki/Solar_Panel#Day_Saver)
     # TODO: Berberis Fuel Injector produces 1 Lush Berberis per 5 minutes
@@ -220,7 +226,7 @@ class MinionItem(models.Model):
     def __str__(self):
         return f"{self.item_ptr} [{self.__class__.__name__}]"
 
-    @property
+    @cached_property
     def only_used_by(self) -> list[MinionType]:
         return [
             minion_type

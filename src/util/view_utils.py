@@ -1,21 +1,33 @@
 from abc import ABC
 from http import HTTPStatus
-from typing import Any, TypeVar
+from typing import Any, TYPE_CHECKING, TypeVar
 
 from django.core.exceptions import ValidationError
 from django.forms import Form
 from django.forms.utils import ErrorDict, ErrorList
 from django.http import JsonResponse
+from django.views.generic import TemplateView
 
+if TYPE_CHECKING:
+    ViewTypeHint = TemplateView
+else:
+    ViewTypeHint = object
 
 FormT = TypeVar('FormT', bound=Form)
 
 
-# noinspection PyUnresolvedReferences
 # TODO: update link
 # Code based on
 # https://github.com/MAKENTNU/web/blob/a90ac79f5756721c9a3864658a87fa62633dbc6c/src/util/view_utils.py#L36-L103
-class QueryParameterFormMixin(ABC):
+class QueryParameterFormMixin(ABC, ViewTypeHint):
+    """
+    Provides functionality for validating query parameters through a form.
+
+    The query parameter form (whose type is set through ``query_param_form_class`` or ``get_query_param_form_class()``)
+    is always validated on every ``GET`` request.
+    This implies that if any of the form fields are ``required``, they must be present among the query parameters;
+    in other words, if the URL doesn't contain any query parameters, the request will be denied.
+    """
     query_param_form_class: type[FormT]
 
     query_param_form: FormT = None
@@ -75,19 +87,32 @@ class QueryParameterFormMixin(ABC):
                     'fields': list(fields_not_on_form),
                 }
 
-    def get_query_param_form(self, form_class=None):
+    def get_query_param_form(self, form_class: type[FormT] = None) -> FormT | None:
         form_class = form_class or self.get_query_param_form_class()
         # This makes the form validation logic optional, by skipping it in the methods above
         if not form_class:
             return None
         return form_class(**self.get_query_param_form_kwargs())
 
-    def get_query_param_form_class(self):
+    def get_query_param_form_class(self) -> type[FormT]:
         return self.query_param_form_class
 
-    def get_query_param_form_kwargs(self):
+    def get_query_param_form_default_data(self) -> dict:
+        # Pass the initial values of the non-required fields as default form data
         return {
-            'data': self.request.GET,
+            field_name: field.initial
+            for field_name, field in self.get_query_param_form_class().base_fields.items()
+            if not field.required
+        }
+
+    def get_query_param_form_kwargs(self) -> dict:
+        return {
+            'data': {
+                # The form is always considered submitted (as it's validated in `get()`),
+                # so always provide the default data
+                **self.get_query_param_form_default_data(),
+                **self.request.GET.dict(),
+            },
         }
 
     def query_param_form_valid(self, *get_args, **get_kwargs):

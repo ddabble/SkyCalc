@@ -1,12 +1,20 @@
+import dataclasses
 from collections import defaultdict
-from functools import cache
+from collections.abc import Iterable
+from dataclasses import dataclass
 
 from django import forms
-from django.db.models import QuerySet
+from django.db.models import Q, QuerySet
 
 from SkyCalc.api_response_utils import BazaarPrice
-from SkyCalc.widgets import SemanticSearchableSelect, SemanticSelect, SemanticSelectMultiple
+from SkyCalc.widgets import (
+    SemanticSearchableSelect, SemanticSearchableSelectMultiple, SemanticSelect, SemanticSelectMultiple,
+)
+from item.models import Item, Recipe
 from minion.models import MinionItem, MinionItemType
+from util.templatetags.math_tags import romanize
+
+CompactingChoice = Recipe.CompactingChoice
 
 
 class MinionTableForm(forms.Form):
@@ -14,34 +22,38 @@ class MinionTableForm(forms.Form):
 
     duration_hours = forms.IntegerField(min_value=0, initial=24, label="Duration (hours)")
     fuel = forms.ModelChoiceField(
-        MinionItem.objects.filter(minion_fuel__isnull=False).order_by('speed_booster__boost_percentage'),
+        MinionItem.objects.filter(minion_fuel__isnull=False)
+        .order_by('speed_booster__boost_percentage').select_related('item_ptr__tier'),
         required=False,
         blank=True,
         widget=SemanticSearchableSelect(clearable=True, empty_label="None"),
     )
+    # TODO: implement `show_fuel_cost`
+    show_fuel_cost = forms.BooleanField(required=False, initial=True)
     automated_shipping = forms.ModelChoiceField(
         MinionItem.objects.filter(automated_shipping__isnull=False)
-        .order_by('automated_shipping__npc_sell_price_percentage'),
+        .order_by('automated_shipping__npc_sell_price_percentage').select_related('item_ptr__tier'),
         required=False,
         blank=True,
         widget=SemanticSelect(clearable=True, empty_label="None"),
     )
     upgrade_1 = forms.ModelChoiceField(
-        MinionItem.objects.filter(minion_upgrade__isnull=False),
+        MinionItem.objects.filter(minion_upgrade__isnull=False).select_related('item_ptr__tier'),
         required=False,
         blank=True,
         label="Minion upgrade slot 1",
         widget=SemanticSearchableSelect(clearable=True, empty_label="None"),
     )
     upgrade_2 = forms.ModelChoiceField(
-        MinionItem.objects.filter(minion_upgrade__isnull=False),
+        MinionItem.objects.filter(minion_upgrade__isnull=False).select_related('item_ptr__tier'),
         required=False,
         blank=True,
         label="Minion upgrade slot 2",
         widget=SemanticSearchableSelect(clearable=True, empty_label="None"),
     )
     other_minion_items = forms.ModelMultipleChoiceField(
-        MinionItem.objects.filter(minion_fuel=None, automated_shipping=None, minion_upgrade=None),
+        MinionItem.objects.filter(minion_fuel=None, automated_shipping=None, minion_upgrade=None)
+        .select_related('item_ptr__tier'),
         required=False,
         blank=True,
         widget=SemanticSelectMultiple(clearable=True, empty_label="None"),
@@ -55,6 +67,22 @@ class MinionTableForm(forms.Form):
                   " Examples include minion crystals, pets, a beacon, etc.",
     )
 
+    _minion_produced_items_query = (
+            Q(minion_types_produced_by_through__isnull=False)
+            | Q(minion_item_conversions_this_is_an_output_for__isnull=False)
+    )
+    # TODO: implement `personal_deletor_items`
+    personal_deletor_items = forms.ModelMultipleChoiceField(
+        Item.objects.filter(
+            _minion_produced_items_query
+            | Q(recipes_this_is_an_output_for__input_items__in=Item.objects.filter(_minion_produced_items_query),
+                recipes_this_is_an_output_for__compacting__in=[CompactingChoice.NORMAL, CompactingChoice.SUPER])
+        ).distinct().order_by('name').select_related('tier'),
+        required=False,
+        blank=True,
+        widget=SemanticSearchableSelectMultiple(clearable=True, empty_label="None"),
+    )
+
     bazaar_price = forms.TypedChoiceField(
         choices=BazaarPrice.choices,
         coerce=BazaarPrice,
@@ -65,9 +93,8 @@ class MinionTableForm(forms.Form):
 
     def clean(self):
         cleaned_data = super().clean()
-        all_minion_items: QuerySet[MinionItem] = (
-            self.get_all_minion_items_queryset()
-            .select_related('item_ptr').prefetch_related('types__only_used_by')
+        all_minion_items = self.get_all_minion_items(
+            new_base_queryset=MinionItem.objects.select_related('item_ptr').prefetch_related('types__only_used_by'),
         )
 
         minion_item_type__to__minion_items: defaultdict[MinionItemType, list[MinionItem]] = defaultdict(list)
@@ -90,7 +117,13 @@ class MinionTableForm(forms.Form):
 
         return cleaned_data
 
-    def get_all_minion_items(self) -> list[MinionItem]:
+    def get_all_minion_items(self, *, new_base_queryset: QuerySet[MinionItem] = None) -> list[MinionItem]:
+        """
+        :param new_base_queryset: Re-query all the minion items from the database using this queryset,
+               so that e.g. related fields can be prefetched.
+
+        :return: All submitted minion items, in the same order as they appear on the form.
+        """
         minion_items = []
         for field_name in self.MINION_ITEM_FIELD_NAMES:
             minion_item: MinionItem | QuerySet[MinionItem] | None = self.cleaned_data.get(field_name)
@@ -99,31 +132,86 @@ class MinionTableForm(forms.Form):
                     minion_items.append(minion_item)
                 case QuerySet():
                     minion_items.extend(minion_item.all())
+
+        if new_base_queryset:
+            minion_item_pks = [minion_item.pk for minion_item in minion_items]
+            pk__to__new_minion_item = {
+                new_minion_item.pk: new_minion_item
+                for new_minion_item in new_base_queryset.filter(pk__in=minion_item_pks)
+            }
+            # DEV: Make sure to preserve duplicates (e.g. having two Flycatchers as minion upgrades for twice the boost)
+            minion_items = [
+                pk__to__new_minion_item[minion_item.pk]
+                for minion_item in minion_items
+            ]
+
         return minion_items
 
-    def get_all_minion_items_queryset(self) -> QuerySet[MinionItem]:
-        minion_item_pks = [item.pk for item in self.get_all_minion_items()]
-        return MinionItem.objects.filter(pk__in=minion_item_pks)
+
+@dataclass(kw_only=True)
+class TableOrderByStruct:
+    value: str
+    label: str
+    reverse: bool = None
+    tier_index: int = None
+    tier_value: int = None
+
+    @property
+    def is_tier(self):
+        return self.tier_value is not None
+
+    @property
+    def url_query_value(self):
+        return f'-{self.value}' if self.reverse else self.value
+
+    @property
+    def default_url_query_value(self):
+        default_struct = self.with_reverse(self.is_tier)
+        return default_struct.url_query_value
+
+    def with_reverse(self, reverse: bool) -> 'TableOrderByStruct':
+        struct_copy = dataclasses.replace(self)
+        struct_copy.reverse = reverse
+        return struct_copy
+
+    @staticmethod
+    def get_choices(structs: Iterable['TableOrderByStruct']) -> list[tuple[str, str]]:
+        choices = []
+        for struct in structs:
+            choices.append((struct.value, struct.label))
+            choices.append((f'-{struct.value}', f"{struct.label}, reversed"))
+        return choices
+
+    @staticmethod
+    def get_coerce_func(structs: Iterable['TableOrderByStruct']):
+        def coerce_func(uncleaned_value: str):
+            reverse = uncleaned_value.startswith('-')
+            value = uncleaned_value.removeprefix('-')
+
+            for struct in structs:
+                if struct.value == value:
+                    return struct.with_reverse(reverse)
+            return None
+
+        return coerce_func
 
 
 class MinionTableQueryForm(forms.Form):
-    LISTED_MINION_TIERS = [1, 3, 5, 7, 9, 11, 12]
-    ORDER_BY_BASE_VALUES = [
-        'minion',
-        *(f'T{tier}' for tier in LISTED_MINION_TIERS)
-    ]
-
-    order_by: forms.ChoiceField
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-
-        order_by_choices = []
-        for base_value in self.ORDER_BY_BASE_VALUES:
-            order_by_choices.append((base_value, base_value))
-            order_by_choices.append((f'-{base_value}', f"{base_value}, reversed"))
-        self.fields['order_by'] = forms.ChoiceField(
-            required=False,
-            choices=order_by_choices,
-            initial='minion',
+    MINION_ORDER_BY_STRUCT = TableOrderByStruct(value='minion', label="Minion")
+    TIER_ORDER_BY_STRUCTS = tuple(
+        TableOrderByStruct(
+            value=f'T{tier}',
+            label=f"Tier {'XI/' if tier == 12 else ''}{romanize(tier)}",
+            tier_index=i,
+            tier_value=tier,
         )
+        for i, tier in enumerate([1, 3, 5, 7, 9, 11, 12])
+    )
+    ORDER_BY_STRUCTS = (MINION_ORDER_BY_STRUCT, *TIER_ORDER_BY_STRUCTS)
+
+    order_by = forms.TypedChoiceField(
+        required=False,
+        choices=TableOrderByStruct.get_choices(ORDER_BY_STRUCTS),
+        initial='minion',
+        coerce=TableOrderByStruct.get_coerce_func(ORDER_BY_STRUCTS),
+    )

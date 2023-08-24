@@ -1,6 +1,7 @@
-from abc import abstractmethod
+from abc import ABC, abstractmethod
 from datetime import date, datetime
 from enum import Enum
+from typing import TYPE_CHECKING
 
 import django.forms as forms
 from django.conf import settings
@@ -167,10 +168,16 @@ class SemanticSelect(SelectWithDataAttrsMixin, SemanticSelectionDropdownBase):
         return formatted_value[0]
 
 
+if TYPE_CHECKING:
+    SemanticSelectTypeHint = SemanticSelect
+else:
+    SemanticSelectTypeHint = object
+
+
 # TODO: update link
 # Code based on
 # https://github.com/MAKENTNU/web/blob/a90ac79f5756721c9a3864658a87fa62633dbc6c/src/web/widgets.py#L142-L168
-class SemanticSearchableSelect(SemanticSelect):
+class SemanticSearchableSelectMixin(SemanticSelectTypeHint):
     extra_classes = 'search'
     js_setting_name__to__field_name = SemanticSelectionDropdownBase.js_setting_name__to__field_name | {
         'minCharacters': 'min_characters',
@@ -202,10 +209,22 @@ class SemanticSearchableSelect(SemanticSelect):
         self.ignore_diacritics = ignore_diacritics
 
 
+class SemanticSearchableSelect(SemanticSearchableSelectMixin, SemanticSelect):
+    pass
+
+
+if TYPE_CHECKING:
+    class SemanticSelectMultipleMixinTypeHint(SelectWithDataAttrsMixin, forms.SelectMultiple,
+                                              SemanticSelectionDropdownBase, ABC):
+        pass
+else:
+    SemanticSelectMultipleMixinTypeHint = object
+
+
 # TODO: update link
 # Code based on
 # https://github.com/MAKENTNU/web/blob/a90ac79f5756721c9a3864658a87fa62633dbc6c/src/web/widgets.py#L171-L199
-class SemanticSelectMultiple(SelectWithDataAttrsMixin, forms.SelectMultiple, SemanticSelectionDropdownBase):
+class SemanticSelectMultipleMixin(SemanticSelectMultipleMixinTypeHint):
     DELIMITER = ','
 
     extra_classes = 'fluid multiple'
@@ -234,6 +253,20 @@ class SemanticSelectMultiple(SelectWithDataAttrsMixin, forms.SelectMultiple, Sem
             return value.split(self.DELIMITER)
         else:
             return super().value_from_datadict(data, files, name)
+
+
+class SemanticSelectMultiple(SemanticSelectMultipleMixin, SelectWithDataAttrsMixin, forms.SelectMultiple,
+                             SemanticSelectionDropdownBase):
+    pass
+
+
+class SemanticSearchableSelectMultiple(SemanticSelectMultipleMixin, SemanticSearchableSelectMixin,
+                                       SelectWithDataAttrsMixin, forms.SelectMultiple, SemanticSelectionDropdownBase):
+    extra_classes = f"{SemanticSearchableSelectMixin.extra_classes} {SemanticSelectMultipleMixin.extra_classes}"
+    js_setting_name__to__field_name = {
+        **SemanticSearchableSelectMixin.js_setting_name__to__field_name,
+        **SemanticSelectMultipleMixin.js_setting_name__to__field_name,
+    }
 
 
 # TODO: update link

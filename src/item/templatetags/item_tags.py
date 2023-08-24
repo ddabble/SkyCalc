@@ -1,6 +1,7 @@
 from typing import Any
 
 from django import template
+from django.template.defaultfilters import floatformat
 from django.utils.safestring import SafeString, mark_safe
 
 from util.color_utils import MinecraftColor
@@ -29,3 +30,9 @@ def num_items_text(num: int | float, item: Item, *, link=False, link_classes="it
     num_html = colored_text(format_num_str(num), MinecraftColor.GREEN)
     item_html = item_text(item, link=link, link_classes=link_classes)
     return mark_safe(f"{num_html} {item_html}")
+
+
+@register.simple_tag
+def coin_text(coins: int | float, *, classes="coins-text") -> SafeString:
+    coin_str = floatformat(coins, "0g")
+    return mark_safe(f'<span class="{classes}">{coin_str} coins</span>')

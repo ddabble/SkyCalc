@@ -1,22 +1,27 @@
-from itertools import chain, combinations
+from collections.abc import Iterable
 
 from django.test import TestCase
 
+from SkyCalc.deserializers.caching import RecipeItemCache
 from item.models import Item
+from util.misc_utils import powerset
 from ..views import CompactingChoice, MinionTableView
 
 
 class MinionTableCalculationTests(TestCase):
+    ALL_COMPACTING_CHOICES: tuple[CompactingChoice, ...] = tuple(CompactingChoice)
+    COMPACTING_CHOICES_POWERSET = tuple(powerset(ALL_COMPACTING_CHOICES))
 
     def test__get_compacted_items__returns_correct_items(self):
+        cache = RecipeItemCache()
         iron = Item.objects.get(pk='IRON_INGOT')
         iron_block = Item.objects.get(pk='IRON_BLOCK')
         enchanted_iron = Item.objects.get(pk='ENCHANTED_IRON')
 
         def assert_compacted_items(input__item_to_num: dict[Item, int | float],
-                                   compacting_options_: list[CompactingChoice],
+                                   compacting_options_: Iterable[CompactingChoice],
                                    expected_output__item_to_num: dict[Item, int | float]):
-            output__item_to_num = MinionTableView.get_compacted_items(input__item_to_num, compacting_options_)
+            output__item_to_num = MinionTableView.get_compacted_items(input__item_to_num, compacting_options_, cache)
             self.assertDictEqual(output__item_to_num, expected_output__item_to_num)
 
         # No compacting
@@ -67,15 +72,11 @@ class MinionTableCalculationTests(TestCase):
         )
         # All compacting choices (should be the same as for normal+super)
         assert_compacted_items(
-            {iron: 160 * 9 + 9.5}, list(CompactingChoice),
+            {iron: 160 * 9 + 9.5}, self.ALL_COMPACTING_CHOICES,
             {enchanted_iron: 9, iron_block: 1, iron: 0.5},
         )
-        all_compacting_options_combinations = tuple(chain(*(
-            combinations(CompactingChoice, num_elements)
-            for num_elements in range(len(CompactingChoice) + 1)
-        )))
         for item in (iron, iron_block, enchanted_iron):
-            for compacting_options in all_compacting_options_combinations:
+            for compacting_options in self.COMPACTING_CHOICES_POWERSET:
                 with self.subTest(item=item, compacting_options=compacting_options):
                     assert_compacted_items(
                         {item: 1}, compacting_options,
@@ -102,4 +103,18 @@ class MinionTableCalculationTests(TestCase):
         )
 
     def test__get_compacted_items__does_not_query_database_unnecessarily(self):
-        pass
+        iron = Item.objects.get(pk='IRON_INGOT')
+        iron_block = Item.objects.get(pk='IRON_BLOCK')
+        enchanted_iron = Item.objects.get(pk='ENCHANTED_IRON')
+
+        with self.assertNumQueries(2):
+            cache = RecipeItemCache()
+
+        for items in powerset([iron, iron_block, enchanted_iron]):
+            item_to_num = {
+                item: 1000
+                for item in items
+            }
+            for compacting_options in self.COMPACTING_CHOICES_POWERSET:
+                with self.subTest(items=items, compacting_options=compacting_options), self.assertNumQueries(0):
+                    MinionTableView.get_compacted_items(item_to_num, compacting_options, cache)

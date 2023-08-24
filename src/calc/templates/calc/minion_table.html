@@ -4,7 +4,7 @@
 {% load html_tags %}
 {% load math_tags %}
 {% load item_tags %}
-{% load minion_table_tags %}
+{% load minion_tags %}
 
 
 {% block title %}Minion Calculator (Table){% endblock title %}
@@ -79,15 +79,8 @@
                aria-readonly="true">
             <thead>
             <tr>
-                {% minion_table_header_cell order_by='minion' title="Minion" %}
-                {% for tier in listed_minion_tiers %}
-                    {% with order_by='T'|append:tier tier_romanized=tier|romanize %}
-                        {% if tier == 12 %}
-                            {% minion_table_header_cell title="Tier XI/"|add:tier_romanized %}
-                        {% else %}
-                            {% minion_table_header_cell title="Tier "|add:tier_romanized %}
-                        {% endif %}
-                    {% endwith %}
+                {% for table_header_dict in table_header_dicts %}
+                    {% include 'calc/minion_table__header_cell.html' with header_cell_dict=table_header_dict %}
                 {% endfor %}
             </tr>
             </thead>
@@ -96,6 +89,14 @@
                 <tr>
                     <td>
                         {% anchor_tag minion_type_dict.type.get_absolute_url minion_type_dict.type.short_name %}
+                        {% boost_text minion_type_dict.boost_multiplier %}
+                        <details>
+                            <summary>Minion items used</summary>
+                            {% for minion_item in minion_type_dict.minion_items_used %}
+                                {% item_text minion_item.item_ptr link=True %}
+                                {% if not forloop.last %}<br/>{% endif %}
+                            {% endfor %}
+                        </details>
                     </td>
                     {% for minion_dict in minion_type_dict.minion_dicts %}
                         <td {% if minion_dict.minion.tier == 11 and forloop.last %}
@@ -103,22 +104,19 @@
                         {% endif %}>
                             <small>{% item_text minion_dict.minion.item_ptr link=True %}</small>
                             <br/>
-                            <b>{{ minion_dict.profit|floatformat:"0g" }} coins</b>
+                            {% coin_text minion_dict.profit %}
                             <details>
                                 <summary>Produces</summary>
-                                <ul>
-                                    {% for item_dict in minion_dict.item_dicts %}
-                                        <li>
-                                            {% num_items_text item_dict.num item_dict.item link=True %}
-                                            {% if item_dict.sold_to %}
-                                                (sold to {{ item_dict.sold_to }}
-                                                for {{ item_dict.price|floatformat:"0g" }} coins each)
-                                            {% else %}
-                                                (not sold)
-                                            {% endif %}
-                                        </li>
-                                    {% endfor %}
-                                </ul>
+                                {% for item_dict in minion_dict.item_dicts %}
+                                    {% num_items_text item_dict.num item_dict.item link=True %}
+                                    {% if item_dict.sold_to %}
+                                        (sold to {{ item_dict.sold_to }}
+                                        for {% coin_text item_dict.price %} each)
+                                    {% else %}
+                                        (not sold)
+                                    {% endif %}
+                                    {% if not forloop.last %}<br/>{% endif %}
+                                {% endfor %}
                             </details>
                         </td>
                     {% endfor %}

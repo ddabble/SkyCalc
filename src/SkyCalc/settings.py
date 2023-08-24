@@ -197,6 +197,8 @@ for format_name in ('TIME_FORMAT', 'DATETIME_FORMAT', 'SHORT_DATETIME_FORMAT'):
     format_str: str = getattr(en_formats, format_name)
     setattr(en_formats, format_name, format_str.replace('P', 'H:i'))
 
+en_formats.THOUSAND_SEPARATOR = " "
+
 
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/stable/howto/static-files/

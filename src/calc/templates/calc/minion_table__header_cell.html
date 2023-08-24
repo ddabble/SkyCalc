@@ -1,17 +1,17 @@
 {% load url_tags %}
 
 
-<th {% if sorted_ascending or sorted_descending %}
-    aria-sort="{% if sorted_ascending %}ascending{% else %}descending{% endif %}"
+<th {% if header_cell_dict.current %}
+    aria-sort="{% if header_cell_dict.ascending %}ascending{% else %}descending{% endif %}"
 {% endif %}
 >
-    <a href="?{% build_order_by_query current_query_params order_by=order_by %}">
-        {{ title }}
-        {% if sorted_ascending or sorted_descending %}
-            <i class="sort {% if sorted_ascending %}up{% else %}down{% endif %} icon"
+    <a href="?{% build_query current_query_params order_by=header_cell_dict.order_by %}">
+        {{ header_cell_dict.label }}
+        {% if header_cell_dict.current %}
+            <i class="sort {% if header_cell_dict.ascending %}up{% else %}down{% endif %} icon"
                aria-hidden="true"></i>
             <span class="visible-to-screen-readers-only">
-                (sorted {% if sorted_ascending %}ascending{% else %}descending{% endif %})
+                (sorted {% if header_cell_dict.ascending %}ascending{% else %}descending{% endif %})
             </span>
         {% endif %}
     </a>

@@ -1,4 +1,12 @@
+from collections.abc import Iterable
+from itertools import chain, combinations
 from operator import attrgetter
+from typing import TypeVar
+
+from django.template.defaultfilters import floatformat
+
+
+T = TypeVar('T')
 
 
 def get_attrs(obj, attr_names: list[str], *, none_if_error=False) -> tuple:
@@ -21,13 +29,21 @@ def get_attrs(obj, attr_names: list[str], *, none_if_error=False) -> tuple:
         return attrgetter(*attr_names)(obj)
 
 
+# Code based on https://docs.python.org/3/library/itertools.html#itertools-recipes
+def powerset(iterable: Iterable[T]) -> tuple[tuple[T, ...], ...]:
+    """
+    ``powerset([1,2,3])`` --> ``() (1,) (2,) (3,) (1,2) (1,3) (2,3) (1,2,3)``
+    """
+    s = list(iterable)
+    powerset_generator = chain.from_iterable(combinations(s, r) for r in range(len(s) + 1))
+    return tuple(powerset_generator)
+
+
 def standard_format_number(num: int | float) -> str:
-    if isinstance(num, float):
-        if num >= 1:
-            return f"{num:g}"
-        else:
-            return f"{num:.15f}".rstrip("0")
-    return str(num)
+    if 0 < num < 1:
+        return f"{num:.15f}".rstrip("0")
+
+    return floatformat(num, "-1g")
 
 
 def format_num_str(num: int | float) -> str:

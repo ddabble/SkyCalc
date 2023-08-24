@@ -166,6 +166,7 @@ class MinionItemAdmin(SimpleHistoryAdmin):
     ordering = ['item_ptr__id']
 
     raw_id_fields = ['item_ptr']
+    filter_horizontal = ['types']
 
     @admin.display(ordering='item_ptr__id', description=Item._meta.get_field('id').verbose_name)
     def get_id(self, minion_item: MinionItem):
@@ -207,8 +208,9 @@ class MinionItemConversionAdmin(ItemConversionBaseAdmin):
     search_fields = ItemConversionBaseAdmin.search_fields + [
         'for_minion_item_type__name',
     ]
-    ordering = ['for_minion_item_type__name']
+    ordering = ['for_minion_item_type__name', 'output_item']
 
+    autocomplete_fields = ['for_minion_item_type']
     inlines = [MinionItemConversionInputInline]
 
     @admin.display(ordering='for_minion_item_type__name',
