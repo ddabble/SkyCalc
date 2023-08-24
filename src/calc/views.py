@@ -7,12 +7,13 @@ from django.db.models import Prefetch, QuerySet
 from django.views.generic import TemplateView
 from django.views.generic.edit import FormMixin
 
-from SkyCalc.api_response_utils import BazaarPrice
+from SkyCalc.api_response_utils import BazaarPriceChoice
 from SkyCalc.deserializers.caching import MinionItemConversionInputCache, RecipeItemCache
 from SkyCalc.models import JSONAPIResponseCache
 from item.models import Item, Recipe, RecipeItem
 from minion.models import (
-    AutomatedShippingComponent, Minion, MinionItem, MinionItemConversion, MinionItemConversionInput, MinionItemType,
+    AutomatedShippingComponent, Minion, MinionFuelComponent, MinionItem, MinionItemConversion,
+    MinionItemConversionInput, MinionItemType,
     MinionSpeedBoosterComponent,
     MinionStorageComponent, MinionType,
 )
@@ -20,6 +21,7 @@ from util.view_utils import QueryParameterFormMixin
 from .forms import MinionTableForm, MinionTableQueryForm, TableOrderByStruct
 
 CompactingChoice = Recipe.CompactingChoice
+FuelCostChoice = MinionTableForm.FuelCostChoice
 
 
 class MinionTableView(QueryParameterFormMixin, FormMixin, TemplateView):
@@ -50,7 +52,6 @@ class MinionTableView(QueryParameterFormMixin, FormMixin, TemplateView):
         form.is_valid()
         return form
 
-    # TODO: implement storage + automated shipping
     def get_context_data(self, **kwargs):
         context_data = super().get_context_data(**kwargs)
         valid_form: MinionTableForm = context_data['form']
@@ -58,6 +59,34 @@ class MinionTableView(QueryParameterFormMixin, FormMixin, TemplateView):
             # Use a form with default values to populate the table
             valid_form = MinionTableForm(data=self.get_initial())
             assert valid_form.is_valid()
+
+        # Get cleaned form data
+        duration_seconds: int = 60 * 60 * valid_form.cleaned_data['duration_hours']
+        fuel: MinionItem | None = valid_form.cleaned_data['fuel']
+        fuel_cost_choice: FuelCostChoice | None = valid_form.cleaned_data['fuel_cost']
+        shipping: MinionItem | None = valid_form.cleaned_data['automated_shipping']
+        minion_upgrades: list[MinionItem] = [
+            valid_form.cleaned_data[field_name]
+            for field_name in ('upgrade_1', 'upgrade_2')
+            if valid_form.cleaned_data[field_name]
+        ]
+        other_minion_items: QuerySet[MinionItem] | None = valid_form.cleaned_data['other_minion_items']
+        personal_deletor_items: QuerySet[Item] | None = valid_form.cleaned_data['personal_deletor_items']
+        bazaar_price_choice: BazaarPriceChoice = valid_form.cleaned_data['bazaar_price']
+        all_minion_items = valid_form.get_all_minion_items(
+            new_base_queryset=MinionItem.objects.select_related(
+                'item_ptr__tier',
+                *MinionItem.RELATED_FIELDS,
+            ).prefetch_related(
+                Prefetch('types', queryset=MinionItemType.objects.prefetch_related(
+                    'only_used_by',
+                    Prefetch('item_conversions',
+                             queryset=MinionItemConversion.objects.filter(input_items=None)
+                             .select_related('output_item__tier'),
+                             to_attr='item_conversions_with_no_input_items'),
+                )),
+            ),
+        )
 
         listed_minion_tiers = {
             struct.tier_value
@@ -80,29 +109,102 @@ class MinionTableView(QueryParameterFormMixin, FormMixin, TemplateView):
         ]
 
         bazaar_data: dict = JSONAPIResponseCache.HYPIXEL_BAZAAR_API.response
-        duration_seconds = 60 * 60 * valid_form.cleaned_data['duration_hours']
-        bazaar_price: BazaarPrice = valid_form.cleaned_data['bazaar_price']
-
-        minion_items = valid_form.get_all_minion_items(
-            new_base_queryset=MinionItem.objects.select_related(
-                'item_ptr__tier',
-                *MinionItem.RELATED_FIELDS,
-            ).prefetch_related(
-                Prefetch('types', queryset=MinionItemType.objects.prefetch_related(
-                    'only_used_by',
-                    Prefetch('item_conversions',
-                             queryset=MinionItemConversion.objects.filter(input_items=None)
-                             .select_related('output_item__tier'),
-                             to_attr='item_conversions_with_no_input_items'),
-                )),
-            ),
+        recipe_item_cache = RecipeItemCache(
+            queryset=RecipeItem.objects.select_related('item__tier', 'recipe__output_item__tier'),
+        )
+        minion_item_conversion_input_cache = MinionItemConversionInputCache(
+            queryset=MinionItemConversionInput.objects.select_related('item__tier',
+                                                                      'item_conversion__output_item__tier'),
         )
 
-        minion_upgrades: list[MinionItem] = [
-            valid_form.cleaned_data[field_name]
-            for field_name in ('upgrade_1', 'upgrade_2')
-            if valid_form.cleaned_data[field_name]
-        ]
+        fuel_item_dicts = []
+        match fuel_cost_choice:
+            case FuelCostChoice.BAZAAR:
+                item = fuel.item_ptr
+                # noinspection PyUnresolvedReferences
+                fuel_component: MinionFuelComponent = fuel.minion_fuel
+                num_fuels_used = duration_seconds / fuel_component.duration_seconds
+
+                if fuel_component.is_duration_infinite:
+                    num_fuels_used = 0
+                    bought_from = "fuel duration is infinite"
+                    price = 0
+                else:
+                    price = BazaarPriceChoice.BUY.get_price(item, bazaar_data)
+                    if price is None:
+                        bought_from = "not on the Bazaar"
+                        price = 0
+                    else:
+                        bought_from = "bought from the Bazaar"
+
+                fuel_item_dicts.append({
+                    'item': item,
+                    'num': num_fuels_used,
+                    'bought_from': bought_from,
+                    'price': price,
+                })
+                fuel_cost = num_fuels_used * price
+
+            case FuelCostChoice.RECIPE_BAZAAR:
+                item = fuel.item_ptr
+                # noinspection PyUnresolvedReferences
+                fuel_component: MinionFuelComponent = fuel.minion_fuel
+                num_fuels_used = duration_seconds / fuel_component.duration_seconds
+                fuel_cost = 0
+
+                if fuel_component.is_duration_infinite:
+                    fuel_item_dicts.append({
+                        'item': item,
+                        'num': 0,
+                        'bought_from': "fuel duration is infinite",
+                        'price': 0,
+                    })
+                else:
+                    recipe = (
+                        Recipe.objects.prefetch_related('input_items_through__item__tier')
+                        .filter(output_item=item)
+                        # Choose the recipe with the fewest output items (preferably just 1)
+                        .order_by('num_output_items').first()
+                    )
+                    if not recipe:
+                        fuel_item_dicts.append({
+                            'item': item,
+                            'num': num_fuels_used,
+                            'bought_from': "found no recipes for this item",
+                            'price': 0,
+                        })
+                    else:
+                        recipe_item_dicts = []
+                        # In most cases: `num_output_items == 1`, and so this will simply equal `num_fuels_used`
+                        num_recipes_needed = num_fuels_used / recipe.num_output_items
+                        input_item_through: RecipeItem
+                        for input_item_through in recipe.input_items_through.all():
+                            num = num_recipes_needed * input_item_through.num_items
+                            price = BazaarPriceChoice.BUY.get_price(input_item_through.item, bazaar_data)
+                            if price is None:
+                                bought_from = "not on the Bazaar"
+                                price = 0
+                            else:
+                                bought_from = "bought from the Bazaar"
+                            recipe_item_dicts.append({
+                                'item': input_item_through.item,
+                                'num': num,
+                                'bought_from': bought_from,
+                                'price': price,
+                            })
+                            fuel_cost += num * price
+
+                        fuel_item_dicts.append({
+                            'item': item,
+                            'num': num_fuels_used,
+                            'bought_from': "",
+                            'price': 0,
+                            'recipe_item_dicts': recipe_item_dicts,
+                        })
+
+            case _:
+                fuel_cost = 0
+
         compacting_options = []
         for upgrade in minion_upgrades:
             if upgrade.types.filter(pk=MinionItemType.COMPACTOR.pk).exists():
@@ -110,7 +212,6 @@ class MinionTableView(QueryParameterFormMixin, FormMixin, TemplateView):
             if upgrade.types.filter(pk=MinionItemType.SUPER_COMPACTOR.pk).exists():
                 compacting_options.append(CompactingChoice.SUPER)
 
-        shipping: MinionItem | None = valid_form.cleaned_data['automated_shipping']
         shipping_component: AutomatedShippingComponent | None
         if shipping:
             # noinspection PyUnresolvedReferences
@@ -119,7 +220,6 @@ class MinionTableView(QueryParameterFormMixin, FormMixin, TemplateView):
             shipping_component = None
 
         extra_storage_slots = 0
-        other_minion_items: QuerySet[MinionItem] | None = valid_form.cleaned_data['other_minion_items']
         if other_minion_items:
             try:
                 storage_component: MinionStorageComponent = other_minion_items.get(storage__isnull=False).storage
@@ -127,19 +227,15 @@ class MinionTableView(QueryParameterFormMixin, FormMixin, TemplateView):
             except MinionItem.DoesNotExist:
                 pass
 
-        recipe_item_cache = RecipeItemCache(
-            queryset=RecipeItem.objects.select_related('item__tier', 'recipe__output_item__tier'),
-        )
-        minion_item_conversion_input_cache = MinionItemConversionInputCache(
-            queryset=MinionItemConversionInput.objects.select_related('item__tier',
-                                                                      'item_conversion__output_item__tier'),
-        )
+        personal_deletor_items_set = set(personal_deletor_items) if personal_deletor_items else set()
+
         minion_type_dicts = []
         for minion_type, minions in minion_type__and__minions__tuples:
             minion_items_for_minion_type = [
-                minion_item for minion_item in minion_items
+                minion_item for minion_item in all_minion_items
                 if not minion_item.only_used_by or minion_type in minion_item.only_used_by
             ]
+            can_use_fuel = fuel in minion_items_for_minion_type
             minion_item_types = set(
                 item_type
                 for minion_item in minion_items_for_minion_type
@@ -160,8 +256,9 @@ class MinionTableView(QueryParameterFormMixin, FormMixin, TemplateView):
                     for item_conversion in item_conversions_with_no_input_items
                 ],
             ]
+            produced_item__to__converted_item = {}
             for item_type in minion_item_types:
-                for i, (item, num) in enumerate(produced_item__and__num__tuples):
+                for item, num in produced_item__and__num__tuples:
                     item_conversion_inputs = minion_item_conversion_input_cache.get(item=item,
                                                                                     for_minion_item_type=item_type)
                     if item_conversion_inputs:
@@ -174,7 +271,7 @@ class MinionTableView(QueryParameterFormMixin, FormMixin, TemplateView):
                         # Assuming that all minion item conversions (with input items) have one input and output item
                         # (i.e. a 100% conversion)
                         assert item_conversion_input.num_items == item_conversion.num_output_items == 1
-                        produced_item__and__num__tuples[i] = (output_item, num)
+                        produced_item__to__converted_item[item] = output_item
 
             boost_multiplier = 1
             for minion_item in minion_items_for_minion_type:
@@ -188,43 +285,47 @@ class MinionTableView(QueryParameterFormMixin, FormMixin, TemplateView):
                 harvests = boosted_duration_seconds * minion.harvests_per_second
                 total_storage_slots = minion.storage_slots + extra_storage_slots
 
-                net_item_dicts = []
-                net_profit = 0
+                produced_item_dicts = []
+                produced_items_profit = 0
+                # "post conversion" as in after conversions have been made
+                post_conversion_item_dicts = []
+                post_conversion_items_profit = 0
+                conversion_message_dicts = []
                 # TODO: rename `item_` and `num_` back to `item` and `num` after having refactored out the code below
                 for item_, base_num in produced_item__and__num__tuples:
                     num_ = base_num * harvests
+                    price_, sold_to_, _overflow_priority = self.get__price__seller__and__overflow_priority(
+                        item_, bazaar_price_choice, bazaar_data,
+                    )
+                    produced_items_profit += num_ * price_
+                    produced_item_dicts.append({
+                        'item': item_,
+                        'num': num_,
+                        'sold_to': sold_to_,
+                        'price': price_,
+                    })
 
-                    compacted_item_to_num = self.get_compacted_items({item_: num_}, compacting_options,
-                                                                     recipe_item_cache)
-                    for item, num in compacted_item_to_num.items():
-                        item_bazaar_price = bazaar_price.get_price(item, bazaar_data)
-                        # The `shipping_priority` logic below is purely based on educated guessing
-                        match item_bazaar_price, item.npc_sell_price:
-                            case None, None:
-                                price, sold_to = 0, None
-                                # Unsellable items are shipped last
-                                shipping_priority = (3, 0)
-                            case None, float():
-                                price, sold_to = item.npc_sell_price, "an NPC"
-                                # Items only sold to NPCs, and that have the lowest price, are shipped first
-                                shipping_priority = (1, item.npc_sell_price)
-                            case float(), None:
-                                price, sold_to = item_bazaar_price, "the Bazaar"
-                                # Unsellable items (to an NPC) are shipped last
-                                shipping_priority = (3, 0)
-                            case float(), float():
-                                if item_bazaar_price >= item.npc_sell_price:
-                                    price, sold_to = item_bazaar_price, "the Bazaar"
-                                else:
-                                    price, sold_to = item.npc_sell_price, "an NPC"
-                                # Items sold to NPCs and the bazaar are shipped second to last;
-                                # among these, the ones having the lowest NPC price are shipped first
-                                shipping_priority = (2, item.npc_sell_price)
-                            case _:
-                                raise ValueError(f"Unexpected value types: {item_bazaar_price=} {item.npc_sell_price=}")
+                    converted_item = produced_item__to__converted_item.get(item_)
+                    if converted_item:
+                        conversion_message_dicts.append({
+                            'item': item_,
+                            'num': num_,
+                            'converted_item': converted_item,
+                            # For these item conversions, it's a 100% conversion (see the comment above)
+                            'converted_num': num_,
+                        })
+                        item_ = converted_item
 
-                        net_profit += num * price
-                        net_item_dicts.append({
+                    item_to_num = self.get_compacted_items(
+                        {item_: num_}, compacting_options, recipe_item_cache,
+                        conversion_message_dicts__out=conversion_message_dicts,
+                    )
+                    for item, num in item_to_num.items():
+                        price, sold_to, overflow_priority = self.get__price__seller__and__overflow_priority(
+                            item, bazaar_price_choice, bazaar_data,
+                        )
+                        post_conversion_items_profit += num * price
+                        post_conversion_item_dicts.append({
                             'item': item,
                             'num': num,
                             # Assuming that all produced minion items stack up to 64 inside the minion
@@ -232,34 +333,36 @@ class MinionTableView(QueryParameterFormMixin, FormMixin, TemplateView):
                             'num_storage_slots': ceil(num / 64),
                             'sold_to': sold_to,
                             'price': price,
-                            'shipping_priority': shipping_priority,
+                            'overflow_priority': overflow_priority,
                         })
 
                 # Sort the items so that the ones with the highest priority to remain inside the minion's storage
-                # are placed first, or - in other words - so that the ones shipped/destroyed first are placed last
-                net_item_dicts.sort(key=lambda item_dict: item_dict['shipping_priority'],
-                                    reverse=True)
+                # are placed first, or - in other words - so that the ones overflowing (shipped/destroyed) first
+                # are placed last
+                post_conversion_item_dicts.sort(key=lambda item_dict: item_dict['overflow_priority'],
+                                                reverse=True)
                 harvested_item_dicts = []
-                shipped_item_dicts = []
+                overflowing_item_dicts = []
+                shipped_profit = 0
                 storage_slots_used = 0
-                for item_dict in net_item_dicts:
+                for item_dict in post_conversion_item_dicts:
                     remaining_slots = total_storage_slots - storage_slots_used
                     item: Item = item_dict['item']
                     if shipping_component and item.npc_sell_price is not None:
                         shipped_price = shipping_component.npc_sell_price_multiplier * item.npc_sell_price
-                        sold_to = (f"automated shipping"
-                                   f" ({shipping_component.npc_sell_price_percentage_display} of NPC price)")
+                        sold_to = "automated shipping"
                     else:
                         shipped_price = 0
                         sold_to = "destroyed due to lack of minion storage space"
-                    shipped_item_dict = {
+                    overflowing_item_dict = {
                         **item_dict,
                         'price': shipped_price,
                         'sold_to': sold_to,
                     }
 
                     if remaining_slots <= 0:
-                        shipped_item_dicts.append(shipped_item_dict)
+                        overflowing_item_dicts.append(overflowing_item_dict)
+                        shipped_profit += overflowing_item_dict['num'] * shipped_price
                         continue
 
                     slots_for_item = item_dict['num_storage_slots']
@@ -270,24 +373,58 @@ class MinionTableView(QueryParameterFormMixin, FormMixin, TemplateView):
                         storage_slots_used += remaining_slots
                         num = item_dict['num']
                         # Assuming produced minion items stack up to 64 inside the minion, like the comment above
-                        num_shipped = min(num - remaining_slots * 64, 0)
-                        num_harvested = num - num_shipped
-                        shipped_item_dicts.append({
-                            **shipped_item_dict,
-                            'num': num_shipped,
+                        num_overflowed = max(num - remaining_slots * 64, 0)
+                        num_harvested = num - num_overflowed
+                        overflowing_item_dicts.append({
+                            **overflowing_item_dict,
+                            'num': num_overflowed,
+                            'num_storage_slots': ceil(num_overflowed / 64),
                         })
+                        shipped_profit += num_overflowed * shipped_price
                         harvested_item_dicts.append({
                             **item_dict,
                             'num': num_harvested,
+                            'num_storage_slots': ceil(num_harvested / 64),
                         })
 
-                gross_profit = 0
+                deleted_item_dicts = []
+                new_harvested_item_dicts = []
+                for item_dict in harvested_item_dicts:
+                    if item_dict['item'] in personal_deletor_items_set:
+                        deleted_item_dicts.append(item_dict)
+                    else:
+                        new_harvested_item_dicts.append(item_dict)
+                harvested_item_dicts = new_harvested_item_dicts
+
+                harvested_profit = 0
+                for item_dict in harvested_item_dicts:
+                    harvested_profit += item_dict['num'] * item_dict['price']
+
+                if can_use_fuel:
+                    harvested_profit -= fuel_cost
+                harvested_profit += shipped_profit
 
                 minion_dicts.append({
                     'minion': minion,
-                    'net_profit': net_profit,
-                    'gross_profit': gross_profit,
-                    'net_item_dicts': net_item_dicts,
+
+                    'produced_item_dicts': produced_item_dicts,
+                    'produced_items_profit': produced_items_profit,
+
+                    'conversion_message_dicts': conversion_message_dicts,
+                    'post_conversion_item_dicts': post_conversion_item_dicts,
+                    'post_conversion_items_profit': post_conversion_items_profit,
+
+                    'total_storage_slots': total_storage_slots,
+                    'overflowing_item_dicts': overflowing_item_dicts,
+                    'shipped_profit': shipped_profit,
+
+                    'deleted_item_dicts': deleted_item_dicts,
+
+                    'fuel_cost': -fuel_cost if can_use_fuel else 0,
+                    'fuel_item_dicts': fuel_item_dicts if can_use_fuel else [],
+
+                    'harvested_item_dicts': harvested_item_dicts,
+                    'harvested_profit': harvested_profit,
                 })
 
             minion_type_dicts.append({
@@ -304,7 +441,7 @@ class MinionTableView(QueryParameterFormMixin, FormMixin, TemplateView):
                     minion_dict = minion_dicts[order_by_struct.tier_index]
                 else:
                     minion_dict = minion_dicts[-1]
-                return minion_dict['gross_profit']
+                return minion_dict['harvested_profit']
             else:
                 return minion_type_dict['type'].name
 
@@ -331,8 +468,9 @@ class MinionTableView(QueryParameterFormMixin, FormMixin, TemplateView):
         return super().get_context_data(**{
             'table_header_dicts': table_header_dicts,
             'minion_type_dicts': minion_type_dicts,
-            'current_query_params': self.request.GET,
+            'automated_shipping_component': shipping_component,
 
+            'current_query_params': self.request.GET,
             'query_params_not_on_form': {name: value for name, value in self.request.GET.items()
                                          if name not in MinionTableForm.base_fields},
             **kwargs,
@@ -340,7 +478,8 @@ class MinionTableView(QueryParameterFormMixin, FormMixin, TemplateView):
 
     @classmethod
     def get_compacted_items(cls, item_to_num: dict[Item, int | float], compacting_options: Iterable[CompactingChoice],
-                            cache: RecipeItemCache) -> dict[Item, int | float]:
+                            cache: RecipeItemCache,
+                            *, conversion_message_dicts__out: list[dict]) -> dict[Item, int | float]:
         item_to_num = defaultdict(float, item_to_num)
         compacting_options = sorted(
             # Filter out `CompactingChoice.NO`
@@ -372,6 +511,12 @@ class MinionTableView(QueryParameterFormMixin, FormMixin, TemplateView):
                         num_compacted_items = num_item_conversions * compacting_recipe.num_output_items
                         item_to_num[output_item] += num_compacted_items
                         item_to_num[item] = remaining_input_items
+                        conversion_message_dicts__out.append({
+                            'item': item,
+                            'num': num - remaining_input_items,
+                            'converted_item': output_item,
+                            'converted_num': num_compacted_items,
+                        })
                         queue.put((output_item, item_to_num[output_item]))
                         break
 
@@ -380,3 +525,35 @@ class MinionTableView(QueryParameterFormMixin, FormMixin, TemplateView):
             for item, num in item_to_num.items()
             if num > 0
         }
+
+    @staticmethod
+    def get__price__seller__and__overflow_priority(item: Item, bazaar_price_choice: BazaarPriceChoice, bazaar_data: dict
+                                                   ) -> tuple[float, str, tuple[int, float]]:
+        item_bazaar_price = bazaar_price_choice.get_price(item, bazaar_data)
+        # The `overflow_priority` logic below is purely based on educated guessing
+        match item_bazaar_price, item.npc_sell_price:
+            case None, None:
+                price, sold_to = 0, None
+                # Unsellable items overflow last
+                overflow_priority = (3, 0)
+            case None, float():
+                price, sold_to = item.npc_sell_price, "an NPC"
+                # Items only sold to NPCs, and that have the lowest price, overflow first
+                overflow_priority = (1, item.npc_sell_price)
+            case float(), None:
+                price, sold_to = item_bazaar_price, "the Bazaar"
+                # Unsellable items (to an NPC) overflow last
+                overflow_priority = (3, 0)
+            case float(), float():
+                if item_bazaar_price >= item.npc_sell_price:
+                    price, sold_to = item_bazaar_price, "the Bazaar"
+                else:
+                    price, sold_to = item.npc_sell_price, "an NPC"
+                # Items sold to NPCs and the Bazaar overflow second to last;
+                # among these, the ones having the lowest NPC price overflow first
+                overflow_priority = (2, item.npc_sell_price)
+            case _:
+                raise ValueError(f"Unexpected value types: {item_bazaar_price=} {item.npc_sell_price=}")
+
+        # TODO: make `sold_to` an enum?
+        return price, sold_to, overflow_priority

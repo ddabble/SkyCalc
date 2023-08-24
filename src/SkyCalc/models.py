@@ -85,7 +85,7 @@ class APIResponseCache(models.Model):
 class JSONAPIResponseCache(APIResponseCache):
     response = models.JSONField(verbose_name="response")
 
-    HYPIXEL_BAZAAR_API: 'JSONAPIResponseCache' = ModelInstanceDescriptor(name='Hypixel bazaar API')
+    HYPIXEL_BAZAAR_API: 'JSONAPIResponseCache' = ModelInstanceDescriptor(name='Hypixel Bazaar API')
     HYPIXEL_ITEMS_API: 'JSONAPIResponseCache' = ModelInstanceDescriptor(name='Hypixel items API')
 
     class Meta:

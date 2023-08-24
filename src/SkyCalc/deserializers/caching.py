@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from functools import cached_property, reduce
 from typing import Any, TypeVar
 
-from django.db.models import Prefetch, QuerySet
+from django.db.models import QuerySet
 
 from item.models import (
     Item, ItemCategory, ItemConversionBase, ItemConversionBaseQuerySet, ItemConversionThroughBase, ItemTier, Material,
@@ -261,8 +261,7 @@ class ItemConversionCache(ModelCache, ABC):
 
     def get_queryset(self) -> ItemConversionBaseQuerySet[ItemConversionBaseT]:
         return super().get_queryset().select_related('output_item').prefetch_related(
-            Prefetch('input_items', queryset=Item.objects.order_by('id')),
-            f"{self.prefetched__input_items_through__name}__item",
+            'input_items', f"{self.prefetched__input_items_through__name}__item",
         )
 
     @classmethod
@@ -367,6 +366,9 @@ class MinionItemConversionInputCache(ItemConversionThroughCache):
 
     def update(self, minion_item_conversion_input: MinionItemConversionInput):
         super().update(minion_item_conversion_input)
+
+    def get_queryset(self) -> QuerySet[MinionItemConversionInput]:
+        return super().get_queryset().select_related('item_conversion__for_minion_item_type')
 
 
 class LazyCacheStruct:

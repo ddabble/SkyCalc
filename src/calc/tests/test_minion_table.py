@@ -21,7 +21,8 @@ class MinionTableCalculationTests(TestCase):
         def assert_compacted_items(input__item_to_num: dict[Item, int | float],
                                    compacting_options_: Iterable[CompactingChoice],
                                    expected_output__item_to_num: dict[Item, int | float]):
-            output__item_to_num = MinionTableView.get_compacted_items(input__item_to_num, compacting_options_, cache)
+            output__item_to_num = MinionTableView.get_compacted_items(input__item_to_num, compacting_options_, cache,
+                                                                      conversion_message_dicts__out=[])
             self.assertDictEqual(output__item_to_num, expected_output__item_to_num)
 
         # No compacting
@@ -117,4 +118,5 @@ class MinionTableCalculationTests(TestCase):
             }
             for compacting_options in self.COMPACTING_CHOICES_POWERSET:
                 with self.subTest(items=items, compacting_options=compacting_options), self.assertNumQueries(0):
-                    MinionTableView.get_compacted_items(item_to_num, compacting_options, cache)
+                    MinionTableView.get_compacted_items(item_to_num, compacting_options, cache,
+                                                        conversion_message_dicts__out=[])

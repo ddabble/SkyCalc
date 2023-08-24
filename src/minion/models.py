@@ -200,6 +200,8 @@ class MinionItemType(models.Model):
     #       (https://hypixel-skyblock.fandom.com/wiki/Solar_Panel#Day_Saver)
     # TODO: Berberis Fuel Injector produces 1 Lush Berberis per 5 minutes
     #       (https://hypixel.net/threads/whats-the-berberis-fuel-injector-chance-to-create-lush-berberis.5411699/#post-38431768)
+    # TODO: Inferno fuel replaces 4/5 of items with a specialty item
+    # TODO: Legendary inferno fuel leaves behind one Hypergolic Ionized Ceramics
 
 
 class MinionItem(models.Model):
@@ -381,10 +383,18 @@ class MinionFuelComponent(MinionItemComponent):
         return self.speed_booster.boost_percentage_display
 
     @property
+    def is_duration_infinite(self) -> bool:
+        return self.duration_seconds == self.INFINITE_DURATION
+
+    @property
     def duration_display(self) -> str:
-        if self.duration_seconds == self.INFINITE_DURATION:
+        if self.is_duration_infinite:
             return "∞"
         return verbosify_duration(timedelta(seconds=self.duration_seconds))
+
+    @property
+    def num_used_per_day(self) -> float:
+        return 24 * 60 * 60 / self.duration_seconds
 
 
 class AutomatedShippingComponent(MinionItemComponent):

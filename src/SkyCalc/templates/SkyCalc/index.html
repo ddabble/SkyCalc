@@ -29,7 +29,7 @@
             </form>
         {% endif %}
         {% if perms.SkyCalc.change_jsonapiresponsecache %}
-            <h3>Update bazaar from Hypixel's API</h3>
+            <h3>Update Bazaar from Hypixel's API</h3>
             <form method="POST" action="{% url 'update_bazaar_cache' %}">
                 {% csrf_token %}
                 <input class="ui inverted button" type="submit" value="Click to update"/>
@@ -52,9 +52,9 @@
             Minion calculator (table)
         </a>
         <br/>
-        Display currently best minion fuel (boost / duration)
+        # TODO: Display currently best minion fuel (boost / duration)
         <br/>
-        Display currently best composter material
+        # TODO: Display currently best composter material
 
     </div>
 {% endblock body %}

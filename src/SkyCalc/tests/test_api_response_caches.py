@@ -26,7 +26,7 @@ class APIResponseCacheModelTests(TestCase):
         for model, name, url in [
             (JSONAPIResponseCache, 'Hypixel items API',
              'https://api.hypixel.net/resources/skyblock/items'),
-            (JSONAPIResponseCache, 'Hypixel bazaar API',
+            (JSONAPIResponseCache, 'Hypixel Bazaar API',
              'https://api.hypixel.net/skyblock/bazaar'),
             (HTMLAPIResponseCache, 'SkyBlock (unofficial) wiki minion data',
              'https://hypixel-skyblock.fandom.com/wiki/Module:Minion/Data'),

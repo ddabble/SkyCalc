@@ -3,8 +3,8 @@ from django.db.models import TextChoices
 from item.models import Item
 
 
-class BazaarPrice(TextChoices):
-    BUY = 'buyPrice', "Buy (create a sell offer)"
+class BazaarPriceChoice(TextChoices):
+    BUY = 'buyPrice', "Buy (create sell offers)"
     SELL = 'sellPrice', "Sell (sell instantly)"
 
     def get_price(self, item: Item, bazaar_api_response: dict) -> float | None:

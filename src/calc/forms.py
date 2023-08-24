@@ -4,9 +4,9 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 
 from django import forms
-from django.db.models import Q, QuerySet
+from django.db.models import Q, QuerySet, TextChoices
 
-from SkyCalc.api_response_utils import BazaarPrice
+from SkyCalc.api_response_utils import BazaarPriceChoice
 from SkyCalc.widgets import (
     SemanticSearchableSelect, SemanticSearchableSelectMultiple, SemanticSelect, SemanticSelectMultiple,
 )
@@ -18,6 +18,11 @@ CompactingChoice = Recipe.CompactingChoice
 
 
 class MinionTableForm(forms.Form):
+    class FuelCostChoice(TextChoices):
+        DONT_USE = 'no', "Don't use"
+        BAZAAR = 'bz', "Use Bazaar price"
+        RECIPE_BAZAAR = 'rb', "Use Bazaar price of its recipe's input items"
+
     MINION_ITEM_FIELD_NAMES = ('fuel', 'automated_shipping', 'upgrade_1', 'upgrade_2', 'other_minion_items')
 
     duration_hours = forms.IntegerField(min_value=0, initial=24, label="Duration (hours)")
@@ -28,8 +33,15 @@ class MinionTableForm(forms.Form):
         blank=True,
         widget=SemanticSearchableSelect(clearable=True, empty_label="None"),
     )
-    # TODO: implement `show_fuel_cost`
-    show_fuel_cost = forms.BooleanField(required=False, initial=True)
+    fuel_cost = forms.TypedChoiceField(
+        required=False,
+        choices=FuelCostChoice.choices,
+        coerce=FuelCostChoice,
+        initial=FuelCostChoice.DONT_USE,
+        # TODO: make this into a radio menu?
+        label="Use fuel cost in calculation",
+        widget=SemanticSelect,
+    )
     automated_shipping = forms.ModelChoiceField(
         MinionItem.objects.filter(automated_shipping__isnull=False)
         .order_by('automated_shipping__npc_sell_price_percentage').select_related('item_ptr__tier'),
@@ -71,7 +83,6 @@ class MinionTableForm(forms.Form):
             Q(minion_types_produced_by_through__isnull=False)
             | Q(minion_item_conversions_this_is_an_output_for__isnull=False)
     )
-    # TODO: implement `personal_deletor_items`
     personal_deletor_items = forms.ModelMultipleChoiceField(
         Item.objects.filter(
             _minion_produced_items_query
@@ -84,18 +95,29 @@ class MinionTableForm(forms.Form):
     )
 
     bazaar_price = forms.TypedChoiceField(
-        choices=BazaarPrice.choices,
-        coerce=BazaarPrice,
-        initial=BazaarPrice.BUY,
+        choices=BazaarPriceChoice.choices,
+        coerce=BazaarPriceChoice,
+        initial=BazaarPriceChoice.BUY,
         # TODO: make this into a radio menu?
         widget=SemanticSelect,
     )
 
     def clean(self):
         cleaned_data = super().clean()
+        fuel: MinionItem | None = cleaned_data['fuel']
+        fuel_cost: MinionTableForm.FuelCostChoice | None = cleaned_data['fuel_cost']
         all_minion_items = self.get_all_minion_items(
             new_base_queryset=MinionItem.objects.select_related('item_ptr').prefetch_related('types__only_used_by'),
         )
+
+        if fuel_cost:
+            if fuel_cost != MinionTableForm.FuelCostChoice.DONT_USE and not fuel:
+                raise forms.ValidationError({
+                    'fuel_cost': forms.ValidationError(
+                        "Cannot use fuel in calculation if no fuel is selected.",
+                        code='fuel_cost_without_fuel',
+                    ),
+                })
 
         minion_item_type__to__minion_items: defaultdict[MinionItemType, list[MinionItem]] = defaultdict(list)
         for minion_item in all_minion_items:

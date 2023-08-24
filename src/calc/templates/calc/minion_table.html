@@ -104,19 +104,179 @@
                         {% endif %}>
                             <small>{% item_text minion_dict.minion.item_ptr link=True %}</small>
                             <br/>
-                            {% coin_text minion_dict.profit %}
+                            {% coin_text minion_dict.harvested_profit %}
                             <details>
-                                <summary>Produces</summary>
-                                {% for item_dict in minion_dict.item_dicts %}
-                                    {% num_items_text item_dict.num item_dict.item link=True %}
-                                    {% if item_dict.sold_to %}
-                                        (sold to {{ item_dict.sold_to }}
-                                        for {% coin_text item_dict.price %} each)
-                                    {% else %}
-                                        (not sold)
-                                    {% endif %}
-                                    {% if not forloop.last %}<br/>{% endif %}
+                                <summary>Details</summary>
+                                <h5>Produced items</h5>
+                                {% for item_dict in minion_dict.produced_item_dicts %}
+                                    <p>
+                                        {% num_items_text item_dict.num item_dict.item link=True %}
+                                        {% if item_dict.sold_to %}
+                                            (sold to {{ item_dict.sold_to }}
+                                            for {% coin_text item_dict.price %} each)
+                                        {% else %}
+                                            (not sold on the Bazaar)
+                                        {% endif %}
+                                    </p>
                                 {% endfor %}
+                                <p>
+                                    <b>= {% coin_text minion_dict.produced_items_profit %} produced</b>
+                                </p>
+                                {% if minion_dict.conversion_message_dicts %}
+                                    <p>
+                                        \/
+                                    </p>
+                                    <h5>Conversions</h5>
+                                    {% for conversion_message_dict in minion_dict.conversion_message_dicts %}
+                                        <p>
+                                            {% num_items_text conversion_message_dict.num conversion_message_dict.item link=True %}
+                                            -->
+                                            {% num_items_text conversion_message_dict.converted_num conversion_message_dict.converted_item link=True %}
+                                        </p>
+                                    {% endfor %}
+                                {% endif %}
+                                <p>
+                                    \/
+                                </p>
+                                <h5>Items after conversions</h5>
+                                {% for item_dict in minion_dict.post_conversion_item_dicts %}
+                                    <p>
+                                        {% num_items_text item_dict.num item_dict.item link=True %}
+                                        {% if item_dict.sold_to %}
+                                            (sold to {{ item_dict.sold_to }}
+                                            for {% coin_text item_dict.price %} each)
+                                        {% else %}
+                                            (not sold on the Bazaar)
+                                        {% endif %}
+                                        <br/>
+                                        <small>
+                                            - taking up {{ item_dict.num_storage_slots }}
+                                            {% if item_dict.num_storage_slots == 1 %}
+                                                storage slot
+                                            {% else %}
+                                                storage slots
+                                            {% endif %}
+                                        </small>
+                                    </p>
+                                {% endfor %}
+                                <p>
+                                    <b>= {% coin_text minion_dict.post_conversion_items_profit %}
+                                        after item conversions</b>
+                                </p>
+                                {% if automated_shipping_component or minion_dict.overflowing_item_dicts %}
+                                    <p>
+                                        \/
+                                    </p>
+                                    <h5>Items overflowing minion storage</h5>
+                                    <p>(Total minion storage slots: {{ minion_dict.total_storage_slots }})</p>
+                                    {% for overflowing_item_dict in minion_dict.overflowing_item_dicts %}
+                                        <p>
+                                            {% num_items_text overflowing_item_dict.num overflowing_item_dict.item link=True %}
+                                            {% if overflowing_item_dict.price > 0 %}
+                                                sold using {{ overflowing_item_dict.sold_to }}
+                                                ({{ automated_shipping_component.npc_sell_price_percentage_display }}
+                                                of NPC price),
+                                                for {% coin_text overflowing_item_dict.price %} each
+                                            {% else %}
+                                                {{ overflowing_item_dict.sold_to }}
+                                            {% endif %}
+                                            <br/>
+                                            <small>
+                                                - taking up {{ overflowing_item_dict.num_storage_slots }}
+                                                {% if overflowing_item_dict.num_storage_slots == 1 %}
+                                                    storage slot
+                                                {% else %}
+                                                    storage slots
+                                                {% endif %}
+                                            </small>
+                                        </p>
+                                    {% empty %}
+                                        <p>
+                                            <i>None</i>
+                                        </p>
+                                    {% endfor %}
+                                    {% if automated_shipping_component %}
+                                        <p>
+                                            <b>= {% coin_text minion_dict.shipped_profit %} from automated shipping</b>
+                                        </p>
+                                    {% endif %}
+                                {% endif %}
+                                {% if minion_dict.deleted_item_dicts %}
+                                    <p>
+                                        \/
+                                    </p>
+                                    <h5>Deleted items</h5>
+                                    {% for deleted_item_dict in minion_dict.deleted_item_dicts %}
+                                        <p>
+                                            {% num_items_text deleted_item_dict.num deleted_item_dict.item link=True %}
+                                        </p>
+                                    {% endfor %}
+                                {% endif %}
+                                <p>
+                                    \/
+                                </p>
+                                <h4>Resulting harvested items</h4>
+                                {% for item_dict in minion_dict.harvested_item_dicts %}
+                                    <p>
+                                        {% num_items_text item_dict.num item_dict.item link=True %}
+                                        {% if item_dict.sold_to %}
+                                            (sold to {{ item_dict.sold_to }}
+                                            for {% coin_text item_dict.price %} each)
+                                        {% else %}
+                                            (not sold on the Bazaar)
+                                        {% endif %}
+                                    </p>
+                                {% endfor %}
+                                {% if minion_dict.fuel_item_dicts or automated_shipping_component %}
+                                    <h4>Additional incomes/expenses</h4>
+                                    {% if minion_dict.fuel_item_dicts %}
+                                        <p>{% coin_text minion_dict.fuel_cost %} from fuel costs:</p>
+                                        <ul>
+                                            {% for fuel_item_dict in minion_dict.fuel_item_dicts %}
+                                                <li>
+                                                    {% num_items_text fuel_item_dict.num fuel_item_dict.item link=True %}
+                                                    {% if fuel_item_dict.recipe_item_dicts %}
+                                                        <ul>
+                                                            {% for fuel_item_dict in fuel_item_dict.recipe_item_dicts %}
+                                                                <li>
+                                                                    {% num_items_text fuel_item_dict.num fuel_item_dict.item link=True %}
+                                                                    {% if fuel_item_dict.num > 0 %}
+                                                                        {% if fuel_item_dict.price > 0 %}
+                                                                            ({{ fuel_item_dict.bought_from }}
+                                                                            for {% coin_text fuel_item_dict.price %}
+                                                                            each)
+                                                                        {% else %}
+                                                                            ({{ fuel_item_dict.bought_from }})
+                                                                        {% endif %}
+                                                                    {% else %}
+                                                                        ({{ fuel_item_dict.bought_from }})
+                                                                    {% endif %}
+                                                                </li>
+                                                            {% endfor %}
+                                                        </ul>
+                                                    {% else %}
+                                                        {% if fuel_item_dict.num > 0 %}
+                                                            {% if fuel_item_dict.price > 0 %}
+                                                                ({{ fuel_item_dict.bought_from }}
+                                                                for {% coin_text fuel_item_dict.price %} each)
+                                                            {% else %}
+                                                                ({{ fuel_item_dict.bought_from }})
+                                                            {% endif %}
+                                                        {% else %}
+                                                            ({{ fuel_item_dict.bought_from }})
+                                                        {% endif %}
+                                                    {% endif %}
+                                                </li>
+                                            {% endfor %}
+                                        </ul>
+                                    {% endif %}
+                                    {% if automated_shipping_component %}
+                                        <p>+{% coin_text minion_dict.shipped_profit %} from automated shipping</p>
+                                    {% endif %}
+                                {% endif %}
+                                <p class="harvested-profit-text">
+                                    <b>= {% coin_text minion_dict.harvested_profit %}</b>
+                                </p>
                             </details>
                         </td>
                     {% endfor %}

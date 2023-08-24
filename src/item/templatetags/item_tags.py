@@ -34,5 +34,6 @@ def num_items_text(num: int | float, item: Item, *, link=False, link_classes="it
 
 @register.simple_tag
 def coin_text(coins: int | float, *, classes="coins-text") -> SafeString:
-    coin_str = floatformat(coins, "0g")
-    return mark_safe(f'<span class="{classes}">{coin_str} coins</span>')
+    num_str = floatformat(coins, "-1g" if abs(coins) < 100 else "0g")
+    coins_str = "coin" if coins == 1 else "coins"
+    return mark_safe(f'<span class="{classes}">{num_str} {coins_str}</span>')
