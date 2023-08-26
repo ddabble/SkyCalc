@@ -88,6 +88,9 @@
             {% for minion_type_dict in minion_type_dicts %}
                 <tr>
                     <td>
+                        {% if minion_type_dict.num_minions != 1 %}
+                            {% num_text minion_type_dict.num_minions %}
+                        {% endif %}
                         {% anchor_tag minion_type_dict.type.get_absolute_url minion_type_dict.type.short_name %}
                         {% boost_text minion_type_dict.boost_multiplier %}
                         <details>

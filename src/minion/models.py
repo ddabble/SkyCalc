@@ -60,8 +60,6 @@ class MinionType(models.Model):
     def get_absolute_url(self):
         return url_to_admin_change_form(self)
 
-    # TODO: Inferno minions get an 18% boost for each minion, up to 180% (for 10 minions)
-
     @staticmethod
     def get_name_from_item_name(item_name: str) -> str:
         tier_regex = re.compile(r" [IVX]+$")

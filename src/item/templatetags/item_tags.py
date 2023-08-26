@@ -18,6 +18,11 @@ def tier_colored_text(text: Any, tier: ItemTier, *, classes="tier-colored-text")
 
 
 @register.simple_tag
+def num_text(num: int | float) -> SafeString:
+    return colored_text(format_num_str(num), MinecraftColor.GREEN)
+
+
+@register.simple_tag
 def item_text(item: Item, *, link=False, link_classes="item-link") -> SafeString:
     text = tier_colored_text(item, item.tier)
     if link:
@@ -27,9 +32,8 @@ def item_text(item: Item, *, link=False, link_classes="item-link") -> SafeString
 
 @register.simple_tag
 def num_items_text(num: int | float, item: Item, *, link=False, link_classes="item-link") -> SafeString:
-    num_html = colored_text(format_num_str(num), MinecraftColor.GREEN)
     item_html = item_text(item, link=link, link_classes=link_classes)
-    return mark_safe(f"{num_html} {item_html}")
+    return mark_safe(f"{num_text(num)} {item_html}")
 
 
 @register.simple_tag

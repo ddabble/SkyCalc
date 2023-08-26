@@ -26,6 +26,7 @@ class MinionTableForm(forms.Form):
     MINION_ITEM_FIELD_NAMES = ('fuel', 'automated_shipping', 'upgrade_1', 'upgrade_2', 'other_minion_items')
 
     duration_hours = forms.IntegerField(min_value=0, initial=24, label="Duration (hours)")
+    num_minions = forms.IntegerField(min_value=0, initial=1, label="Number of minions")
     fuel = forms.ModelChoiceField(
         MinionItem.objects.filter(minion_fuel__isnull=False)
         .order_by('speed_booster__boost_percentage').select_related('item_ptr__tier'),

@@ -1,5 +1,6 @@
 from collections import defaultdict
 from collections.abc import Iterable
+from copy import deepcopy
 from math import ceil
 from queue import SimpleQueue
 
@@ -62,6 +63,7 @@ class MinionTableView(QueryParameterFormMixin, FormMixin, TemplateView):
 
         # Get cleaned form data
         duration_seconds: int = 60 * 60 * valid_form.cleaned_data['duration_hours']
+        num_minions: int = valid_form.cleaned_data['num_minions']
         fuel: MinionItem | None = valid_form.cleaned_data['fuel']
         fuel_cost_choice: FuelCostChoice | None = valid_form.cleaned_data['fuel_cost']
         shipping: MinionItem | None = valid_form.cleaned_data['automated_shipping']
@@ -278,6 +280,12 @@ class MinionTableView(QueryParameterFormMixin, FormMixin, TemplateView):
                 speed_booster: MinionSpeedBoosterComponent | None
                 if speed_booster := getattr(minion_item, 'speed_booster', None):
                     boost_multiplier += speed_booster.boost_percentage_multiplier
+
+            # The inferno minion has a special ability that boosts the speed of all inferno minions by 18%
+            # for each minion (including if there's only one minion in total) up to a maximum of 180%
+            if minion_type.short_name == "Inferno":
+                boost_multiplier += min(num_minions * 0.18, 1.8)
+
             boosted_duration_seconds = boost_multiplier * duration_seconds
 
             minion_dicts = []
@@ -421,7 +429,8 @@ class MinionTableView(QueryParameterFormMixin, FormMixin, TemplateView):
                     'deleted_item_dicts': deleted_item_dicts,
 
                     'fuel_cost': -fuel_cost if can_use_fuel else 0,
-                    'fuel_item_dicts': fuel_item_dicts if can_use_fuel else [],
+                    # Deep copy, so that not all the minions use the same list and dict instances
+                    'fuel_item_dicts': deepcopy(fuel_item_dicts) if can_use_fuel else [],
 
                     'harvested_item_dicts': harvested_item_dicts,
                     'harvested_profit': harvested_profit,
@@ -433,6 +442,35 @@ class MinionTableView(QueryParameterFormMixin, FormMixin, TemplateView):
                 'minion_items_used': minion_items_for_minion_type,
                 'minion_dicts': minion_dicts,
             })
+
+        for minion_type_dict in minion_type_dicts:
+            minion_type_dict['num_minions'] = num_minions
+            if num_minions != 1:
+                for minion_dict in minion_type_dict['minion_dicts']:
+                    for num_value_key in (
+                            'produced_items_profit', 'post_conversion_items_profit', 'total_storage_slots',
+                            'shipped_profit', 'fuel_cost', 'harvested_profit'):
+                        minion_dict[num_value_key] *= num_minions
+
+                    for item_dict_key in (
+                            'produced_item_dicts', 'conversion_message_dicts', 'post_conversion_item_dicts',
+                            'overflowing_item_dicts', 'deleted_item_dicts', 'fuel_item_dicts', 'harvested_item_dicts'):
+                        for item_dict in minion_dict[item_dict_key]:
+                            item_dict['num'] *= num_minions
+
+                    for item_dict_key in (
+                            'post_conversion_item_dicts', 'overflowing_item_dicts', 'deleted_item_dicts',
+                            'harvested_item_dicts'):
+                        for item_dict in minion_dict[item_dict_key]:
+                            item_dict['num_storage_slots'] *= num_minions
+
+                    for conversion_message_dict in minion_dict['conversion_message_dicts']:
+                        conversion_message_dict['converted_num'] *= num_minions
+
+                    for fuel_item_dict in minion_dict['fuel_item_dicts']:
+                        recipe_item_dict: dict
+                        for recipe_item_dict in fuel_item_dict.get('recipe_item_dicts') or []:
+                            recipe_item_dict['num'] *= num_minions
 
         def minion_type_dict_key(minion_type_dict: dict):
             if order_by_struct.is_tier:
