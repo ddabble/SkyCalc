@@ -228,44 +228,17 @@ class MinionTableView(QueryParameterFormMixin, FormMixin, TemplateView):
         minion_type_dicts = cls.multiply_numbers_by_num_minions(minion_type_dicts, num_minions)
         return cls.sort_minion_type_dicts(minion_type_dicts, order_by_struct)
 
-    @staticmethod
+    @classmethod
     def get__fuel_cost__and__fuel_item_dicts(
-            fuel_cost_choice: FuelCostChoice | None, fuel: MinionItem | None, duration_seconds: int,
+            cls, fuel_cost_choice: FuelCostChoice | None, fuel: MinionItem | None, duration_seconds: int,
             bazaar_data: dict) -> tuple[int | float, list[dict]]:
         fuel_item_dicts = []
         match fuel_cost_choice:
-            case FuelCostChoice.BAZAAR:
+            case FuelCostChoice.BAZAAR | FuelCostChoice.RECIPE_BAZAAR:
                 item = fuel.item_ptr
                 # noinspection PyUnresolvedReferences
                 fuel_component: MinionFuelComponent = fuel.minion_fuel
                 num_fuels_used = duration_seconds / fuel_component.duration_seconds
-
-                if fuel_component.is_duration_infinite:
-                    num_fuels_used = 0
-                    bought_from = "fuel duration is infinite"
-                    price = 0
-                else:
-                    price = BazaarPriceChoice.BUY.get_price(item, bazaar_data)
-                    if price is None:
-                        bought_from = "not on the Bazaar"
-                        price = 0
-                    else:
-                        bought_from = "bought from the Bazaar"
-
-                fuel_item_dicts.append({
-                    'item': item,
-                    'num': num_fuels_used,
-                    'bought_from': bought_from,
-                    'price': price,
-                })
-                fuel_cost = num_fuels_used * price
-
-            case FuelCostChoice.RECIPE_BAZAAR:
-                item = fuel.item_ptr
-                # noinspection PyUnresolvedReferences
-                fuel_component: MinionFuelComponent = fuel.minion_fuel
-                num_fuels_used = duration_seconds / fuel_component.duration_seconds
-                fuel_cost = 0
 
                 if fuel_component.is_duration_infinite:
                     fuel_item_dicts.append({
@@ -274,53 +247,73 @@ class MinionTableView(QueryParameterFormMixin, FormMixin, TemplateView):
                         'bought_from': "fuel duration is infinite",
                         'price': 0,
                     })
+                    fuel_cost = 0
                 else:
-                    recipe = (
-                        Recipe.objects.prefetch_related('input_items_through__item__tier')
-                        .filter(output_item=item)
-                        # Choose the recipe with the fewest output items (preferably just 1)
-                        .order_by('num_output_items').first()
+                    fuel_item_dict, fuel_cost = cls.get_bought_on_bazaar_item_dict__and__total_cost(
+                        item, num_fuels_used, bazaar_data,
+                        buy_recipe_items=fuel_cost_choice == FuelCostChoice.RECIPE_BAZAAR,
                     )
-                    if not recipe:
-                        fuel_item_dicts.append({
-                            'item': item,
-                            'num': num_fuels_used,
-                            'bought_from': "found no recipes for this item",
-                            'price': 0,
-                        })
-                    else:
-                        recipe_item_dicts = []
-                        # In most cases: `num_output_items == 1`, and so this will simply equal `num_fuels_used`
-                        num_recipes_needed = num_fuels_used / recipe.num_output_items
-                        input_item_through: RecipeItem
-                        for input_item_through in recipe.input_items_through.all():
-                            num = num_recipes_needed * input_item_through.num_items
-                            price = BazaarPriceChoice.BUY.get_price(input_item_through.item, bazaar_data)
-                            if price is None:
-                                bought_from = "not on the Bazaar"
-                                price = 0
-                            else:
-                                bought_from = "bought from the Bazaar"
-                            recipe_item_dicts.append({
-                                'item': input_item_through.item,
-                                'num': num,
-                                'bought_from': bought_from,
-                                'price': price,
-                            })
-                            fuel_cost += num * price
-
-                        fuel_item_dicts.append({
-                            'item': item,
-                            'num': num_fuels_used,
-                            'bought_from': "",
-                            'price': 0,
-                            'recipe_item_dicts': recipe_item_dicts,
-                        })
+                    fuel_item_dicts.append(fuel_item_dict)
 
             case _:
                 fuel_cost = 0
 
         return fuel_cost, fuel_item_dicts
+
+    @staticmethod
+    def get_bought_on_bazaar_item_dict__and__total_cost(item: Item, num: int | float, bazaar_data: dict,
+                                                        *, buy_recipe_items=False) -> tuple[dict, int | float]:
+        if buy_recipe_items:
+            recipe = (
+                Recipe.objects.prefetch_related('input_items_through__item__tier')
+                .filter(output_item=item)
+                # Choose the recipe with the fewest output items (preferably just 1)
+                .order_by('num_output_items').first()
+            )
+            if not recipe:
+                item_dict = {
+                    'item': item,
+                    'num': num,
+                    'bought_from': "found no recipes for this item",
+                    'price': 0,
+                }
+                return item_dict, 0
+            else:
+                total_cost = 0
+                recipe_item_dicts = []
+                # In most cases: `num_output_items == 1`, and so this will simply equal `num`
+                num_recipes_needed = num / recipe.num_output_items
+                input_item_through: RecipeItem
+                for input_item_through in recipe.input_items_through.all():
+                    num_input_items = num_recipes_needed * input_item_through.num_items
+                    price, bought_from = BazaarPriceChoice.BUY.get_price__and__bought_from(input_item_through.item,
+                                                                                           bazaar_data)
+                    recipe_item_dicts.append({
+                        'item': input_item_through.item,
+                        'num': num_input_items,
+                        'bought_from': bought_from,
+                        'price': price,
+                    })
+                    total_cost += num_input_items * price
+
+                item_dict = {
+                    'item': item,
+                    'num': num,
+                    'bought_from': "",
+                    'price': 0,
+                    'recipe_item_dicts': recipe_item_dicts,
+                }
+                return item_dict, total_cost
+
+        else:
+            price, bought_from = BazaarPriceChoice.BUY.get_price__and__bought_from(item, bazaar_data)
+            item_dict = {
+                'item': item,
+                'num': num,
+                'bought_from': bought_from,
+                'price': price,
+            }
+            return item_dict, num * price
 
     @staticmethod
     def get_compacting_options(all_minion_items: Iterable[MinionItem]) -> list[CompactingChoice]:

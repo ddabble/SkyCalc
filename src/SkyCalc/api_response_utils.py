@@ -13,3 +13,12 @@ class BazaarPriceChoice(TextChoices):
         if not product_dict:
             return None
         return float(product_dict['quick_status'][self.value])
+
+    def get_price__and__bought_from(self, item: Item, bazaar_api_response: dict) -> tuple[float | None, str]:
+        price = self.get_price(item, bazaar_api_response)
+        if price is not None:
+            bought_from = "bought from the Bazaar"
+        else:
+            bought_from = "not on the Bazaar"
+            price = 0
+        return price, bought_from
