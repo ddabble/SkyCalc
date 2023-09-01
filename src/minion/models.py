@@ -227,12 +227,12 @@ class MinionItem(models.Model):
         return f"{self.item_ptr} [{self.__class__.__name__}]"
 
     @cached_property
-    def only_used_by(self) -> list[MinionType]:
-        return [
+    def only_used_by(self) -> set[MinionType]:
+        return {
             minion_type
             for item_type in self.types.all()
             for minion_type in item_type.only_used_by.all()
-        ]
+        }
 
     def get_absolute_url(self):
         return url_to_admin_change_form(self)
