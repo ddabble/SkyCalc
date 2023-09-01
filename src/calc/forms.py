@@ -8,7 +8,7 @@ from django.db.models import Q, QuerySet, TextChoices
 
 from SkyCalc.api_response_utils import BazaarPriceChoice
 from SkyCalc.widgets import (
-    SemanticSearchableSelect, SemanticSearchableSelectMultiple, SemanticSelect, SemanticSelectMultiple,
+    SemanticSearchableSelect, SemanticSearchableSelectMultiple, SemanticSelect,
 )
 from item.models import Item, Recipe
 from minion.models import MinionItem, MinionItemType
@@ -69,7 +69,7 @@ class MinionTableForm(forms.Form):
         .select_related('item_ptr__tier'),
         required=False,
         blank=True,
-        widget=SemanticSelectMultiple(clearable=True, empty_label="None"),
+        widget=SemanticSearchableSelectMultiple(clearable=True, empty_label="None"),
     )
     # schorched_power_crystal = forms.BooleanField()
     player_will_be_present = forms.BooleanField(
