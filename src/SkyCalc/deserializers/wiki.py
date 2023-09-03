@@ -1,5 +1,5 @@
 import enum
-from enum import Enum
+from enum import Enum, StrEnum
 from functools import cache, cached_property
 from typing import TypeVar
 
@@ -64,7 +64,7 @@ class DropConditionType(Enum):
     SHOULD_IGNORE = enum.auto()
 
 
-class DropCondition(Enum):
+class DropCondition(StrEnum):
     NONE = 'none'
     COMPACTOR = 'compactor'
     SC3000 = 'sc3000'  # Super Compactor 3000
