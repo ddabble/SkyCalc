@@ -9,7 +9,7 @@ class ModelInstanceDescriptor:
         return owner.objects.get(**self.kwargs)
 
     def __set__(self, instance, value):
-        raise NotImplemented
+        raise NotImplementedError
 
 
 class CachedModelInstanceDescriptor(ModelInstanceDescriptor):
