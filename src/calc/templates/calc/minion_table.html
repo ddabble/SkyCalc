@@ -85,56 +85,56 @@
             </tr>
             </thead>
             <tbody>
-            {% for minion_type_dict in minion_type_dicts %}
+            {% for minion_type_struct in minion_type_structs %}
                 <tr>
                     <td>
-                        {% if minion_type_dict.num_minions != 1 %}
-                            {% num_text minion_type_dict.num_minions %}
+                        {% if num_minions != 1 %}
+                            {% num_text num_minions %}
                         {% endif %}
-                        {% anchor_tag minion_type_dict.type.get_absolute_url minion_type_dict.type.short_name %}
-                        {% boost_text minion_type_dict.boost_multiplier %}
+                        {% anchor_tag minion_type_struct.type.get_absolute_url minion_type_struct.type.short_name %}
+                        {% boost_text minion_type_struct.boost_multiplier %}
                         <details>
                             <summary>Minion items used</summary>
-                            {% for minion_item in minion_type_dict.minion_items_used %}
+                            {% for minion_item in minion_type_struct.minion_items_used %}
                                 {% item_text minion_item.item_ptr link=True %}
                                 {% if not forloop.last %}<br/>{% endif %}
                             {% endfor %}
                         </details>
                     </td>
-                    {% for minion_dict in minion_type_dict.minion_dicts %}
-                        <td {% if minion_dict.minion.tier == 11 and forloop.last %}
+                    {% for minion_struct in minion_type_struct.minion_structs %}
+                        <td {% if minion_struct.minion.tier == 11 and forloop.last %}
                             colspan="2"
                         {% endif %}>
-                            <small>{% item_text minion_dict.minion.item_ptr link=True %}</small>
+                            <small>{% item_text minion_struct.minion.item_ptr link=True %}</small>
                             <br/>
-                            {% coin_text minion_dict.harvested_profit %}
+                            {% coin_text minion_struct.harvested_profit %}
                             <details>
                                 <summary>Details</summary>
                                 <h5>Produced items</h5>
-                                {% for item_dict in minion_dict.produced_item_dicts %}
+                                {% for item_struct in minion_struct.produced_item_structs %}
                                     <p>
-                                        {% num_items_text item_dict.num item_dict.item link=True %}
-                                        {% if item_dict.sold_to %}
-                                            (sold to {{ item_dict.sold_to }}
-                                            for {% coin_text item_dict.price %} each)
+                                        {% num_items_text item_struct.num item_struct.item link=True %}
+                                        {% if item_struct.sold_to.was_sold %}
+                                            (sold to {{ item_struct.sold_to }}
+                                            for {% coin_text item_struct.price %} each)
                                         {% else %}
-                                            (not sold on the Bazaar)
+                                            ({{ item_struct.sold_to.message }})
                                         {% endif %}
                                     </p>
                                 {% endfor %}
                                 <p>
-                                    <b>= {% coin_text minion_dict.produced_items_profit %} produced</b>
+                                    <b>= {% coin_text minion_struct.produced_items_profit %} produced</b>
                                 </p>
-                                {% if minion_dict.conversion_message_dicts %}
+                                {% if minion_struct.item_conversion_structs %}
                                     <p>
                                         \/
                                     </p>
                                     <h5>Conversions</h5>
-                                    {% for conversion_message_dict in minion_dict.conversion_message_dicts %}
+                                    {% for item_conversion_struct in minion_struct.item_conversion_structs %}
                                         <p>
-                                            {% num_items_text conversion_message_dict.num conversion_message_dict.item link=True %}
+                                            {% num_items_text item_conversion_struct.from_num item_conversion_struct.from_item link=True %}
                                             -->
-                                            {% num_items_text conversion_message_dict.converted_num conversion_message_dict.converted_item link=True %}
+                                            {% num_items_text item_conversion_struct.to_num item_conversion_struct.to_item link=True %}
                                         </p>
                                     {% endfor %}
                                 {% endif %}
@@ -142,19 +142,19 @@
                                     \/
                                 </p>
                                 <h5>Items after conversions</h5>
-                                {% for item_dict in minion_dict.post_conversion_item_dicts %}
+                                {% for item_struct in minion_struct.post_conversion_item_structs %}
                                     <p>
-                                        {% num_items_text item_dict.num item_dict.item link=True %}
-                                        {% if item_dict.sold_to %}
-                                            (sold to {{ item_dict.sold_to }}
-                                            for {% coin_text item_dict.price %} each)
+                                        {% num_items_text item_struct.num item_struct.item link=True %}
+                                        {% if item_struct.sold_to.was_sold %}
+                                            (sold to {{ item_struct.sold_to }}
+                                            for {% coin_text item_struct.price %} each)
                                         {% else %}
-                                            (not sold on the Bazaar)
+                                            ({{ item_struct.sold_to.message }})
                                         {% endif %}
                                         <br/>
                                         <small>
-                                            - taking up {{ item_dict.num_storage_slots }}
-                                            {% if item_dict.num_storage_slots == 1 %}
+                                            - taking up {{ item_struct.num_storage_slots }}
+                                            {% if item_struct.num_storage_slots == 1 %}
                                                 storage slot
                                             {% else %}
                                                 storage slots
@@ -163,30 +163,30 @@
                                     </p>
                                 {% endfor %}
                                 <p>
-                                    <b>= {% coin_text minion_dict.post_conversion_items_profit %}
+                                    <b>= {% coin_text minion_struct.post_conversion_items_profit %}
                                         after item conversions</b>
                                 </p>
-                                {% if automated_shipping_component or minion_dict.overflowing_item_dicts %}
+                                {% if automated_shipping_component or minion_struct.overflowing_item_structs %}
                                     <p>
                                         \/
                                     </p>
                                     <h5>Items overflowing minion storage</h5>
-                                    <p>(Total minion storage slots: {{ minion_dict.total_storage_slots }})</p>
-                                    {% for overflowing_item_dict in minion_dict.overflowing_item_dicts %}
+                                    <p>(Total minion storage slots: {{ minion_struct.total_storage_slots }})</p>
+                                    {% for item_struct in minion_struct.overflowing_item_structs %}
                                         <p>
-                                            {% num_items_text overflowing_item_dict.num overflowing_item_dict.item link=True %}
-                                            {% if overflowing_item_dict.price > 0 %}
-                                                sold using {{ overflowing_item_dict.sold_to }}
+                                            {% num_items_text item_struct.num item_struct.item link=True %}
+                                            {% if item_struct.sold_to.was_sold %}
+                                                sold using {{ item_struct.sold_to }}
                                                 ({{ automated_shipping_component.npc_sell_price_percentage_display }}
                                                 of NPC price),
-                                                for {% coin_text overflowing_item_dict.price %} each
+                                                for {% coin_text item_struct.price %} each
                                             {% else %}
-                                                {{ overflowing_item_dict.sold_to }}
+                                                {{ item_struct.sold_to.message }}
                                             {% endif %}
                                             <br/>
                                             <small>
-                                                - taking up {{ overflowing_item_dict.num_storage_slots }}
-                                                {% if overflowing_item_dict.num_storage_slots == 1 %}
+                                                - taking up {{ item_struct.num_storage_slots }}
+                                                {% if item_struct.num_storage_slots == 1 %}
                                                     storage slot
                                                 {% else %}
                                                     storage slots
@@ -200,18 +200,21 @@
                                     {% endfor %}
                                     {% if automated_shipping_component %}
                                         <p>
-                                            <b>= {% coin_text minion_dict.shipped_profit %} from automated shipping</b>
+                                            <b>
+                                                = {% coin_text minion_struct.shipped_profit %}
+                                                from automated shipping
+                                            </b>
                                         </p>
                                     {% endif %}
                                 {% endif %}
-                                {% if minion_dict.deleted_item_dicts %}
+                                {% if minion_struct.deleted_item_structs %}
                                     <p>
                                         \/
                                     </p>
                                     <h5>Deleted items</h5>
-                                    {% for deleted_item_dict in minion_dict.deleted_item_dicts %}
+                                    {% for item_struct in minion_struct.deleted_item_structs %}
                                         <p>
-                                            {% num_items_text deleted_item_dict.num deleted_item_dict.item link=True %}
+                                            {% num_items_text item_struct.num item_struct.item link=True %}
                                         </p>
                                     {% endfor %}
                                 {% endif %}
@@ -219,54 +222,54 @@
                                     \/
                                 </p>
                                 <h4>Resulting harvested items</h4>
-                                {% for item_dict in minion_dict.harvested_item_dicts %}
+                                {% for item_struct in minion_struct.harvested_item_structs %}
                                     <p>
-                                        {% num_items_text item_dict.num item_dict.item link=True %}
-                                        {% if item_dict.sold_to %}
-                                            (sold to {{ item_dict.sold_to }}
-                                            for {% coin_text item_dict.price %} each)
+                                        {% num_items_text item_struct.num item_struct.item link=True %}
+                                        {% if item_struct.sold_to.was_sold %}
+                                            (sold to {{ item_struct.sold_to }}
+                                            for {% coin_text item_struct.price %} each)
                                         {% else %}
-                                            (not sold on the Bazaar)
+                                            ({{ item_struct.sold_to.message }})
                                         {% endif %}
                                     </p>
                                 {% endfor %}
-                                {% if minion_dict.fuel_item_dicts or automated_shipping_component %}
+                                {% if minion_struct.fuel_item_structs or automated_shipping_component %}
                                     <h4>Additional incomes/expenses</h4>
-                                    {% if minion_dict.fuel_item_dicts %}
-                                        <p>{% coin_text minion_dict.fuel_cost %} from fuel costs:</p>
+                                    {% if minion_struct.fuel_item_structs %}
+                                        <p>{% coin_text minion_struct.fuel_cost %} from fuel costs:</p>
                                         <ul>
-                                            {% for fuel_item_dict in minion_dict.fuel_item_dicts %}
+                                            {% for item_struct in minion_struct.fuel_item_structs %}
                                                 <li>
-                                                    {% num_items_text fuel_item_dict.num fuel_item_dict.item link=True %}
-                                                    {% if fuel_item_dict.recipe_item_dicts %}
+                                                    {% num_items_text item_struct.num item_struct.item link=True %}
+                                                    {% if item_struct.recipe_item_structs %}
                                                         <ul>
-                                                            {% for fuel_item_dict in fuel_item_dict.recipe_item_dicts %}
+                                                            {% for item_struct in item_struct.recipe_item_structs %}
                                                                 <li>
-                                                                    {% num_items_text fuel_item_dict.num fuel_item_dict.item link=True %}
-                                                                    {% if fuel_item_dict.num > 0 %}
-                                                                        {% if fuel_item_dict.price > 0 %}
-                                                                            ({{ fuel_item_dict.bought_from }}
-                                                                            for {% coin_text fuel_item_dict.price %}
+                                                                    {% num_items_text item_struct.num item_struct.item link=True %}
+                                                                    {% if item_struct.num > 0 %}
+                                                                        {% if item_struct.bought_from.was_bought %}
+                                                                            (bought from {{ item_struct.bought_from }}
+                                                                            for {% coin_text item_struct.price %}
                                                                             each)
                                                                         {% else %}
-                                                                            ({{ fuel_item_dict.bought_from }})
+                                                                            ({{ item_struct.bought_from.message }})
                                                                         {% endif %}
                                                                     {% else %}
-                                                                        ({{ fuel_item_dict.bought_from }})
+                                                                        ({{ item_struct.bought_from.message }})
                                                                     {% endif %}
                                                                 </li>
                                                             {% endfor %}
                                                         </ul>
                                                     {% else %}
-                                                        {% if fuel_item_dict.num > 0 %}
-                                                            {% if fuel_item_dict.price > 0 %}
-                                                                ({{ fuel_item_dict.bought_from }}
-                                                                for {% coin_text fuel_item_dict.price %} each)
+                                                        {% if item_struct.num > 0 %}
+                                                            {% if item_struct.bought_from.was_bought %}
+                                                                (bought from {{ item_struct.bought_from }}
+                                                                for {% coin_text item_struct.price %} each)
                                                             {% else %}
-                                                                ({{ fuel_item_dict.bought_from }})
+                                                                ({{ item_struct.bought_from.message }})
                                                             {% endif %}
                                                         {% else %}
-                                                            ({{ fuel_item_dict.bought_from }})
+                                                            ({{ item_struct.bought_from.message }})
                                                         {% endif %}
                                                     {% endif %}
                                                 </li>
@@ -274,11 +277,11 @@
                                         </ul>
                                     {% endif %}
                                     {% if automated_shipping_component %}
-                                        <p>+{% coin_text minion_dict.shipped_profit %} from automated shipping</p>
+                                        <p>+{% coin_text minion_struct.shipped_profit %} from automated shipping</p>
                                     {% endif %}
                                 {% endif %}
                                 <p class="harvested-profit-text">
-                                    <b>= {% coin_text minion_dict.harvested_profit %}</b>
+                                    <b>= {% coin_text minion_struct.harvested_profit %}</b>
                                 </p>
                             </details>
                         </td>
