@@ -211,53 +211,55 @@
                                         <div class="ui horizontal inverted divider">
                                             <i class="arrow down icon"></i>
                                         </div>
-                                        <h4 class="no-wrap ui inverted header">Resulting harvested items</h4>
-                                        {% for item_struct in minion_struct.harvested_item_structs %}
-                                            {% num_items_text item_struct.num item_struct.item link=True %}
-                                            <ul class="item-comments-list">
-                                                <li>{% sold_to_text item_struct %}</li>
-                                            </ul>
-                                        {% endfor %}
-                                        {% if minion_struct.fuel_item_structs or automated_shipping_component %}
-                                            <h4 class="no-wrap ui inverted header">Additional incomes/expenses</h4>
-                                            {% if minion_struct.fuel_item_structs %}
-                                                <span class="no-wrap">
-                                                    {% coin_text minion_struct.fuel_cost %} from fuel costs:
-                                                </span>
-                                                <ul class="item-composition-list">
-                                                    {% for item_struct in minion_struct.fuel_item_structs %}
-                                                        <li>
-                                                            {% num_items_text item_struct.num item_struct.item link=True %}
-                                                            {% if item_struct.recipe_item_structs %}
-                                                                <ul class="item-composition-list">
-                                                                    {% for item_struct in item_struct.recipe_item_structs %}
-                                                                        <li>
-                                                                            {% num_items_text item_struct.num item_struct.item link=True %}
-                                                                            <ul class="item-comments-list">
-                                                                                <li>{% bought_from_text item_struct %}</li>
-                                                                            </ul>
-                                                                        </li>
-                                                                    {% endfor %}
-                                                                </ul>
-                                                            {% else %}
-                                                                <ul class="item-comments-list">
-                                                                    <li>{% bought_from_text item_struct %}</li>
-                                                                </ul>
-                                                            {% endif %}
-                                                        </li>
-                                                    {% endfor %}
+                                        <div class="ui inverted segment">
+                                            <h4 class="no-wrap ui inverted header">Resulting harvested items</h4>
+                                            {% for item_struct in minion_struct.harvested_item_structs %}
+                                                {% num_items_text item_struct.num item_struct.item link=True %}
+                                                <ul class="item-comments-list">
+                                                    <li>{% sold_to_text item_struct %}</li>
                                                 </ul>
+                                            {% endfor %}
+                                            {% if minion_struct.fuel_item_structs or automated_shipping_component %}
+                                                <h4 class="no-wrap ui inverted header">Additional incomes/expenses</h4>
+                                                {% if minion_struct.fuel_item_structs %}
+                                                    <span class="no-wrap">
+                                                        {% coin_text minion_struct.fuel_cost %} from fuel costs:
+                                                    </span>
+                                                    <ul class="item-composition-list">
+                                                        {% for item_struct in minion_struct.fuel_item_structs %}
+                                                            <li>
+                                                                {% num_items_text item_struct.num item_struct.item link=True %}
+                                                                {% if item_struct.recipe_item_structs %}
+                                                                    <ul class="item-composition-list">
+                                                                        {% for item_struct in item_struct.recipe_item_structs %}
+                                                                            <li>
+                                                                                {% num_items_text item_struct.num item_struct.item link=True %}
+                                                                                <ul class="item-comments-list">
+                                                                                    <li>{% bought_from_text item_struct %}</li>
+                                                                                </ul>
+                                                                            </li>
+                                                                        {% endfor %}
+                                                                    </ul>
+                                                                {% else %}
+                                                                    <ul class="item-comments-list">
+                                                                        <li>{% bought_from_text item_struct %}</li>
+                                                                    </ul>
+                                                                {% endif %}
+                                                            </li>
+                                                        {% endfor %}
+                                                    </ul>
+                                                {% endif %}
+                                                {% if automated_shipping_component %}
+                                                    <p class="no-wrap">
+                                                        +{% coin_text minion_struct.shipped_profit %}
+                                                        from automated shipping
+                                                    </p>
+                                                {% endif %}
                                             {% endif %}
-                                            {% if automated_shipping_component %}
-                                                <p class="no-wrap">
-                                                    +{% coin_text minion_struct.shipped_profit %}
-                                                    from automated shipping
-                                                </p>
-                                            {% endif %}
-                                        {% endif %}
-                                        <b class="no-wrap harvested-profit-text">
-                                            = {% coin_text minion_struct.harvested_profit %}
-                                        </b>
+                                            <b class="no-wrap harvested-profit-text">
+                                                = {% coin_text minion_struct.harvested_profit %}
+                                            </b>
+                                        </div>
 
                                     </div>
                                 </div>
