@@ -33,11 +33,13 @@ def item_text(item: Item, *, link=False, link_classes="item-link") -> SafeString
 @register.simple_tag
 def num_items_text(num: int | float, item: Item, *, link=False, link_classes="item-link") -> SafeString:
     item_html = item_text(item, link=link, link_classes=link_classes)
-    return mark_safe(f"{num_text(num)} {item_html}")
+    return mark_safe(f"""<span class="no-wrap">
+        {num_text(num)} {item_html}
+    </span>""")
 
 
 @register.simple_tag
-def coin_text(coins: int | float, *, classes="coins-text") -> SafeString:
+def coin_text(coins: int | float, *, classes="no-wrap coins-text") -> SafeString:
     num_str = floatformat(coins, "-1g" if abs(coins) < 100 else "0g")
     coins_str = "coin" if coins == 1 else "coins"
     return mark_safe(f'<span class="{classes}">{num_str} {coins_str}</span>')

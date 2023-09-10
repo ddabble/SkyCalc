@@ -47,4 +47,4 @@ def standard_format_number(num: int | float) -> str:
 
 
 def format_num_str(num: int | float) -> str:
-    return f"{standard_format_number(num)}x"
+    return f"{standard_format_number(num)} ×"

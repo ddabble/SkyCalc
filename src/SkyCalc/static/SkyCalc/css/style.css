@@ -55,13 +55,12 @@ a.item-link {
     color: var(--minecraft-red);
 }
 
-.coins-text {
+.no-wrap {
     white-space: nowrap;
-    color: var(--minecraft-gold);
 }
 
-.boost-text {
-    white-space: nowrap;
+.coins-text {
+    color: var(--minecraft-gold);
 }
 
 

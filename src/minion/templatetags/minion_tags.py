@@ -6,7 +6,7 @@ register = template.Library()
 
 
 @register.simple_tag
-def boost_text(boost_multiplier: float, *, classes="boost-text") -> SafeString:
+def boost_text(boost_multiplier: float, *, classes="no-wrap") -> SafeString:
     if boost_multiplier == 1:
         return mark_safe("")
 
