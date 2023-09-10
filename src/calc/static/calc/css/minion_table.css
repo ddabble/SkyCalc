@@ -21,6 +21,19 @@
     padding: 1em;
 }
 
+#minion-table ul.item-comments-list {
+    margin-top: 0;
+    padding-left: 1em;
+    font-size: 80%;
+    line-height: normal;
+    list-style-type: "– ";
+}
+
+#minion-table ul.item-composition-list {
+    margin-top: 0;
+    padding-left: 1.5em;
+}
+
 #minion-table .harvested-profit-text {
     font-size: 1.25em;
     text-decoration: underline;

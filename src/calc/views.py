@@ -10,6 +10,7 @@ from math import ceil
 from queue import SimpleQueue
 
 from django.db.models import Prefetch, QuerySet
+from django.utils.text import capfirst
 from django.views.generic import TemplateView
 from django.views.generic.edit import FormMixin
 
@@ -43,11 +44,11 @@ class SoldToEnum(StrEnum):
     def message(self) -> str:
         match self:
             case self.NPC | self.BAZAAR:
-                return f"sold to {self}"
+                return f"Sold to {self}"
             case self.AUTOMATED_SHIPPING:
-                return f"sold using {self}"
+                return f"Sold using {self}"
             case _:
-                return str(self)
+                return capfirst(self)
 
 
 class BoughtFromEnum(StrEnum):
@@ -64,9 +65,9 @@ class BoughtFromEnum(StrEnum):
     def message(self) -> str:
         match self:
             case self.BAZAAR:
-                return f"bought from {self}"
+                return f"Bought from {self}"
             case _:
-                return str(self)
+                return capfirst(self)
 
 
 @dataclass
