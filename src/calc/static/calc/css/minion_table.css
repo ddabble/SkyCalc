@@ -34,6 +34,10 @@
     padding-left: 1.5em;
 }
 
+#minion-table .item-conversion-arrow {
+    font-size: 1.25em;
+}
+
 #minion-table .harvested-profit-text {
     font-size: 1.25em;
     text-decoration: underline;
