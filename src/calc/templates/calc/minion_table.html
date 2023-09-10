@@ -75,6 +75,8 @@
 
         </form>
 
+        <br/>
+
         <div id="horizontally-scrolling-table-container">
             <table id="minion-table" class="ui head stuck unstackable inverted striped celled sortable table"
                    aria-label="Table of profits for each minion and tier, based on the selected options"
@@ -122,25 +124,31 @@
                                         <i class="dropdown icon"></i>Details
                                     </a>
                                     <div class="content">
-                                        <h5 class="ui inverted header">Produced items</h5>
+
+                                        <h5 class="no-wrap ui inverted header">Produced items</h5>
                                         {% for item_struct in minion_struct.produced_item_structs %}
                                             {% num_items_text item_struct.num item_struct.item link=True %}
                                             <ul class="item-comments-list">
                                                 <li>{% sold_to_text item_struct %}</li>
                                             </ul>
                                         {% endfor %}
-                                        <b>= {% coin_text minion_struct.produced_items_profit %} produced</b>
+                                        <b class="no-wrap">
+                                            = {% coin_text minion_struct.produced_items_profit %} produced
+                                        </b>
 
                                         {% if minion_struct.item_conversion_structs %}
                                             <div class="ui horizontal inverted divider">
                                                 <i class="arrow down icon"></i>
                                             </div>
-                                            <h5 class="ui inverted header">Conversions</h5>
+                                            <h5 class="no-wrap ui inverted header">Conversions</h5>
                                             {% for item_conversion_struct in minion_struct.item_conversion_structs %}
                                                 <p>
                                                     {% num_items_text item_conversion_struct.from_num item_conversion_struct.from_item link=True %}
-                                                    -->
-                                                    {% num_items_text item_conversion_struct.to_num item_conversion_struct.to_item link=True %}
+                                                    <br/>
+                                                    <span class="no-wrap">
+                                                        -->
+                                                        {% num_items_text item_conversion_struct.to_num item_conversion_struct.to_item link=True %}
+                                                    </span>
                                                 </p>
                                             {% endfor %}
                                         {% endif %}
@@ -148,7 +156,7 @@
                                         <div class="ui horizontal inverted divider">
                                             <i class="arrow down icon"></i>
                                         </div>
-                                        <h5 class="ui inverted header">Items after conversions</h5>
+                                        <h5 class="no-wrap ui inverted header">Items after conversions</h5>
                                         {% for item_struct in minion_struct.post_conversion_item_structs %}
                                             {% num_items_text item_struct.num item_struct.item link=True %}
                                             <ul class="item-comments-list">
@@ -156,7 +164,7 @@
                                                 <li>{% sold_to_text item_struct %}</li>
                                             </ul>
                                         {% endfor %}
-                                        <b>
+                                        <b class="no-wrap">
                                             = {% coin_text minion_struct.post_conversion_items_profit %}
                                             after item conversions
                                         </b>
@@ -165,7 +173,7 @@
                                             <div class="ui horizontal inverted divider">
                                                 <i class="arrow down icon"></i>
                                             </div>
-                                            <h5 class="ui inverted header">Items overflowing minion storage</h5>
+                                            <h5 class="no-wrap ui inverted header">Items overflowing minion storage</h5>
                                             <p>(Total minion storage slots: {{ minion_struct.total_storage_slots }})</p>
                                             {% for item_struct in minion_struct.overflowing_item_structs %}
                                                 {% num_items_text item_struct.num item_struct.item link=True %}
@@ -181,7 +189,7 @@
                                                 </p>
                                             {% endfor %}
                                             {% if automated_shipping_component %}
-                                                <b>
+                                                <b class="no-wrap">
                                                     = {% coin_text minion_struct.shipped_profit %}
                                                     from automated shipping
                                                 </b>
@@ -192,7 +200,7 @@
                                             <div class="ui horizontal inverted divider">
                                                 <i class="arrow down icon"></i>
                                             </div>
-                                            <h5 class="ui inverted header">Deleted items</h5>
+                                            <h5 class="no-wrap ui inverted header">Deleted items</h5>
                                             {% for item_struct in minion_struct.deleted_item_structs %}
                                                 <p>
                                                     {% num_items_text item_struct.num item_struct.item link=True %}
@@ -203,7 +211,7 @@
                                         <div class="ui horizontal inverted divider">
                                             <i class="arrow down icon"></i>
                                         </div>
-                                        <h4 class="ui inverted header">Resulting harvested items</h4>
+                                        <h4 class="no-wrap ui inverted header">Resulting harvested items</h4>
                                         {% for item_struct in minion_struct.harvested_item_structs %}
                                             {% num_items_text item_struct.num item_struct.item link=True %}
                                             <ul class="item-comments-list">
@@ -211,9 +219,11 @@
                                             </ul>
                                         {% endfor %}
                                         {% if minion_struct.fuel_item_structs or automated_shipping_component %}
-                                            <h4 class="ui inverted header">Additional incomes/expenses</h4>
+                                            <h4 class="no-wrap ui inverted header">Additional incomes/expenses</h4>
                                             {% if minion_struct.fuel_item_structs %}
-                                                <p>{% coin_text minion_struct.fuel_cost %} from fuel costs:</p>
+                                                <span class="no-wrap">
+                                                    {% coin_text minion_struct.fuel_cost %} from fuel costs:
+                                                </span>
                                                 <ul class="item-composition-list">
                                                     {% for item_struct in minion_struct.fuel_item_structs %}
                                                         <li>
@@ -239,15 +249,16 @@
                                                 </ul>
                                             {% endif %}
                                             {% if automated_shipping_component %}
-                                                <p>
+                                                <p class="no-wrap">
                                                     +{% coin_text minion_struct.shipped_profit %}
                                                     from automated shipping
                                                 </p>
                                             {% endif %}
                                         {% endif %}
-                                        <b class="harvested-profit-text">
+                                        <b class="no-wrap harvested-profit-text">
                                             = {% coin_text minion_struct.harvested_profit %}
                                         </b>
+
                                     </div>
                                 </div>
                             </td>
