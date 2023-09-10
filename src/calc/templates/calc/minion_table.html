@@ -5,6 +5,7 @@
 {% load math_tags %}
 {% load item_tags %}
 {% load minion_tags %}
+{% load minion_table_tags %}
 
 
 {% block title %}Minion Calculator (Table){% endblock title %}
@@ -88,10 +89,12 @@
             {% for minion_type_struct in minion_type_structs %}
                 <tr>
                     <td>
-                        {% if num_minions != 1 %}
-                            {% num_text num_minions %}
-                        {% endif %}
-                        {% anchor_tag minion_type_struct.type.get_absolute_url minion_type_struct.type.short_name %}
+                        <span class="no-wrap">
+                            {% if num_minions != 1 %}
+                                {% num_text num_minions %}
+                            {% endif %}
+                            {% anchor_tag minion_type_struct.type.get_absolute_url minion_type_struct.type.short_name %}
+                        </span>
                         {% boost_text minion_type_struct.boost_multiplier %}
                         <details>
                             <summary>Minion items used</summary>
@@ -114,12 +117,7 @@
                                 {% for item_struct in minion_struct.produced_item_structs %}
                                     <p>
                                         {% num_items_text item_struct.num item_struct.item link=True %}
-                                        {% if item_struct.sold_to.was_sold %}
-                                            (sold to {{ item_struct.sold_to }}
-                                            for {% coin_text item_struct.price %} each)
-                                        {% else %}
-                                            ({{ item_struct.sold_to.message }})
-                                        {% endif %}
+                                        {% sold_to_text item_struct %}
                                     </p>
                                 {% endfor %}
                                 <p>
@@ -145,21 +143,9 @@
                                 {% for item_struct in minion_struct.post_conversion_item_structs %}
                                     <p>
                                         {% num_items_text item_struct.num item_struct.item link=True %}
-                                        {% if item_struct.sold_to.was_sold %}
-                                            (sold to {{ item_struct.sold_to }}
-                                            for {% coin_text item_struct.price %} each)
-                                        {% else %}
-                                            ({{ item_struct.sold_to.message }})
-                                        {% endif %}
+                                        {% sold_to_text item_struct %}
                                         <br/>
-                                        <small>
-                                            - taking up {{ item_struct.num_storage_slots }}
-                                            {% if item_struct.num_storage_slots == 1 %}
-                                                storage slot
-                                            {% else %}
-                                                storage slots
-                                            {% endif %}
-                                        </small>
+                                        {% taking_up_storage_slots_text item_struct %}
                                     </p>
                                 {% endfor %}
                                 <p>
@@ -175,23 +161,9 @@
                                     {% for item_struct in minion_struct.overflowing_item_structs %}
                                         <p>
                                             {% num_items_text item_struct.num item_struct.item link=True %}
-                                            {% if item_struct.sold_to.was_sold %}
-                                                sold using {{ item_struct.sold_to }}
-                                                ({{ automated_shipping_component.npc_sell_price_percentage_display }}
-                                                of NPC price),
-                                                for {% coin_text item_struct.price %} each
-                                            {% else %}
-                                                {{ item_struct.sold_to.message }}
-                                            {% endif %}
+                                            {% overflowing_items_sold_to_text item_struct automated_shipping_component %}
                                             <br/>
-                                            <small>
-                                                - taking up {{ item_struct.num_storage_slots }}
-                                                {% if item_struct.num_storage_slots == 1 %}
-                                                    storage slot
-                                                {% else %}
-                                                    storage slots
-                                                {% endif %}
-                                            </small>
+                                            {% taking_up_storage_slots_text item_struct %}
                                         </p>
                                     {% empty %}
                                         <p>
@@ -225,12 +197,7 @@
                                 {% for item_struct in minion_struct.harvested_item_structs %}
                                     <p>
                                         {% num_items_text item_struct.num item_struct.item link=True %}
-                                        {% if item_struct.sold_to.was_sold %}
-                                            (sold to {{ item_struct.sold_to }}
-                                            for {% coin_text item_struct.price %} each)
-                                        {% else %}
-                                            ({{ item_struct.sold_to.message }})
-                                        {% endif %}
+                                        {% sold_to_text item_struct %}
                                     </p>
                                 {% endfor %}
                                 {% if minion_struct.fuel_item_structs or automated_shipping_component %}
@@ -246,31 +213,12 @@
                                                             {% for item_struct in item_struct.recipe_item_structs %}
                                                                 <li>
                                                                     {% num_items_text item_struct.num item_struct.item link=True %}
-                                                                    {% if item_struct.num > 0 %}
-                                                                        {% if item_struct.bought_from.was_bought %}
-                                                                            (bought from {{ item_struct.bought_from }}
-                                                                            for {% coin_text item_struct.price %}
-                                                                            each)
-                                                                        {% else %}
-                                                                            ({{ item_struct.bought_from.message }})
-                                                                        {% endif %}
-                                                                    {% else %}
-                                                                        ({{ item_struct.bought_from.message }})
-                                                                    {% endif %}
+                                                                    {% bought_from_text item_struct %}
                                                                 </li>
                                                             {% endfor %}
                                                         </ul>
                                                     {% else %}
-                                                        {% if item_struct.num > 0 %}
-                                                            {% if item_struct.bought_from.was_bought %}
-                                                                (bought from {{ item_struct.bought_from }}
-                                                                for {% coin_text item_struct.price %} each)
-                                                            {% else %}
-                                                                ({{ item_struct.bought_from.message }})
-                                                            {% endif %}
-                                                        {% else %}
-                                                            ({{ item_struct.bought_from.message }})
-                                                        {% endif %}
+                                                        {% bought_from_text item_struct %}
                                                     {% endif %}
                                                 </li>
                                             {% endfor %}
