@@ -6,6 +6,10 @@
     color: unset;
 }
 
+#horizontally-scrolling-table-container {
+    overflow-x: scroll;
+}
+
 #minion-table thead th {
     padding: 0;
     height: 3em;

@@ -4,3 +4,12 @@ $(".ui.form .checkbox.field .message").on("click", function () {
     // (Returning `false` should still not prevent clicking the close icon)
     return false;
 });
+
+const $horizontallyScrollingTable = $("#horizontally-scrolling-table-container table");
+const $horizontallyScrollingTableHead = $horizontallyScrollingTable.find("thead");
+// Simulate the table head being sticky, as CSS doesn't currently support sticky elements inside containers with
+// `overflow` not set to `visible` (see https://github.com/w3c/csswg-drafts/issues/865)
+$(window).on("scroll", function () {
+    const tableBoundingRect = $horizontallyScrollingTable.getDOMElement().getBoundingClientRect();
+    $horizontallyScrollingTableHead.css("top", Math.max(-tableBoundingRect.top, 0));
+});
