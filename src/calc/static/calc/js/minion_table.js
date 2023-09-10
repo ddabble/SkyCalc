@@ -5,6 +5,8 @@ $(".ui.form .checkbox.field .message").on("click", function () {
     return false;
 });
 
+$(".ui.accordion").accordion();
+
 const $horizontallyScrollingTable = $("#horizontally-scrolling-table-container table");
 const $horizontallyScrollingTableHead = $horizontallyScrollingTable.find("thead");
 // Simulate the table head being sticky, as CSS doesn't currently support sticky elements inside containers with

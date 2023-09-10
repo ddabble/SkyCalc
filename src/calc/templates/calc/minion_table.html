@@ -97,13 +97,17 @@
                                 {% anchor_tag minion_type_struct.type.get_absolute_url minion_type_struct.type.short_name %}
                             </span>
                             {% boost_text minion_type_struct.boost_multiplier %}
-                            <details>
-                                <summary>Minion items used</summary>
-                                {% for minion_item in minion_type_struct.minion_items_used %}
-                                    {% item_text minion_item.item_ptr link=True %}
-                                    {% if not forloop.last %}<br/>{% endif %}
-                                {% endfor %}
-                            </details>
+                            <div class="ui inverted accordion">
+                                <a class="title" href="javascript:void(0);">
+                                    <i class="dropdown icon"></i>Minion items used
+                                </a>
+                                <div class="content">
+                                    {% for minion_item in minion_type_struct.minion_items_used %}
+                                        {% item_text minion_item.item_ptr link=True %}
+                                        {% if not forloop.last %}<br/>{% endif %}
+                                    {% endfor %}
+                                </div>
+                            </div>
                         </td>
                         {% for minion_struct in minion_type_struct.minion_structs %}
                             <td {% if minion_struct.minion.tier == 11 and forloop.last %}
@@ -112,127 +116,134 @@
                                 <small>{% item_text minion_struct.minion.item_ptr link=True %}</small>
                                 <br/>
                                 {% coin_text minion_struct.harvested_profit %}
-                                <details>
-                                    <summary>Details</summary>
-                                    <h5>Produced items</h5>
-                                    {% for item_struct in minion_struct.produced_item_structs %}
-                                        <p>
-                                            {% num_items_text item_struct.num item_struct.item link=True %}
-                                            {% sold_to_text item_struct %}
-                                        </p>
-                                    {% endfor %}
-                                    <p>
-                                        <b>= {% coin_text minion_struct.produced_items_profit %} produced</b>
-                                    </p>
-                                    {% if minion_struct.item_conversion_structs %}
-                                        <p>
-                                            \/
-                                        </p>
-                                        <h5>Conversions</h5>
-                                        {% for item_conversion_struct in minion_struct.item_conversion_structs %}
-                                            <p>
-                                                {% num_items_text item_conversion_struct.from_num item_conversion_struct.from_item link=True %}
-                                                -->
-                                                {% num_items_text item_conversion_struct.to_num item_conversion_struct.to_item link=True %}
-                                            </p>
-                                        {% endfor %}
-                                    {% endif %}
-                                    <p>
-                                        \/
-                                    </p>
-                                    <h5>Items after conversions</h5>
-                                    {% for item_struct in minion_struct.post_conversion_item_structs %}
-                                        <p>
-                                            {% num_items_text item_struct.num item_struct.item link=True %}
-                                            {% sold_to_text item_struct %}
-                                            <br/>
-                                            {% taking_up_storage_slots_text item_struct %}
-                                        </p>
-                                    {% endfor %}
-                                    <p>
-                                        <b>= {% coin_text minion_struct.post_conversion_items_profit %}
-                                            after item conversions</b>
-                                    </p>
-                                    {% if automated_shipping_component or minion_struct.overflowing_item_structs %}
-                                        <p>
-                                            \/
-                                        </p>
-                                        <h5>Items overflowing minion storage</h5>
-                                        <p>(Total minion storage slots: {{ minion_struct.total_storage_slots }})</p>
-                                        {% for item_struct in minion_struct.overflowing_item_structs %}
+
+                                <div class="ui inverted accordion">
+                                    <a class="title" href="javascript:void(0);">
+                                        <i class="dropdown icon"></i>Details
+                                    </a>
+                                    <div class="content">
+                                        <h5>Produced items</h5>
+                                        {% for item_struct in minion_struct.produced_item_structs %}
                                             <p>
                                                 {% num_items_text item_struct.num item_struct.item link=True %}
-                                                {% overflowing_items_sold_to_text item_struct automated_shipping_component %}
+                                                {% sold_to_text item_struct %}
+                                            </p>
+                                        {% endfor %}
+                                        <p>
+                                            <b>= {% coin_text minion_struct.produced_items_profit %} produced</b>
+                                        </p>
+                                        {% if minion_struct.item_conversion_structs %}
+                                            <p>
+                                                \/
+                                            </p>
+                                            <h5>Conversions</h5>
+                                            {% for item_conversion_struct in minion_struct.item_conversion_structs %}
+                                                <p>
+                                                    {% num_items_text item_conversion_struct.from_num item_conversion_struct.from_item link=True %}
+                                                    -->
+                                                    {% num_items_text item_conversion_struct.to_num item_conversion_struct.to_item link=True %}
+                                                </p>
+                                            {% endfor %}
+                                        {% endif %}
+                                        <p>
+                                            \/
+                                        </p>
+                                        <h5>Items after conversions</h5>
+                                        {% for item_struct in minion_struct.post_conversion_item_structs %}
+                                            <p>
+                                                {% num_items_text item_struct.num item_struct.item link=True %}
+                                                {% sold_to_text item_struct %}
                                                 <br/>
                                                 {% taking_up_storage_slots_text item_struct %}
                                             </p>
-                                        {% empty %}
-                                            <p>
-                                                <i>None</i>
-                                            </p>
                                         {% endfor %}
-                                        {% if automated_shipping_component %}
+                                        <p>
+                                            <b>= {% coin_text minion_struct.post_conversion_items_profit %}
+                                                after item conversions</b>
+                                        </p>
+                                        {% if automated_shipping_component or minion_struct.overflowing_item_structs %}
                                             <p>
-                                                <b>
-                                                    = {% coin_text minion_struct.shipped_profit %}
-                                                    from automated shipping
-                                                </b>
+                                                \/
                                             </p>
+                                            <h5>Items overflowing minion storage</h5>
+                                            <p>(Total minion storage slots: {{ minion_struct.total_storage_slots }})</p>
+                                            {% for item_struct in minion_struct.overflowing_item_structs %}
+                                                <p>
+                                                    {% num_items_text item_struct.num item_struct.item link=True %}
+                                                    {% overflowing_items_sold_to_text item_struct automated_shipping_component %}
+                                                    <br/>
+                                                    {% taking_up_storage_slots_text item_struct %}</p>
+                                            {% empty %}
+                                                <p>
+                                                    <i>None</i>
+                                                </p>
+                                            {% endfor %}
+                                            {% if automated_shipping_component %}
+                                                <p>
+                                                    <b>
+                                                        = {% coin_text minion_struct.shipped_profit %}
+                                                        from automated shipping
+                                                    </b>
+                                                </p>
+                                            {% endif %}
                                         {% endif %}
-                                    {% endif %}
-                                    {% if minion_struct.deleted_item_structs %}
+                                        {% if minion_struct.deleted_item_structs %}
+                                            <p>
+                                                \/
+                                            </p>
+                                            <h5>Deleted items</h5>
+                                            {% for item_struct in minion_struct.deleted_item_structs %}
+                                                <p>
+                                                    {% num_items_text item_struct.num item_struct.item link=True %}
+                                                </p>
+                                            {% endfor %}
+                                        {% endif %}
                                         <p>
                                             \/
                                         </p>
-                                        <h5>Deleted items</h5>
-                                        {% for item_struct in minion_struct.deleted_item_structs %}
+                                        <h4>Resulting harvested items</h4>
+                                        {% for item_struct in minion_struct.harvested_item_structs %}
                                             <p>
                                                 {% num_items_text item_struct.num item_struct.item link=True %}
+                                                {% sold_to_text item_struct %}
                                             </p>
                                         {% endfor %}
-                                    {% endif %}
-                                    <p>
-                                        \/
-                                    </p>
-                                    <h4>Resulting harvested items</h4>
-                                    {% for item_struct in minion_struct.harvested_item_structs %}
-                                        <p>
-                                            {% num_items_text item_struct.num item_struct.item link=True %}
-                                            {% sold_to_text item_struct %}
+                                        {% if minion_struct.fuel_item_structs or automated_shipping_component %}
+                                            <h4>Additional incomes/expenses</h4>
+                                            {% if minion_struct.fuel_item_structs %}
+                                                <p>{% coin_text minion_struct.fuel_cost %} from fuel costs:</p>
+                                                <ul>
+                                                    {% for item_struct in minion_struct.fuel_item_structs %}
+                                                        <li>
+                                                            {% num_items_text item_struct.num item_struct.item link=True %}
+                                                            {% if item_struct.recipe_item_structs %}
+                                                                <ul>
+                                                                    {% for item_struct in item_struct.recipe_item_structs %}
+                                                                        <li>
+                                                                            {% num_items_text item_struct.num item_struct.item link=True %}
+                                                                            {% bought_from_text item_struct %}
+                                                                        </li>
+                                                                    {% endfor %}
+                                                                </ul>
+                                                            {% else %}
+                                                                {% bought_from_text item_struct %}
+                                                            {% endif %}
+                                                        </li>
+                                                    {% endfor %}
+                                                </ul>
+                                            {% endif %}
+                                            {% if automated_shipping_component %}
+                                                <p>
+                                                    +{% coin_text minion_struct.shipped_profit %}
+                                                    from automated shipping
+                                                </p>
+                                            {% endif %}
+                                        {% endif %}
+                                        <p class="harvested-profit-text">
+                                            <b>= {% coin_text minion_struct.harvested_profit %}</b>
                                         </p>
-                                    {% endfor %}
-                                    {% if minion_struct.fuel_item_structs or automated_shipping_component %}
-                                        <h4>Additional incomes/expenses</h4>
-                                        {% if minion_struct.fuel_item_structs %}
-                                            <p>{% coin_text minion_struct.fuel_cost %} from fuel costs:</p>
-                                            <ul>
-                                                {% for item_struct in minion_struct.fuel_item_structs %}
-                                                    <li>
-                                                        {% num_items_text item_struct.num item_struct.item link=True %}
-                                                        {% if item_struct.recipe_item_structs %}
-                                                            <ul>
-                                                                {% for item_struct in item_struct.recipe_item_structs %}
-                                                                    <li>
-                                                                        {% num_items_text item_struct.num item_struct.item link=True %}
-                                                                        {% bought_from_text item_struct %}
-                                                                    </li>
-                                                                {% endfor %}
-                                                            </ul>
-                                                        {% else %}
-                                                            {% bought_from_text item_struct %}
-                                                        {% endif %}
-                                                    </li>
-                                                {% endfor %}
-                                            </ul>
-                                        {% endif %}
-                                        {% if automated_shipping_component %}
-                                            <p>+{% coin_text minion_struct.shipped_profit %} from automated shipping</p>
-                                        {% endif %}
-                                    {% endif %}
-                                    <p class="harvested-profit-text">
-                                        <b>= {% coin_text minion_struct.harvested_profit %}</b>
-                                    </p>
-                                </details>
+                                    </div>
+                                </div>
                             </td>
                         {% endfor %}
                     </tr>
