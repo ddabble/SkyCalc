@@ -13,5 +13,9 @@ const $horizontallyScrollingTableHead = $horizontallyScrollingTable.find("thead"
 // `overflow` not set to `visible` (see https://github.com/w3c/csswg-drafts/issues/865)
 $(window).on("scroll", function () {
     const tableBoundingRect = $horizontallyScrollingTable.getDOMElement().getBoundingClientRect();
-    $horizontallyScrollingTableHead.css("top", Math.max(-tableBoundingRect.top, 0));
+    const topOffset = Math.max(-tableBoundingRect.top, 0);
+    $horizontallyScrollingTableHead.css("top", topOffset);
+    // Set `z-index: initial` when the table head is not sticky-positioned,
+    // to prevent the form's dropdown menus being hidden behind the table head (as Fomantic-UI sets `z-index: 800`)
+    $horizontallyScrollingTableHead.css("z-index", topOffset <= 0 ? "initial" : "");
 });
