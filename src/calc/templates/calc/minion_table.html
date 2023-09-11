@@ -174,7 +174,9 @@
                                                 <i class="arrow down icon"></i>
                                             </div>
                                             <h5 class="no-wrap ui inverted header">Items overflowing minion storage</h5>
-                                            <p>(Total minion storage slots: {{ minion_struct.total_storage_slots }})</p>
+                                            <p class="no-wrap">
+                                                (Total minion storage slots: {{ minion_struct.total_storage_slots }})
+                                            </p>
                                             {% for item_struct in minion_struct.overflowing_item_structs %}
                                                 {% num_items_text item_struct.num item_struct.item link=True %}
                                                 <ul class="item-comments-list">
