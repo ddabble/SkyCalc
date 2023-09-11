@@ -204,7 +204,7 @@ class MinionItemType(models.Model):
 
 class MinionItem(models.Model):
     """A model for all :class:`Item` objects that affect minions in some way."""
-    RELATED_FIELDS = ('speed_booster', 'minion_fuel', 'automated_shipping', 'minion_upgrade')
+    RELATED_FIELDS = ('consumable', 'speed_booster', 'minion_fuel', 'automated_shipping', 'minion_upgrade')
 
     item_ptr = models.OneToOneField(
         primary_key=True,
@@ -348,9 +348,28 @@ class MinionSpeedBoosterComponent(MinionItemComponent):
         return boost_str
 
 
-class MinionFuelComponent(MinionItemComponent):
-    INFINITE_DURATION = 1234567890
+class MinionConsumableComponent(MinionItemComponent):
+    item_ptr = MinionItemComponent.get_item_ptr_field(
+        related_name='consumable',
+    )
+    duration_seconds = models.FloatField(
+        validators=[MinValueValidator(1)],
+        verbose_name="duration",
+        help_text=f"The unit is seconds.",
+    )
 
+    history = HistoricalRecords()
+
+    @property
+    def duration_display(self) -> str:
+        return verbosify_duration(timedelta(seconds=self.duration_seconds))
+
+    @property
+    def num_used_per_day(self) -> float:
+        return 24 * 60 * 60 / self.duration_seconds
+
+
+class MinionFuelComponent(MinionItemComponent):
     item_ptr = MinionItemComponent.get_item_ptr_field(
         related_name='minion_fuel',
     )
@@ -360,10 +379,14 @@ class MinionFuelComponent(MinionItemComponent):
         related_name='minion_fuel',
         verbose_name="speed booster component",
     )
-    duration_seconds = models.FloatField(
-        validators=[MinValueValidator(1), MaxValueValidator(INFINITE_DURATION)],
-        verbose_name="duration",
-        help_text=f"The unit is seconds. The special value {INFINITE_DURATION} means that the fuel never runs out.",
+    consumable = models.OneToOneField(
+        to=MinionConsumableComponent,
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name='minion_fuel',
+        verbose_name="consumable component",
+        help_text="If not provided, it means that the fuel never runs out.",
     )
 
     history = HistoricalRecords()
@@ -382,17 +405,25 @@ class MinionFuelComponent(MinionItemComponent):
 
     @property
     def is_duration_infinite(self) -> bool:
-        return self.duration_seconds == self.INFINITE_DURATION
+        return self.consumable is None
+
+    @property
+    def duration_seconds(self) -> float:
+        if self.is_duration_infinite:
+            return float('inf')
+        return self.consumable.duration_seconds
 
     @property
     def duration_display(self) -> str:
         if self.is_duration_infinite:
             return "∞"
-        return verbosify_duration(timedelta(seconds=self.duration_seconds))
+        return self.consumable.duration_display
 
     @property
     def num_used_per_day(self) -> float:
-        return 24 * 60 * 60 / self.duration_seconds
+        if self.is_duration_infinite:
+            return 0
+        return self.consumable.num_used_per_day
 
 
 class AutomatedShippingComponent(MinionItemComponent):

@@ -11,10 +11,9 @@ from util import html_utils
 from util.admin_utils import link_to_admin_change_form
 from util.misc_utils import standard_format_number
 from .models import (
-    AutomatedShippingComponent, Minion, MinionFuelComponent, MinionItem, MinionItemComponent, MinionItemConversion,
-    MinionItemConversionInput, MinionItemType, MinionProductionItem, MinionSpeedBoosterComponent,
-    MinionStorageComponent, MinionType,
-    MinionUpgradeComponent,
+    AutomatedShippingComponent, Minion, MinionConsumableComponent, MinionFuelComponent, MinionItem, MinionItemComponent,
+    MinionItemConversion, MinionItemConversionInput, MinionItemType, MinionProductionItem, MinionSpeedBoosterComponent,
+    MinionStorageComponent, MinionType, MinionUpgradeComponent,
 )
 
 
@@ -254,20 +253,43 @@ class MinionSpeedBoosterComponentAdmin(MinionItemComponentAdmin):
         return speed_booster.boost_percentage_display
 
 
+class MinionConsumableComponentAdmin(MinionItemComponentAdmin):
+    list_display = MinionItemComponentAdmin.list_display + ['get_duration']
+    ordering = ['duration_seconds']
+
+    @admin.display(ordering='duration_seconds',
+                   description=MinionConsumableComponent._meta.get_field('duration_seconds').verbose_name)
+    def get_duration(self, consumable: MinionConsumableComponent):
+        return consumable.duration_display
+
+
 class MinionFuelComponentAdmin(MinionItemComponentAdmin):
-    list_display = MinionItemComponentAdmin.list_display + ['get_duration', 'get_boost_percentage', 'get_speed_booster']
+    list_display = MinionItemComponentAdmin.list_display + [
+        'get_duration', 'get_consumable', 'get_boost_percentage', 'get_speed_booster',
+    ]
     search_fields = MinionItemComponentAdmin.search_fields + [
         f'speed_booster__item_ptr__{field}' for field in MinionItemAdmin.search_fields
     ]
     ordering = ['speed_booster__boost_percentage']
-    list_select_related = MinionItemComponentAdmin.list_select_related + ['speed_booster__item_ptr__item_ptr__tier']
+    list_select_related = MinionItemComponentAdmin.list_select_related + [
+        'consumable__item_ptr__item_ptr__tier',
+        'speed_booster__item_ptr__item_ptr__tier',
+    ]
 
-    raw_id_fields = MinionItemComponentAdmin.raw_id_fields + ['speed_booster']
+    raw_id_fields = MinionItemComponentAdmin.raw_id_fields + ['consumable', 'speed_booster']
 
-    @admin.display(ordering='duration_seconds',
-                   description=MinionFuelComponent._meta.get_field('duration_seconds').verbose_name)
+    @admin.display(ordering='consumable__duration_seconds',
+                   description=MinionConsumableComponent._meta.get_field('duration_seconds').verbose_name)
     def get_duration(self, fuel: MinionFuelComponent):
         return fuel.duration_display
+
+    @admin.display(ordering='consumable__item_ptr__item_ptr__name',
+                   description=MinionFuelComponent._meta.get_field('consumable').verbose_name)
+    def get_consumable(self, fuel: MinionFuelComponent):
+        if fuel.is_duration_infinite:
+            return None
+        text = item_text(fuel.consumable.item_ptr.item_ptr)
+        return link_to_admin_change_form(fuel.consumable, text=mark_safe(f"<b>{text}</b>"))
 
     @admin.display(ordering='speed_booster__boost_percentage',
                    description=MinionSpeedBoosterComponent._meta.get_field('boost_percentage').verbose_name)
@@ -306,6 +328,7 @@ admin.site.register(MinionItemType, MinionItemTypeAdmin)
 admin.site.register(MinionItem, MinionItemAdmin)
 admin.site.register(MinionItemConversion, MinionItemConversionAdmin)
 admin.site.register(MinionSpeedBoosterComponent, MinionSpeedBoosterComponentAdmin)
+admin.site.register(MinionConsumableComponent, MinionConsumableComponentAdmin)
 admin.site.register(MinionFuelComponent, MinionFuelComponentAdmin)
 admin.site.register(AutomatedShippingComponent, AutomatedShippingComponentAdmin)
 admin.site.register(MinionUpgradeComponent, MinionUpgradeComponentAdmin)

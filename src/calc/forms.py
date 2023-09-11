@@ -29,7 +29,7 @@ class MinionTableForm(forms.Form):
     num_minions = forms.IntegerField(min_value=0, initial=1, label="Number of minions")
     fuel = forms.ModelChoiceField(
         MinionItem.objects.filter(minion_fuel__isnull=False)
-        .order_by('speed_booster__boost_percentage').select_related('item_ptr__tier'),
+        .order_by('speed_booster__boost_percentage').select_related('item_ptr__tier', 'consumable', 'speed_booster'),
         required=False,
         blank=True,
         widget=SemanticSearchableSelect(clearable=True, empty_label="None"),
