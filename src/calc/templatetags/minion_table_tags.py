@@ -29,7 +29,7 @@ def sold_to_text(item_struct: SoldItemContextStruct) -> SafeString:
 def overflowing_items_sold_to_text(item_struct: SoldItemContextStruct,
                                    automated_shipping: AutomatedShippingComponent) -> SafeString:
     if item_struct.sold_to.was_sold:
-        shipping_str = f"<i>({automated_shipping.npc_sell_price_percentage_display} of NPC price)</i>"
+        shipping_str = f"<i>(<b>{automated_shipping.npc_sell_price_percentage_display}</b> of NPC price)</i>"
         sold_to_str = mark_safe(f"Sold using {item_struct.sold_to} {shipping_str},")
     else:
         sold_to_str = None
@@ -52,4 +52,4 @@ def bought_from_text(item_struct: BoughtItemContextStruct) -> SafeString:
 @register.simple_tag
 def takes_up_storage_slots_text(item_struct: SoldItemContextStruct) -> SafeString:
     storage_slots_str = "storage slot" if item_struct.num_storage_slots == 1 else "storage slots"
-    return mark_safe(f"Takes up {item_struct.num_storage_slots} {storage_slots_str}")
+    return mark_safe(f"Takes up <b>{item_struct.num_storage_slots}</b> {storage_slots_str}")
