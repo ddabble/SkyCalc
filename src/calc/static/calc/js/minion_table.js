@@ -5,7 +5,7 @@ $(".ui.form .checkbox.field .message").on("click", function () {
     return false;
 });
 
-$(".ui.accordion").accordion();
+setUpARIAAccordion($(".aria-accordion"));
 
 const $horizontallyScrollingTable = $("#horizontally-scrolling-table-container table");
 const $horizontallyScrollingTableHead = $horizontallyScrollingTable.find("thead");
