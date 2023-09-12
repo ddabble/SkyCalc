@@ -116,15 +116,17 @@ class MinionTableForm(forms.Form):
 
         for item_type, minion_items in minion_item_type__to__minion_items.items():
             if len(minion_items) > item_type.max_simultaneously_present:
+                minion_item_links = [item_text(minion_item.item_ptr, link=True) for minion_item in minion_items]
+                item_type_link = anchor_tag(item_type.get_absolute_url(), item_type)
                 self.add_error(None, forms.ValidationError(
-                    "The items %(items)s cannot all be used simultaneously,"
-                    " as their type (%(item_type)s) does not allow more than %(num)s to be present.",
+                    mark_safe(
+                        f"The items [{', '.join(minion_item_links)}] cannot all be used simultaneously,"
+                        f" as their type ({item_type_link}) does not allow more than"
+                        f" {item_type.max_simultaneously_present} to be present."
+                    ),
                     code='too_many_minion_items_of_type',
-                    params={
-                        'items': f"[{', '.join(map(str, minion_items))}]",
-                        'item_type': item_type,
-                        'num': item_type.max_simultaneously_present,
-                    },
+                    # Cannot use the `params` arg, as it would change the passed `mark_safe()` message
+                    # into a regular `str`
                 ))
 
         self.clean_beacons_and_power_crystals(minion_item_types)
