@@ -180,10 +180,10 @@ class MinionItemAdmin(SimpleHistoryAdmin):
         return link_to_admin_change_form(minion_item.item_ptr, text=mark_safe(f"<b>{text}</b>"))
 
     @admin.display(description=MinionItem._meta.get_field('types').verbose_name)
-    def get_types(self, item_type: MinionItem):
+    def get_types(self, minion_item: MinionItem):
         item_type_links = [
             link_to_admin_change_form(item_type)
-            for item_type in item_type.types.all()
+            for item_type in minion_item.types.all()
         ]
         return html_utils.block_join(item_type_links, sep="<b>&bull;</b>") or None
 
