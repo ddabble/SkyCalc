@@ -19,7 +19,8 @@ from SkyCalc.deserializers.caching import MinionItemConversionInputCache, Recipe
 from SkyCalc.models import JSONAPIResponseCache
 from item.models import Item, Recipe, RecipeItem
 from minion.models import (
-    AutomatedShippingComponent, Minion, MinionFuelComponent, MinionItem, MinionItemConversion,
+    AutomatedShippingComponent, Minion, MinionConsumableComponent, MinionFuelComponent, MinionItem,
+    MinionItemConversion,
     MinionItemConversionInput, MinionItemType, MinionSpeedBoosterComponent, MinionStorageComponent, MinionType,
 )
 from util.view_utils import QueryParameterFormMixin
@@ -237,7 +238,6 @@ class MinionTableView(QueryParameterFormMixin, FormMixin, TemplateView):
         # Get cleaned form data
         duration_seconds: int = 60 * 60 * valid_form.cleaned_data['duration_hours']
         num_minions: int = valid_form.cleaned_data['num_minions']
-        fuel: MinionItem | None = valid_form.cleaned_data['fuel']
         fuel_cost_choice: FuelCostChoice | None = valid_form.cleaned_data['fuel_cost']
         shipping: MinionItem | None = valid_form.cleaned_data['automated_shipping']
         other_minion_items: QuerySet[MinionItem] | None = valid_form.cleaned_data['other_minion_items']
@@ -282,7 +282,6 @@ class MinionTableView(QueryParameterFormMixin, FormMixin, TemplateView):
 
         minion_type_structs = self.get_minion_type_structs(
             duration_seconds=duration_seconds,
-            fuel=fuel,
             fuel_cost_choice=fuel_cost_choice,
             storage_component=storage_component,
             shipping_component=shipping_component,
@@ -312,7 +311,6 @@ class MinionTableView(QueryParameterFormMixin, FormMixin, TemplateView):
     def get_minion_type_structs(
             cls, *,
             duration_seconds: int,
-            fuel: MinionItem | None,
             fuel_cost_choice: FuelCostChoice | None,
             storage_component: MinionStorageComponent | None,
             shipping_component: AutomatedShippingComponent | None,
@@ -344,8 +342,6 @@ class MinionTableView(QueryParameterFormMixin, FormMixin, TemplateView):
         ]
 
         # Prepare some values that are used by / apply to all minions
-        fuel_cost, fuel_item_structs = cls.get__fuel_cost__and__fuel_item_structs(
-            fuel_cost_choice, fuel, duration_seconds, bazaar_data)
         compacting_options = cls.get_compacting_options(all_minion_items)
         extra_storage_slots = storage_component.slots if storage_component else 0
         personal_deletor_items_set = set(personal_deletor_items) if personal_deletor_items else set()
@@ -362,6 +358,10 @@ class MinionTableView(QueryParameterFormMixin, FormMixin, TemplateView):
                 for item_type in minion_item.types.all()
             )
 
+            fuel_cost, fuel_item_structs = cls.get__fuel_cost__and__fuel_item_structs(
+                fuel_cost_choice, minion_items_for_minion_type, duration_seconds, bazaar_data,
+            )
+
             produced_item_and_num_tuples = cls.get_produced_item_and_num_tuples(minion_type, minion_item_types)
             produced_item__to__converted_item = cls.get__produced_item__to__converted_item(
                 minion_item_types, produced_item_and_num_tuples, minion_item_conversion_input_cache)
@@ -369,7 +369,6 @@ class MinionTableView(QueryParameterFormMixin, FormMixin, TemplateView):
             boost_multiplier = cls.get_boost_multiplier(minion_type, minion_items_for_minion_type, num_minions)
             boosted_duration_seconds = boost_multiplier * duration_seconds
 
-            can_use_fuel = fuel in minion_items_for_minion_type
             minion_structs = cls.get_minion_structs(
                 minions=minions,
                 boosted_duration_seconds=boosted_duration_seconds,
@@ -379,8 +378,8 @@ class MinionTableView(QueryParameterFormMixin, FormMixin, TemplateView):
                 bazaar_price_choice=bazaar_price_choice,
                 bazaar_data=bazaar_data,
                 recipe_item_cache=recipe_item_cache,
-                fuel_cost=fuel_cost if can_use_fuel else 0,
-                fuel_item_structs=fuel_item_structs if can_use_fuel else [],
+                fuel_cost=fuel_cost,
+                fuel_item_structs=fuel_item_structs,
                 compacting_options=compacting_options,
                 extra_storage_slots=extra_storage_slots,
                 personal_deletor_items=personal_deletor_items_set,
@@ -399,35 +398,52 @@ class MinionTableView(QueryParameterFormMixin, FormMixin, TemplateView):
 
     @classmethod
     def get__fuel_cost__and__fuel_item_structs(
-            cls, fuel_cost_choice: FuelCostChoice | None, fuel: MinionItem | None, duration_seconds: int,
-            bazaar_data: dict) -> tuple[int | float, list[BoughtItemContextStruct]]:
+            cls, fuel_cost_choice: FuelCostChoice | None,
+            minion_items: Iterable[MinionItem], duration_seconds: int,
+            bazaar_data: dict,
+    ) -> tuple[int | float, list[BoughtItemContextStruct]]:
+        fuel_cost = 0
         fuel_item_structs = []
-        match fuel_cost_choice:
-            case FuelCostChoice.BAZAAR | FuelCostChoice.RECIPE_BAZAAR:
-                item = fuel.item_ptr
-                # noinspection PyUnresolvedReferences
-                fuel_component: MinionFuelComponent = fuel.minion_fuel
-                num_fuels_used = duration_seconds / fuel_component.duration_seconds
+        if fuel_cost_choice == FuelCostChoice.DONT_USE:
+            return fuel_cost, fuel_item_structs
 
-                if fuel_component.is_duration_infinite:
-                    fuel_item_structs.append(BoughtItemContextStruct(
-                        item=item,
-                        num=0,
-                        bought_from=BoughtFromEnum.NONE__INFINITE_FUEL,
-                        price=0,
-                    ))
-                    fuel_cost = 0
-                else:
-                    fuel_item_struct, fuel_cost = cls.get_bought_on_bazaar_item_struct__and__total_cost(
-                        item, num_fuels_used, bazaar_data,
-                        buy_recipe_items=fuel_cost_choice == FuelCostChoice.RECIPE_BAZAAR,
-                    )
-                    fuel_item_structs.append(fuel_item_struct)
-
-            case _:
-                fuel_cost = 0
+        for minion_item in minion_items:
+            fuel_or_consumable: MinionFuelComponent | MinionConsumableComponent | None = (
+                    getattr(minion_item, 'minion_fuel', None)
+                    or getattr(minion_item, 'consumable', None)
+            )
+            if fuel_or_consumable:
+                item_cost, fuel_item_struct = cls.get__fuel_cost__and__fuel_item_struct__for_item(
+                    fuel_cost_choice, fuel_or_consumable, duration_seconds, bazaar_data)
+                fuel_cost += item_cost
+                fuel_item_structs.append(fuel_item_struct)
 
         return fuel_cost, fuel_item_structs
+
+    @classmethod
+    def get__fuel_cost__and__fuel_item_struct__for_item(
+            cls, fuel_cost_choice: FuelCostChoice | None,
+            fuel_or_consumable: MinionFuelComponent | MinionConsumableComponent, duration_seconds: int,
+            bazaar_data: dict,
+    ) -> tuple[int | float, BoughtItemContextStruct]:
+        item: Item = fuel_or_consumable.item_ptr.item_ptr
+        num_fuels_used = duration_seconds / fuel_or_consumable.duration_seconds
+
+        if isinstance(fuel_or_consumable, MinionFuelComponent) and fuel_or_consumable.is_duration_infinite:
+            fuel_item_struct = BoughtItemContextStruct(
+                item=item,
+                num=0,
+                bought_from=BoughtFromEnum.NONE__INFINITE_FUEL,
+                price=0,
+            )
+            fuel_cost = 0
+        else:
+            fuel_item_struct, fuel_cost = cls.get_bought_on_bazaar_item_struct__and__total_cost(
+                item, num_fuels_used, bazaar_data,
+                buy_recipe_items=fuel_cost_choice == FuelCostChoice.RECIPE_BAZAAR,
+            )
+
+        return fuel_cost, fuel_item_struct
 
     @staticmethod
     def get_bought_on_bazaar_item_struct__and__total_cost(

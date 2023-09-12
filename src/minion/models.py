@@ -186,6 +186,9 @@ class MinionItemType(models.Model):
     COMPACTOR: 'MinionItemType' = CachedModelInstanceDescriptor(name='Compactor')
     SUPER_COMPACTOR: 'MinionItemType' = CachedModelInstanceDescriptor(name='Super Compactor')
 
+    BEACON: 'MinionItemType' = CachedModelInstanceDescriptor(name='Beacon')
+    POWER_CRYSTAL: 'MinionItemType' = CachedModelInstanceDescriptor(name='Power Crystal')
+
     def __str__(self):
         return self.name
 

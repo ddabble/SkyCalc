@@ -41,6 +41,7 @@ class MinionTableForm(forms.Form):
         initial=FuelCostChoice.DONT_USE,
         # TODO: make this into a radio menu?
         label="Use fuel cost in calculation",
+        help_text="This includes the cost of all consumable items selected in the fields below.",
         widget=SemanticSelect,
     )
     automated_shipping = forms.ModelChoiceField(
@@ -105,25 +106,16 @@ class MinionTableForm(forms.Form):
 
     def clean(self):
         cleaned_data = super().clean()
-        fuel: MinionItem | None = cleaned_data['fuel']
-        fuel_cost: MinionTableForm.FuelCostChoice | None = cleaned_data['fuel_cost']
         all_minion_items = self.get_all_minion_items(
             new_base_queryset=MinionItem.objects.select_related('item_ptr').prefetch_related('types__only_used_by'),
         )
-
-        if fuel_cost:
-            if fuel_cost != MinionTableForm.FuelCostChoice.DONT_USE and not fuel:
-                raise forms.ValidationError({
-                    'fuel_cost': forms.ValidationError(
-                        "Cannot use fuel in calculation if no fuel is selected.",
-                        code='fuel_cost_without_fuel',
-                    ),
-                })
 
         minion_item_type__to__minion_items: defaultdict[MinionItemType, list[MinionItem]] = defaultdict(list)
         for minion_item in all_minion_items:
             for item_type in minion_item.types.all():
                 minion_item_type__to__minion_items[item_type].append(minion_item)
+        # noinspection PyTypeChecker
+        minion_item_types: set[MinionItemType] = minion_item_type__to__minion_items.keys()
 
         for item_type, minion_items in minion_item_type__to__minion_items.items():
             if len(minion_items) > item_type.max_simultaneously_present:
@@ -137,6 +129,8 @@ class MinionTableForm(forms.Form):
                         'num': item_type.max_simultaneously_present,
                     },
                 ))
+
+        self.clean_beacons_and_power_crystals(minion_item_types)
 
         return cleaned_data
 
@@ -169,6 +163,24 @@ class MinionTableForm(forms.Form):
             ]
 
         return minion_items
+
+    @staticmethod
+    def clean_beacons_and_power_crystals(minion_item_types: set[MinionItemType]):
+        beacon_selected = MinionItemType.BEACON in minion_item_types
+        power_crystal_selected = MinionItemType.POWER_CRYSTAL in minion_item_types
+        match beacon_selected, power_crystal_selected:
+            case (False, False) | (True, True):
+                pass
+            case (False, True):
+                raise forms.ValidationError(
+                    "Cannot select a power crystal without also selecting a beacon.",
+                    code='power_crystal_without_beacon',
+                )
+            case (True, False):
+                raise forms.ValidationError(
+                    "Cannot select a beacon without also selecting a power crystal.",
+                    code='beacon_without_power_crystal',
+                )
 
 
 @dataclass(kw_only=True)
