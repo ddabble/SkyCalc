@@ -72,7 +72,6 @@ class MinionTableForm(forms.Form):
         blank=True,
         widget=SemanticSearchableSelectMultiple(clearable=True, empty_label="None"),
     )
-    # schorched_power_crystal = forms.BooleanField()
     player_will_be_present = forms.BooleanField(
         required=False,
         initial=False,
