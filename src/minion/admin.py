@@ -155,7 +155,10 @@ class MinionItemTypeAdmin(SimpleHistoryAdmin):
 
 
 class MinionItemAdmin(SimpleHistoryAdmin):
-    list_display = ['get_id', 'get_item_ptr', 'get_types']
+    list_display = [
+        'get_id', 'get_item_ptr', 'get_types',
+        'get_only_used_by', 'get_shared_by_all_minions', 'get_max_simultaneously_present', 'get_requires_presence',
+    ]
     list_filter = ['types']
     search_fields = [
         'item_ptr__id', 'item_ptr__name',
@@ -184,11 +187,31 @@ class MinionItemAdmin(SimpleHistoryAdmin):
         ]
         return html_utils.block_join(item_type_links, sep="<b>&bull;</b>") or None
 
+    @admin.display(description=MinionItemType._meta.get_field('only_used_by').verbose_name)
+    def get_only_used_by(self, minion_item: MinionItem):
+        minion_type_links = [
+            link_to_admin_change_form(minion_type)
+            for minion_type in minion_item.only_used_by
+        ]
+        return html_utils.block_join(minion_type_links, sep="<b>&bull;</b>") or mark_safe("<i>All minion types</i>")
+
+    @admin.display(boolean=True, description=MinionItemType._meta.get_field('shared_by_all_minions').verbose_name)
+    def get_shared_by_all_minions(self, minion_item: MinionItem):
+        return minion_item.shared_by_all_minions
+
+    @admin.display(description=MinionItemType._meta.get_field('max_simultaneously_present').verbose_name)
+    def get_max_simultaneously_present(self, minion_item: MinionItem):
+        return minion_item.max_simultaneously_present
+
+    @admin.display(boolean=True, description=MinionItemType._meta.get_field('requires_presence').verbose_name)
+    def get_requires_presence(self, minion_item: MinionItem):
+        return minion_item.requires_presence
+
     def get_queryset(self, request):
         return (
             super().get_queryset(request)
             .select_related('item_ptr__tier')
-            .prefetch_related('types')
+            .prefetch_related('types__only_used_by')
         )
 
 

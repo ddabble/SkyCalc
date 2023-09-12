@@ -121,11 +121,15 @@ class BoughtItemContextStruct(NumMinionsBasedStruct):
     _num: int | float = dataclasses.field(init=False, repr=False)
     bought_from: BoughtFromEnum | None
     price: int | float
+    shared_by_all_minions: bool = False
     recipe_item_structs: list['BoughtItemContextStruct'] = None
 
     @property
     def num(self):
-        return self.num_minions * self._num
+        if self.shared_by_all_minions:
+            return self._num
+        else:
+            return self.num_minions * self._num
 
     @num.setter
     def num(self, value: int):
@@ -492,6 +496,8 @@ class MinionTableView(QueryParameterFormMixin, FormMixin, TemplateView):
                 buy_recipe_items=fuel_cost_choice == FuelCostChoice.RECIPE_BAZAAR,
             )
 
+        if minion_item.shared_by_all_minions:
+            fuel_item_struct.shared_by_all_minions = True
         return fuel_item_struct
 
     @staticmethod

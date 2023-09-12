@@ -167,6 +167,12 @@ class MinionItemType(models.Model):
         help_text="If set, minion items of this type can only be used by minions of the set types."
                   " Otherwise, they can be used by minions of all types.",
     )
+    shared_by_all_minions = models.BooleanField(
+        default=False,
+        verbose_name="shared by all minions",
+        help_text="Whether items of this type are shared between all minions, or if one is required per minion."
+                  " E.g. beacons and minion crystals are shared, but minion upgrades and storage are not.",
+    )
     max_simultaneously_present = models.PositiveIntegerField(
         default=1,
         validators=[MinValueValidator(1)],
@@ -221,7 +227,9 @@ class MinionItem(models.Model):
         related_name='minion_items',
         verbose_name="types",
         help_text="Only one type is normally selected. However, items like the Dwarven Super Compactor would naturally"
-                  " select e.g. Smelter *and* Super Compactor.",
+                  " select e.g. Smelter *and* Super Compactor."
+                  " If any of the selected types have conflicting attributes, only the most restrictive attributes"
+                  " are applied to this item.",
     )
 
     history = HistoricalRecords(m2m_fields=[types])
@@ -236,6 +244,18 @@ class MinionItem(models.Model):
             for item_type in self.types.all()
             for minion_type in item_type.only_used_by.all()
         }
+
+    @cached_property
+    def shared_by_all_minions(self) -> bool:
+        return all(item_type.shared_by_all_minions for item_type in self.types.all())
+
+    @cached_property
+    def max_simultaneously_present(self) -> int:
+        return min(item_type.max_simultaneously_present for item_type in self.types.all())
+
+    @cached_property
+    def requires_presence(self) -> bool:
+        return any(item_type.requires_presence for item_type in self.types.all())
 
     def get_absolute_url(self):
         return url_to_admin_change_form(self)

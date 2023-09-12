@@ -382,7 +382,7 @@ class Migration(migrations.Migration):
             model_name="minionitem",
             name="types",
             field=models.ManyToManyField(
-                help_text="Only one type is normally selected. However, items like the Dwarven Super Compactor would naturally select e.g. Smelter *and* Super Compactor.",
+                help_text="Only one type is normally selected. However, items like the Dwarven Super Compactor would naturally select e.g. Smelter *and* Super Compactor. If any of the selected types have conflicting attributes, only the most restrictive attributes are applied to this item.",
                 related_name="minion_items",
                 to="minion.minionitemtype",
                 verbose_name="types",
