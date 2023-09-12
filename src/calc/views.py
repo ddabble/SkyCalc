@@ -298,6 +298,7 @@ class MinionTableView(QueryParameterFormMixin, FormMixin, TemplateView):
         fuel_cost_choice: FuelCostChoice | None = valid_form.cleaned_data['fuel_cost']
         shipping: MinionItem | None = valid_form.cleaned_data['automated_shipping']
         other_minion_items: QuerySet[MinionItem] | None = valid_form.cleaned_data['other_minion_items']
+        player_is_present: bool = valid_form.cleaned_data['player_is_present']
         personal_deletor_items: QuerySet[Item] | None = valid_form.cleaned_data['personal_deletor_items']
         bazaar_price_choice: BazaarPriceChoice = valid_form.cleaned_data['bazaar_price']
 
@@ -327,6 +328,10 @@ class MinionTableView(QueryParameterFormMixin, FormMixin, TemplateView):
                 )),
             ),
         )
+        if not player_is_present:
+            # Remove items requiring the player to be present
+            all_minion_items = [minion_item for minion_item in all_minion_items
+                                if not minion_item.requires_presence]
 
         bazaar_data: dict = JSONAPIResponseCache.HYPIXEL_BAZAAR_API.response
         recipe_item_cache = RecipeItemCache(

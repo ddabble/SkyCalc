@@ -70,7 +70,7 @@ class MinionTableForm(forms.Form):
         blank=True,
         widget=SemanticSearchableSelectMultiple(clearable=True, empty_label="None"),
     )
-    player_will_be_present = forms.BooleanField(
+    player_is_present = forms.BooleanField(
         required=False,
         initial=False,
         label="Player is present (AFK) on the island",
