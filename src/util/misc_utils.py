@@ -1,7 +1,8 @@
 from collections.abc import Iterable
+from copy import copy
 from itertools import chain, combinations
 from operator import attrgetter
-from typing import TypeVar
+from typing import NoReturn, TypeVar
 
 from django.template.defaultfilters import floatformat
 
@@ -27,6 +28,17 @@ def get_attrs(obj, attr_names: list[str], *, none_if_error=False) -> tuple:
         return tuple(attrs)
     else:
         return attrgetter(*attr_names)(obj)
+
+
+def set_attrs(obj, **attrs) -> NoReturn:
+    for name, value in attrs.items():
+        setattr(obj, name, value)
+
+
+def copy_with_attrs(obj: T, **attrs) -> T:
+    copied_obj = copy(obj)
+    set_attrs(copied_obj, **attrs)
+    return copied_obj
 
 
 # Code based on https://docs.python.org/3/library/itertools.html#itertools-recipes

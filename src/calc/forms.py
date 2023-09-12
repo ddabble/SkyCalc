@@ -10,6 +10,7 @@ from SkyCalc.api_response_utils import BazaarPriceChoice
 from SkyCalc.widgets import SemanticSearchableSelect, SemanticSearchableSelectMultiple, SemanticSelect
 from item.models import Item, Recipe
 from minion.models import MinionItem, MinionItemType
+from util.misc_utils import copy_with_attrs
 from util.templatetags.math_tags import romanize
 
 CompactingChoice = Recipe.CompactingChoice
@@ -56,14 +57,8 @@ class MinionTableForm(forms.Form):
         label="Minion upgrade slot 1",
         widget=SemanticSearchableSelect(clearable=True, empty_label="None"),
     )
-    upgrade_2 = forms.ModelChoiceField(
-        MinionItem.objects.filter(minion_upgrade__isnull=False).select_related('item_ptr__tier'),
-        required=False,
-        blank=True,
-        label="Minion upgrade slot 2",
-        widget=SemanticSearchableSelect(clearable=True, empty_label="None"),
-    )
-    other_minion_items = forms.ModelMultipleChoiceField(
+    upgrade_2 = copy_with_attrs(upgrade_1, label="Minion upgrade slot 2")
+    other_minion_items = MinionItemMultipleChoiceField(
         MinionItem.objects.filter(minion_fuel=None, automated_shipping=None, minion_upgrade=None)
         .select_related('item_ptr__tier'),
         required=False,
