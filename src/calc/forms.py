@@ -7,9 +7,7 @@ from django import forms
 from django.db.models import Q, QuerySet, TextChoices
 
 from SkyCalc.api_response_utils import BazaarPriceChoice
-from SkyCalc.widgets import (
-    SemanticSearchableSelect, SemanticSearchableSelectMultiple, SemanticSelect,
-)
+from SkyCalc.widgets import SemanticSearchableSelect, SemanticSearchableSelectMultiple, SemanticSelect
 from item.models import Item, Recipe
 from minion.models import MinionItem, MinionItemType
 from util.templatetags.math_tags import romanize
