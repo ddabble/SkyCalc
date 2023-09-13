@@ -9,7 +9,7 @@ from django.utils.safestring import SafeString
 from .templatetags.html_tags import anchor_tag
 
 
-def url_to_admin_change_form(obj: Model):
+def url_to_admin_change_form(obj: Model) -> str:
     return reverse(
         f'admin:{obj._meta.app_label}_{obj._meta.model_name}_change', args=[obj.pk]
     )
