@@ -30,6 +30,10 @@ html, body {
     color: var(--default-text-color);
 }
 
+.no-wrap {
+    white-space: nowrap;
+}
+
 .object-link-list a,
 a.item-link {
     text-decoration: none;
@@ -53,10 +57,6 @@ a.item-link {
 
 .error.message {
     color: var(--minecraft-red);
-}
-
-.no-wrap {
-    white-space: nowrap;
 }
 
 .coins-text {
