@@ -25,12 +25,12 @@ class WidgetABC(metaclass=WidgetABCMetaclass):
 # Code based on
 # https://github.com/MAKENTNU/web/blob/a90ac79f5756721c9a3864658a87fa62633dbc6c/src/util/widget_utils.py#L24-L58
 class WidgetContextInsertionMixin(WidgetTypeHint):
-    """Just a convenience mixin for inserting fields into the widget's context."""
+    """A convenience mixin for inserting fields into the widget's context."""
     field_names_for_widget_context: tuple[str, ...] = ()
 
     js_setting_name__to__field_name: dict[str, str | dict[str, str]] = {}
     """
-    Defining this adds a ``js_settings`` variable to the widget context, which can then be inserted in the template with
+    Setting this adds a ``js_settings`` variable to the widget context, which can then be inserted in the template with
     the ``json_script`` filter to provide settings/values that can be used in a separate JS file.
 
     Each value of the dict can either be a string (meaning field names) or another dict, whose keys and values
