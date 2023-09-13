@@ -1,6 +1,6 @@
 from abc import abstractmethod
 from datetime import datetime, timedelta, timezone
-from typing import TYPE_CHECKING
+from typing import Final, Self, TYPE_CHECKING
 from urllib.request import urlopen
 
 from django.core.exceptions import ValidationError
@@ -85,8 +85,8 @@ class APIResponseCache(models.Model):
 class JSONAPIResponseCache(APIResponseCache):
     response = models.JSONField(verbose_name="response")
 
-    HYPIXEL_BAZAAR_API: 'JSONAPIResponseCache' = ModelInstanceDescriptor(name='Hypixel Bazaar API')
-    HYPIXEL_ITEMS_API: 'JSONAPIResponseCache' = ModelInstanceDescriptor(name='Hypixel items API')
+    HYPIXEL_BAZAAR_API: Final[Self] = ModelInstanceDescriptor(name='Hypixel Bazaar API')
+    HYPIXEL_ITEMS_API: Final[Self] = ModelInstanceDescriptor(name='Hypixel items API')
 
     class Meta:
         verbose_name = "JSON API response cache"
@@ -102,7 +102,7 @@ class JSONAPIResponseCache(APIResponseCache):
 class HTMLAPIResponseCache(APIResponseCache):
     response = models.TextField(verbose_name="response")
 
-    WIKI_MINION_DATA: 'HTMLAPIResponseCache' = ModelInstanceDescriptor(name='SkyBlock (unofficial) wiki minion data')
+    WIKI_MINION_DATA: Final[Self] = ModelInstanceDescriptor(name='SkyBlock (unofficial) wiki minion data')
 
     class Meta:
         verbose_name = "HTML API response cache"

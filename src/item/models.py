@@ -1,6 +1,6 @@
 from collections.abc import Sequence
 from functools import cache, cached_property
-from typing import TypeVar
+from typing import Final, Self, TypeVar
 
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
@@ -13,7 +13,7 @@ from util.validators import hex_color_validator
 
 
 class ItemTier(models.Model):
-    DEFAULT_TIER_NAME = 'COMMON'
+    DEFAULT_TIER_NAME: Final = 'COMMON'
 
     name = models.CharField(primary_key=True, max_length=100, verbose_name="name",
                             help_text="One of the possible values of the 'tier' field from Hypixel's items API.")
@@ -33,7 +33,7 @@ class ItemTier(models.Model):
 
     @classmethod
     @cache
-    def get_default(cls) -> 'ItemTier':
+    def get_default(cls) -> Self:
         tier, _created = cls.objects.get_or_create(name=cls.DEFAULT_TIER_NAME)
         return tier
 
@@ -59,16 +59,16 @@ class ItemCategory(models.Model):
 
 class MaterialQueryset(models.QuerySet):
 
-    def has_color_code(self):
+    def has_color_code(self) -> Self:
         return self.exclude(color_code="")
 
-    def has_no_color_code(self):
+    def has_no_color_code(self) -> Self:
         return self.filter(color_code="")
 
-    def has_skull_skin(self):
+    def has_skull_skin(self) -> Self:
         return self.exclude(skull_skin="")
 
-    def has_non_skull_skin(self):
+    def has_non_skull_skin(self) -> Self:
         return self.filter(skull_skin="")
 
 
@@ -105,18 +105,18 @@ class Material(models.Model):
 
 
 class ItemQuerySet(models.QuerySet):
-    NO_EXTRA_DATA_QUERY = Q(extra_data={}) | Q(extra_data=Value(None, JSONField()))
+    NO_EXTRA_DATA_QUERY: Final = Q(extra_data={}) | Q(extra_data=Value(None, JSONField()))
 
-    def npc_sellable(self):
+    def npc_sellable(self) -> Self:
         return self.filter(npc_sell_price__isnull=False)
 
-    def has_extra_data(self):
+    def has_extra_data(self) -> Self:
         return self.exclude(self.NO_EXTRA_DATA_QUERY)
 
-    def has_no_extra_data(self):
+    def has_no_extra_data(self) -> Self:
         return self.filter(self.NO_EXTRA_DATA_QUERY)
 
-    def select_related_objects(self):
+    def select_related_objects(self) -> Self:
         return self.select_related(
             'tier', 'category', 'material',
             'minion', 'minion_item',
@@ -163,7 +163,7 @@ class Item(models.Model):
     def get_absolute_url(self):
         return url_to_admin_change_form(self)
 
-    def get_num_string(self, num: int | float):
+    def get_num_string(self, num: int | float) -> str:
         return f"{format_num_str(num)} {self}"
 
 

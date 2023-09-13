@@ -1,7 +1,7 @@
 from abc import ABC, abstractmethod
 from datetime import date, datetime
 from enum import Enum
-from typing import TYPE_CHECKING
+from typing import Final, TYPE_CHECKING
 
 import django.forms as forms
 from django.conf import settings
@@ -225,7 +225,7 @@ else:
 # Code based on
 # https://github.com/MAKENTNU/web/blob/a90ac79f5756721c9a3864658a87fa62633dbc6c/src/web/widgets.py#L171-L199
 class SemanticSelectMultipleMixin(SemanticSelectMultipleMixinTypeHint):
-    DELIMITER = ','
+    DELIMITER: Final = ','
 
     extra_classes = 'fluid multiple'
     field_names_for_widget_context = SemanticSelectionDropdownBase.field_names_for_widget_context + ('DELIMITER',)
@@ -273,7 +273,7 @@ class SemanticSearchableSelectMultiple(SemanticSelectMultipleMixin, SemanticSear
 # Code based on
 # https://github.com/MAKENTNU/web/blob/a90ac79f5756721c9a3864658a87fa62633dbc6c/src/web/widgets.py#L202-L227
 class SemanticImageFileInput(WidgetContextInsertionMixin, forms.ClearableFileInput):
-    FILE_MAX_SIZE = settings.FILE_MAX_SIZE
+    FILE_MAX_SIZE: Final = settings.FILE_MAX_SIZE
 
     template_name = 'SkyCalc/forms/widgets/semantic_image_file.html'
     initial_text = _("Current image")
@@ -288,7 +288,7 @@ class SemanticImageFileInput(WidgetContextInsertionMixin, forms.ClearableFileInp
         self._clearable = clearable
 
     @property
-    def clearable(self):
+    def clearable(self) -> bool:
         return self._clearable and not self.is_required
 
     class Media:
@@ -310,7 +310,7 @@ class Direction(Enum):
 # https://github.com/MAKENTNU/web/blob/a90ac79f5756721c9a3864658a87fa62633dbc6c/src/web/widgets.py#L235-L282
 class DirectionalCheckboxSelectMultiple(forms.CheckboxSelectMultiple):
     # The values go from 2 to 16, to match Fomantic-UI's CSS classes
-    NUMBERS_TO_WORDS = {
+    NUMBERS_TO_WORDS: Final = {
         2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 7: "seven", 8: "eight", 9: "nine",
         10: "ten", 11: "eleven", 12: "twelve", 13: "thirteen", 14: "fourteen", 15: "fifteen", 16: "sixteen",
     }
@@ -324,7 +324,7 @@ class DirectionalCheckboxSelectMultiple(forms.CheckboxSelectMultiple):
         self.container_classes = container_classes
         self.option_classes = option_classes
 
-    def get_container_classes(self):
+    def get_container_classes(self) -> str:
         if self.container_classes:
             return self.container_classes
         else:
@@ -335,7 +335,7 @@ class DirectionalCheckboxSelectMultiple(forms.CheckboxSelectMultiple):
                     return "list"
         return ""
 
-    def get_option_classes(self):
+    def get_option_classes(self) -> str:
         if self.option_classes:
             return self.option_classes
         else:

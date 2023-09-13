@@ -28,7 +28,7 @@ class UpdateItemsFromAPIBaseView(PermissionRequiredMixin, View, ABC):
         ...
 
     @classmethod
-    def add_objects_message(cls, objects: list[Model], verb: str, request):
+    def add_objects_message(cls, objects: list[Model], verb: str, request) -> None:
         if objects:
             title_text = f"The following objects were {verb}:"
             object_links = cls.get_object_links(objects)

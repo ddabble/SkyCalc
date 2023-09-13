@@ -44,7 +44,7 @@ class UpdateBazaarCacheView(PermissionRequiredMixin, View):
         return self.get_success_response()
 
     @staticmethod
-    def add_message(message_method: Callable, request, title_text: str):
+    def add_message(message_method: Callable, request, title_text: str) -> None:
         message_method(request, mark_safe(f"""
             <h4 class="title">{title_text}</h4>
         """))

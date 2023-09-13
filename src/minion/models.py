@@ -1,6 +1,7 @@
 import re
 from datetime import timedelta
 from functools import cached_property
+from typing import Final, Self
 
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
@@ -17,10 +18,10 @@ from util.model_utils import CachedModelInstanceDescriptor
 
 class MinionTypeQuerySet(models.QuerySet):
 
-    def default_order_by(self):
+    def default_order_by(self) -> Self:
         return self.order_by('name')
 
-    def prefetch_minions(self, *, minion_queryset=None, minions_attr_name: str = None):
+    def prefetch_minions(self, *, minion_queryset=None, minions_attr_name: str = None) -> Self:
         """
         Returns a ``QuerySet`` where all the minion types' minions have been prefetched
         and can be accessed through the attribute with the same name as ``minions_attr_name``
@@ -54,7 +55,7 @@ class MinionType(models.Model):
         return self.name
 
     @property
-    def short_name(self):
+    def short_name(self) -> str:
         return self.name.removesuffix("Minion").rstrip()
 
     def get_absolute_url(self):
@@ -98,7 +99,7 @@ class MinionProductionItem(ItemConversionThroughBase):
 
 class MinionQuerySet(models.QuerySet):
 
-    def default_order_by(self):
+    def default_order_by(self) -> Self:
         return self.order_by('type__name', 'tier')
 
 
@@ -137,7 +138,7 @@ class Minion(models.Model):
         return self.name
 
     @property
-    def name(self):
+    def name(self) -> str:
         return f"{self.type} {toRoman(self.tier)}"
 
     @property
@@ -189,11 +190,11 @@ class MinionItemType(models.Model):
 
     history = HistoricalRecords(m2m_fields=[only_used_by])
 
-    COMPACTOR: 'MinionItemType' = CachedModelInstanceDescriptor(name='Compactor')
-    SUPER_COMPACTOR: 'MinionItemType' = CachedModelInstanceDescriptor(name='Super Compactor')
+    COMPACTOR: Final[Self] = CachedModelInstanceDescriptor(name='Compactor')
+    SUPER_COMPACTOR: Final[Self] = CachedModelInstanceDescriptor(name='Super Compactor')
 
-    BEACON: 'MinionItemType' = CachedModelInstanceDescriptor(name='Beacon')
-    POWER_CRYSTAL: 'MinionItemType' = CachedModelInstanceDescriptor(name='Power Crystal')
+    BEACON: Final[Self] = CachedModelInstanceDescriptor(name='Beacon')
+    POWER_CRYSTAL: Final[Self] = CachedModelInstanceDescriptor(name='Power Crystal')
 
     def __str__(self):
         return self.name
@@ -213,7 +214,7 @@ class MinionItemType(models.Model):
 
 class MinionItem(models.Model):
     """A model for all :class:`Item` objects that affect minions in some way."""
-    RELATED_FIELDS = ('consumable', 'speed_booster', 'minion_fuel', 'automated_shipping', 'minion_upgrade')
+    RELATED_FIELDS: Final = ('consumable', 'speed_booster', 'minion_fuel', 'automated_shipping', 'minion_upgrade')
 
     item_ptr = models.OneToOneField(
         primary_key=True,

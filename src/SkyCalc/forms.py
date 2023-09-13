@@ -42,7 +42,7 @@ class APIResponseCacheResponseForm(APIResponseCacheForm):
     class Meta(APIResponseCacheForm.Meta):
         fields = ['response']
 
-    def clean_response(self):
+    def clean_response(self) -> dict | str:
         response: dict | str = self.cleaned_data['response']
         return self.get_cleaned_response(self.instance.name, response)
 

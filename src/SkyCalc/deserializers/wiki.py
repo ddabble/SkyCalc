@@ -1,7 +1,7 @@
 import enum
 from enum import Enum, StrEnum
 from functools import cache, cached_property
-from typing import TypeVar
+from typing import Final, Self, TypeVar
 
 from django.db.models import Model
 from lupa import LuaRuntime
@@ -16,7 +16,7 @@ from .hypixel import ModelDeserializer
 ItemConversionBaseT = TypeVar('ItemConversionBaseT', bound=ItemConversionBase)
 
 # The keys are names that are either not unique or don't exist (exactly) in the database
-LUA_TABLE_ITEM_NAME__TO__ITEM_ID = {
+LUA_TABLE_ITEM_NAME__TO__ITEM_ID: Final = {
     'Brown Mushroom': 'BROWN_MUSHROOM',
     'Cactus': 'CACTUS',
     'Clay': 'CLAY_BALL',
@@ -32,9 +32,9 @@ LUA_TABLE_ITEM_NAME__TO__ITEM_ID = {
 }
 
 # ({<input item>, ...}, <output item>): ([(<num>, <input item>), ...], <num output items>, <output item>)
-LUA_TABLE_REPLACEMENT_RECIPES_DICT: dict[
+LUA_TABLE_REPLACEMENT_RECIPES_DICT: Final[dict[
     tuple[frozenset[str], str], tuple[list[tuple[int, str]], int, str] | tuple[None, None, None]
-] = {
+]] = {
     # Original recipe from the wiki: 1x Carrot + 0.89x Gold Ingot -> 1x Golden Carrot
     (frozenset(['Carrot', 'Gold Ingot']), 'Golden Carrot'): (
         [(1, 'Carrot'), (9, 'Gold Nugget')], 1, 'Golden Carrot',
@@ -113,7 +113,8 @@ class DropCondition(StrEnum):
 
     @classmethod
     @cache
-    def _get_conditions_having_normal_compacting_recipes(cls) -> set['DropCondition']:
+    def _get_conditions_having_normal_compacting_recipes(cls) -> set[Self]:
+        condition: DropCondition
         return {
             condition for condition in cls
             if 'COMPACTOR' in condition.name and 'SC3000' not in condition.name
@@ -121,7 +122,8 @@ class DropCondition(StrEnum):
 
     @classmethod
     @cache
-    def _get_conditions_having_super_compacting_recipes(cls) -> set['DropCondition']:
+    def _get_conditions_having_super_compacting_recipes(cls) -> set[Self]:
+        condition: DropCondition
         return {
             condition for condition in cls
             if 'SC3000' in condition.name
@@ -129,7 +131,7 @@ class DropCondition(StrEnum):
 
     @classmethod
     @cache
-    def _get__condition__to__minion_item_type_name__dict(cls) -> dict['DropCondition', str]:
+    def _get__condition__to__minion_item_type_name__dict(cls) -> dict[Self, str]:
         return {
             cls.SMELTER: 'Smelter',
             cls.FLINT_SHOVEL: 'Flint Shovel',
@@ -171,7 +173,7 @@ class MinionDataDeserializer(ModelDeserializer):
         lua = LuaRuntime(unpack_returned_tuples=True)
         self.lua_minion_table = lua.eval(lua_table_code)
 
-    def create_or_update_minion_objects(self):
+    def create_or_update_minion_objects(self) -> None:
         for minion_table_key, minion_data_table in self.lua_minion_table.items():
             minion_type = self._get_minion_type_from_lua_table_minion_name(minion_table_key)
 
@@ -182,7 +184,7 @@ class MinionDataDeserializer(ModelDeserializer):
             self.deserialize_stats_table(minion_data_table['stats'], minion_type)
             # The 'items' data table does not need to be deserialized, as 'drops' contains the same info, just more
 
-    def deserialize_recipes_table(self, recipes_table):
+    def deserialize_recipes_table(self, recipes_table) -> None:
         output_item_str: str
         for output_item_str, input_item_table in recipes_table.items():
             num_output_items = 1  # The number of output items is implicitly given to be 1
@@ -208,7 +210,7 @@ class MinionDataDeserializer(ModelDeserializer):
                 num_output_items=num_output_items,
             )
 
-    def deserialize_drops_table(self, drops_table, minion_type: MinionType):
+    def deserialize_drops_table(self, drops_table, minion_type: MinionType) -> None:
         drop_condition_str: str
         for drop_condition_str, drops_item_table in drops_table.items():
             for _index, item_data_table in drops_item_table.items():
@@ -260,7 +262,7 @@ class MinionDataDeserializer(ModelDeserializer):
                             for_minion_item_type=self._get__minion_item_type__from__drop_condition(drop_condition),
                         )
 
-    def deserialize_stats_table(self, stats_table, minion_type: MinionType):
+    def deserialize_stats_table(self, stats_table, minion_type: MinionType) -> None:
         for index, stats_data_table in stats_table.items():
             minion_tier: int = index  # The index is 1-based
             cooldown_seconds: int | float = stats_data_table['tba']

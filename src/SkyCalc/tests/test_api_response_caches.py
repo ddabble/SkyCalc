@@ -18,7 +18,7 @@ class APIResponseCacheModelTests(TestCase):
     #     self.client.post(reverse('update_items_from_wiki'))
 
     @staticmethod
-    def populate_api_response_caches():
+    def populate_api_response_caches() -> None:
         expiration_duration = timedelta(minutes=30)
         last_updated = timezone_utils.now() - expiration_duration
 

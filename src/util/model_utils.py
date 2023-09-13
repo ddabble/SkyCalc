@@ -1,3 +1,5 @@
+from typing import NoReturn
+
 from django.db import models
 
 
@@ -8,7 +10,7 @@ class ModelInstanceDescriptor:
     def __get__(self, instance, owner: type[models.Model]):
         return owner.objects.get(**self.kwargs)
 
-    def __set__(self, instance, value):
+    def __set__(self, instance, value) -> NoReturn:
         raise NotImplementedError
 
 

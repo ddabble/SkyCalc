@@ -62,7 +62,7 @@ class QueryParameterFormMixin(ABC, ViewTypeHint):
         else:
             return self.query_param_form_valid(*args, **kwargs)
 
-    def validate_query_params(self):
+    def validate_query_params(self) -> None:
         form: FormT = self.get_query_param_form()
         self.query_param_form = form
         if not form:
@@ -78,7 +78,7 @@ class QueryParameterFormMixin(ABC, ViewTypeHint):
         if not errors:
             self.query_params = form.cleaned_data
 
-    def update_errors_with_params_not_on_form(self, errors: dict, form: FormT):
+    def update_errors_with_params_not_on_form(self, errors: dict, form: FormT) -> None:
         if not self.ignore_params_not_on_form:
             fields_not_on_form = self.request.GET.keys() - form.fields.keys()
             if fields_not_on_form:
@@ -127,7 +127,7 @@ class QueryParameterFormMixin(ABC, ViewTypeHint):
         return cls._serialize_error_item(errors)
 
     @classmethod
-    def _serialize_error_item(cls, item: Any):
+    def _serialize_error_item(cls, item: Any) -> dict | list | str:
         match item:
             case dict():
                 if isinstance(item, ErrorDict) or hasattr(item, 'as_data'):

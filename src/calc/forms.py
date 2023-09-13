@@ -1,7 +1,8 @@
 import dataclasses
 from collections import defaultdict
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
+from typing import Final, Optional, Self
 
 from django import forms
 from django.db.models import Q, QuerySet, TextChoices
@@ -27,7 +28,7 @@ class MinionTableForm(forms.Form):
         BAZAAR = 'bz', "Use Bazaar price"
         RECIPE_BAZAAR = 'rb', "Use Bazaar price of its recipe's input items"
 
-    MINION_ITEM_FIELD_NAMES = ('fuel', 'automated_shipping', 'upgrade_1', 'upgrade_2', 'other_minion_items')
+    MINION_ITEM_FIELD_NAMES: Final = ('fuel', 'automated_shipping', 'upgrade_1', 'upgrade_2', 'other_minion_items')
 
     duration_hours = forms.IntegerField(min_value=0, initial=24, label="Duration (hours)")
     num_minions = forms.IntegerField(min_value=0, initial=1, label="Number of minions")
@@ -78,14 +79,14 @@ class MinionTableForm(forms.Form):
                   " Examples include minion crystals, pets, a beacon, etc.",
     )
 
-    _minion_produced_items_query = (
+    _MINION_PRODUCED_ITEMS_QUERY: Final = (
             Q(minion_types_produced_by_through__isnull=False)
             | Q(minion_item_conversions_this_is_an_output_for__isnull=False)
     )
     personal_deletor_items = ItemMultipleChoiceField(
         Item.objects.filter(
-            _minion_produced_items_query
-            | Q(recipes_this_is_an_output_for__input_items__in=Item.objects.filter(_minion_produced_items_query),
+            _MINION_PRODUCED_ITEMS_QUERY
+            | Q(recipes_this_is_an_output_for__input_items__in=Item.objects.filter(_MINION_PRODUCED_ITEMS_QUERY),
                 recipes_this_is_an_output_for__compacting__in=[CompactingChoice.NORMAL, CompactingChoice.SUPER])
         ).distinct().order_by('name').select_related('tier'),
         required=False,
@@ -164,7 +165,7 @@ class MinionTableForm(forms.Form):
         return minion_items
 
     @staticmethod
-    def clean_beacons_and_power_crystals(minion_item_types: set[MinionItemType]):
+    def clean_beacons_and_power_crystals(minion_item_types: set[MinionItemType]) -> None:
         beacon_selected = MinionItemType.BEACON in minion_item_types
         power_crystal_selected = MinionItemType.POWER_CRYSTAL in minion_item_types
         match beacon_selected, power_crystal_selected:
@@ -191,19 +192,19 @@ class TableOrderByStruct:
     tier_value: int = None
 
     @property
-    def is_tier(self):
+    def is_tier(self) -> bool:
         return self.tier_value is not None
 
     @property
-    def url_query_value(self):
+    def url_query_value(self) -> str:
         return f'-{self.value}' if self.reverse else self.value
 
     @property
-    def default_url_query_value(self):
+    def default_url_query_value(self) -> str:
         default_struct = self.with_reverse(self.is_tier)
         return default_struct.url_query_value
 
-    def with_reverse(self, reverse: bool) -> 'TableOrderByStruct':
+    def with_reverse(self, reverse: bool) -> Self:
         struct_copy = dataclasses.replace(self)
         struct_copy.reverse = reverse
         return struct_copy
@@ -217,7 +218,7 @@ class TableOrderByStruct:
         return choices
 
     @staticmethod
-    def get_coerce_func(structs: Iterable['TableOrderByStruct']):
+    def get_coerce_func(structs: Iterable['TableOrderByStruct']) -> Callable[[str], Optional['TableOrderByStruct']]:
         def coerce_func(uncleaned_value: str):
             reverse = uncleaned_value.startswith('-')
             value = uncleaned_value.removeprefix('-')
@@ -231,8 +232,8 @@ class TableOrderByStruct:
 
 
 class MinionTableQueryForm(forms.Form):
-    MINION_ORDER_BY_STRUCT = TableOrderByStruct(value='minion', label="Minion")
-    TIER_ORDER_BY_STRUCTS = tuple(
+    MINION_ORDER_BY_STRUCT: Final = TableOrderByStruct(value='minion', label="Minion")
+    TIER_ORDER_BY_STRUCTS: Final = tuple(
         TableOrderByStruct(
             value=f'T{tier}',
             label=f"Tier {'XI/' if tier == 12 else ''}{romanize(tier)}",
@@ -241,7 +242,7 @@ class MinionTableQueryForm(forms.Form):
         )
         for i, tier in enumerate([1, 3, 5, 7, 9, 11, 12])
     )
-    ORDER_BY_STRUCTS = (MINION_ORDER_BY_STRUCT, *TIER_ORDER_BY_STRUCTS)
+    ORDER_BY_STRUCTS: Final = (MINION_ORDER_BY_STRUCT, *TIER_ORDER_BY_STRUCTS)
 
     order_by = forms.TypedChoiceField(
         required=False,

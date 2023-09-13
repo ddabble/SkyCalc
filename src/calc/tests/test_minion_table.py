@@ -1,4 +1,5 @@
 from collections.abc import Iterable
+from typing import Final
 
 from django.test import TestCase
 
@@ -9,8 +10,8 @@ from ..views import CompactingChoice, MinionTableView
 
 
 class MinionTableCalculationTests(TestCase):
-    ALL_COMPACTING_CHOICES: tuple[CompactingChoice, ...] = tuple(CompactingChoice)
-    COMPACTING_CHOICES_POWERSET = tuple(powerset(ALL_COMPACTING_CHOICES))
+    ALL_COMPACTING_CHOICES: Final[tuple[CompactingChoice, ...]] = tuple(CompactingChoice)
+    COMPACTING_CHOICES_POWERSET: Final = tuple(powerset(ALL_COMPACTING_CHOICES))
 
     def test__get_compacted_items__returns_correct_items(self):
         cache = RecipeItemCache()

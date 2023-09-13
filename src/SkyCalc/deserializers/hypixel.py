@@ -152,7 +152,7 @@ class MinionDeserializer(ModelDeserializer):
         self.item = deserialized_item
         self.extra_data: dict = deserialized_item.extra_data
 
-    def create_or_update_minion_items(self):
+    def create_or_update_minion_items(self) -> None:
         self._create_or_update_minion()
 
     def _create_or_update_minion(self) -> Minion | None:

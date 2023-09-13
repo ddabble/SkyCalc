@@ -8,6 +8,7 @@ from enum import StrEnum
 from itertools import chain
 from math import ceil
 from queue import SimpleQueue
+from typing import Final, Self
 
 from django.db.models import Prefetch, QuerySet
 from django.utils.text import capfirst
@@ -76,11 +77,11 @@ class NumMinionsBasedStruct(ABC):
     _num_minions: int = dataclasses.field(default=1, init=False, repr=False)
 
     @property
-    def num_minions(self):
+    def num_minions(self) -> int:
         return self._num_minions
 
     @num_minions.setter
-    def num_minions(self, value: int):
+    def num_minions(self, value: int) -> None:
         self._num_minions = value
 
 
@@ -94,19 +95,19 @@ class SoldItemContextStruct(NumMinionsBasedStruct):
     overflow_priority: tuple[int, float] = None
 
     @property
-    def num(self):
+    def num(self) -> int:
         return self.num_minions * self._num
 
     @num.setter
-    def num(self, value: int):
+    def num(self, value: int) -> None:
         self._num = value
 
     @property
-    def profit(self):
+    def profit(self) -> int | float:
         return self.num * self.price
 
     @property
-    def num_storage_slots(self):
+    def num_storage_slots(self) -> int:
         num_per_minion = self.num / self.num_minions
         # Assuming that all produced minion items stack up to 64 inside the minion
         # (items like eggs or ender pearls should stack up to 16 (like normally) once harvested)
@@ -122,28 +123,28 @@ class BoughtItemContextStruct(NumMinionsBasedStruct):
     bought_from: BoughtFromEnum | None
     price: int | float
     shared_by_all_minions: bool = False
-    recipe_item_structs: list['BoughtItemContextStruct'] = None
+    recipe_item_structs: list[Self] = None
 
     @property
-    def num(self):
+    def num(self) -> int:
         if self.shared_by_all_minions:
             return self._num
         else:
             return self.num_minions * self._num
 
     @num.setter
-    def num(self, value: int):
+    def num(self, value: int) -> None:
         self._num = value
 
     @property
-    def cost(self):
+    def cost(self) -> int | float:
         if self.recipe_item_structs:
             return sum(struct.cost for struct in self.recipe_item_structs)
         else:
             return self.num * self.price
 
     @NumMinionsBasedStruct.num_minions.setter
-    def num_minions(self, value: int):
+    def num_minions(self, value: int) -> None:
         # This is logically equivalent to `super().num_minions = value`
         NumMinionsBasedStruct.num_minions.fset(self, value)
 
@@ -161,19 +162,19 @@ class ItemConversionContextStruct(NumMinionsBasedStruct):
     _to_num: int | float = dataclasses.field(init=False, repr=False)
 
     @property
-    def from_num(self):
+    def from_num(self) -> int | float:
         return self.num_minions * self._from_num
 
     @from_num.setter
-    def from_num(self, value: int):
+    def from_num(self, value: int) -> None:
         self._from_num = value
 
     @property
-    def to_num(self):
+    def to_num(self) -> int | float:
         return self.num_minions * self._to_num
 
     @to_num.setter
-    def to_num(self, value: int):
+    def to_num(self, value: int) -> None:
         self._to_num = value
 
 
@@ -220,7 +221,7 @@ class MinionContextStruct(NumMinionsBasedStruct):
         return harvested_profit
 
     @NumMinionsBasedStruct.num_minions.setter
-    def num_minions(self, value: int):
+    def num_minions(self, value: int) -> None:
         current_value = self.num_minions
         # This is logically equivalent to `super().num_minions = value`
         NumMinionsBasedStruct.num_minions.fset(self, value)
@@ -244,7 +245,7 @@ class MinionTypeContextStruct:
     minion_items_used: list[MinionItem]
     minion_structs: list[MinionContextStruct]
 
-    def set_num_minions(self, num: int):
+    def set_num_minions(self, num: int) -> None:
         for struct in self.minion_structs:
             struct.num_minions = num
 
@@ -255,7 +256,7 @@ class MinionTableView(QueryParameterFormMixin, FormMixin, TemplateView):
     ignore_params_not_on_form = True
     template_name = 'calc/minion_table.html'
 
-    LISTED_MINION_TIERS = {
+    LISTED_MINION_TIERS: Final = {
         struct.tier_value
         for struct in query_param_form_class.TIER_ORDER_BY_STRUCTS
     }
@@ -688,7 +689,7 @@ class MinionTableView(QueryParameterFormMixin, FormMixin, TemplateView):
             bazaar_data: dict,
             recipe_item_cache: RecipeItemCache,
             compacting_options: Iterable[CompactingChoice],
-    ):
+    ) -> None:
         produced_item_structs = []
 
         pre_compacting_item_to_num = defaultdict(float)
@@ -745,7 +746,7 @@ class MinionTableView(QueryParameterFormMixin, FormMixin, TemplateView):
             compacting_options: Iterable[CompactingChoice],
             item_conversion_structs__out: list[ItemConversionContextStruct],
             post_conversion_item_structs__out: list[SoldItemContextStruct],
-    ):
+    ) -> None:
         post_compacting_item_to_num = cls.get_compacted_items(
             item_to_num, compacting_options, recipe_item_cache,
             item_conversion_structs__out=item_conversion_structs__out,
@@ -765,7 +766,7 @@ class MinionTableView(QueryParameterFormMixin, FormMixin, TemplateView):
     @classmethod
     def sort_items__and__fill_with_harvested_and_overflowing_items(
             cls, minion_struct: MinionContextStruct, *, shipping_component: AutomatedShippingComponent | None,
-    ):
+    ) -> None:
         harvested_item_structs = []
         overflowing_item_structs = []
         storage_slots_used = 0
@@ -818,7 +819,7 @@ class MinionTableView(QueryParameterFormMixin, FormMixin, TemplateView):
         minion_struct.harvested_item_structs = harvested_item_structs
 
     @staticmethod
-    def delete_personal_deletor_items(minion_struct: MinionContextStruct, *, personal_deletor_items: set[Item]):
+    def delete_personal_deletor_items(minion_struct: MinionContextStruct, *, personal_deletor_items: set[Item]) -> None:
         deleted_item_structs = []
         new_harvested_item_structs = []
         for item_struct in minion_struct.harvested_item_structs:
@@ -831,7 +832,7 @@ class MinionTableView(QueryParameterFormMixin, FormMixin, TemplateView):
         minion_struct.deleted_item_structs = deleted_item_structs
 
     @staticmethod
-    def multiply_numbers_by_num_minions(minion_type_structs: list[MinionTypeContextStruct], num_minions: int):
+    def multiply_numbers_by_num_minions(minion_type_structs: list[MinionTypeContextStruct], num_minions: int) -> None:
         if num_minions == 1:
             # No need to multiply all numbers by 1
             return
@@ -841,7 +842,7 @@ class MinionTableView(QueryParameterFormMixin, FormMixin, TemplateView):
 
     @staticmethod
     def sort_minion_type_structs(minion_type_structs: list[MinionTypeContextStruct],
-                                 order_by_struct: TableOrderByStruct):
+                                 order_by_struct: TableOrderByStruct) -> None:
         def minion_type_struct_key(minion_type_struct: MinionTypeContextStruct):
             if order_by_struct.is_tier:
                 minion_structs = minion_type_struct.minion_structs

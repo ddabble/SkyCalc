@@ -3,7 +3,7 @@ from collections import defaultdict
 from collections.abc import Iterable
 from dataclasses import dataclass
 from functools import cached_property, reduce
-from typing import Any, TypeVar
+from typing import Any, ClassVar, Final, TypeVar
 
 from django.db.models import QuerySet
 
@@ -19,7 +19,7 @@ from minion.models import (
 ItemConversionBaseT = TypeVar('ItemConversionBaseT', bound=ItemConversionBase)
 ItemConversionThroughBaseT = TypeVar('ItemConversionThroughBaseT', bound=ItemConversionThroughBase)
 
-MODEL_STRUCT_ARGS = {'eq': True, 'frozen': True, 'unsafe_hash': True, 'kw_only': True}
+MODEL_STRUCT_ARGS: Final = {'eq': True, 'frozen': True, 'unsafe_hash': True, 'kw_only': True}
 
 
 @dataclass(**MODEL_STRUCT_ARGS)
@@ -49,7 +49,7 @@ class ModelCache(ABC):
     def get(self, **kwargs): ...
 
     @abstractmethod
-    def update(self, *args): ...
+    def update(self, *args) -> None: ...
 
     def get_queryset(self) -> QuerySet:
         return self.queryset
@@ -70,7 +70,7 @@ class ItemCache(ModelCache):
     def get(self, *, id: str) -> Item | None:
         return self.id_to_item.get(id)
 
-    def update(self, item: Item):
+    def update(self, item: Item) -> None:
         self.id_to_item[item.id] = item
 
 
@@ -103,7 +103,7 @@ class ItemTierCache(ModelCache):
     def get(self, *, name: str) -> ItemTier | None:
         return self.name_to_tier.get(name)
 
-    def update(self, item_tier: ItemTier):
+    def update(self, item_tier: ItemTier) -> None:
         self.name_to_tier[item_tier.name] = item_tier
 
 
@@ -121,7 +121,7 @@ class ItemCategoryCache(ModelCache):
     def get(self, *, name: str) -> ItemCategory | None:
         return self.name_to_category.get(name)
 
-    def update(self, item_category: ItemCategory):
+    def update(self, item_category: ItemCategory) -> None:
         self.name_to_category[item_category.name] = item_category
 
 
@@ -139,7 +139,7 @@ class MaterialCache(ModelCache):
     def get(self, *, material_struct: MaterialStruct) -> Material | None:
         return self.struct_to_material.get(material_struct)
 
-    def update(self, material: Material):
+    def update(self, material: Material) -> None:
         self.struct_to_material[MaterialStruct.from_obj(material)] = material
 
 
@@ -158,7 +158,7 @@ class MinionTypeCache(ModelCache):
     def get(self, *, id: str) -> MinionType | None:
         return self.id_to_type.get(id)
 
-    def update(self, minion_type: MinionType):
+    def update(self, minion_type: MinionType) -> None:
         self.id_to_type[minion_type.id] = minion_type
 
 
@@ -191,7 +191,7 @@ class MinionProductionItemCache(ModelCache):
     def get(self, *, item: Item, minion_type: MinionType) -> MinionProductionItem | None:
         return self.item__and__minion_type__to__production_item.get((item, minion_type))
 
-    def update(self, production_item: MinionProductionItem):
+    def update(self, production_item: MinionProductionItem) -> None:
         tuple_ = (production_item.item, production_item.minion_type)
         self.item__and__minion_type__to__production_item[tuple_] = production_item
 
@@ -211,7 +211,7 @@ class MinionCache(ModelCache):
     def get(self, *, type: MinionType, tier: int) -> Minion | None:
         return self.type_and_tier__to__minion.get((type, tier))
 
-    def update(self, minion: Minion):
+    def update(self, minion: Minion) -> None:
         tuple_ = (minion.type, minion.tier)
         self.type_and_tier__to__minion[tuple_] = minion
 
@@ -230,7 +230,7 @@ class MinionItemTypeCache(ModelCache):
     def get(self, *, name: str) -> MinionItemType | None:
         return self.name_to_item_type.get(name)
 
-    def update(self, item_type: MinionItemType):
+    def update(self, item_type: MinionItemType) -> None:
         self.name_to_item_type[item_type.name] = item_type
 
 
@@ -255,7 +255,7 @@ class ItemConversionCache(ModelCache, ABC):
         tuple_ = (self._sorted_items(input_items), output_item)
         return self.inputs_and_output__to__item_conversion.get(tuple_)
 
-    def update(self, item_conversion: ItemConversionBaseT):
+    def update(self, item_conversion: ItemConversionBaseT) -> None:
         tuple_ = (self._get_input_items(item_conversion), item_conversion.output_item)
         self.inputs_and_output__to__item_conversion[tuple_] = item_conversion
 
@@ -287,7 +287,7 @@ class MinionItemConversionCache(ItemConversionCache):
 
 class ItemConversionThroughCache(ModelCache, ABC):
     model: ItemConversionThroughBaseT
-    item_conversion_field_name: str
+    item_conversion_field_name: ClassVar[str]
 
     def __init__(self, *, queryset: QuerySet = None):
         self.queryset = self.model.objects.all()
@@ -318,7 +318,7 @@ class ItemConversionThroughCache(ModelCache, ABC):
         common_conversions_through = reduce(lambda a, b: a & b, conversions_through_sets)
         return list(common_conversions_through)
 
-    def update(self, item_conversion_through: ItemConversionThroughBaseT):
+    def update(self, item_conversion_through: ItemConversionThroughBaseT) -> None:
         self._update(item_conversion_through.item, item_conversion_through, self.item__to__item_conversions_through)
         item_conversion = getattr(item_conversion_through, self.item_conversion_field_name)
         self._update(item_conversion, item_conversion_through, self.item_conversion__to__item_conversions_through)
@@ -347,7 +347,7 @@ class RecipeItemCache(ItemConversionThroughCache):
                             if recipe_item.recipe.compacting == compacting]
         return recipe_items
 
-    def update(self, recipe_item: RecipeItem):
+    def update(self, recipe_item: RecipeItem) -> None:
         super().update(recipe_item)
 
 
@@ -364,7 +364,7 @@ class MinionItemConversionInputCache(ItemConversionThroughCache):
                                  if conversion_input.item_conversion.for_minion_item_type == for_minion_item_type]
         return conversion_inputs
 
-    def update(self, minion_item_conversion_input: MinionItemConversionInput):
+    def update(self, minion_item_conversion_input: MinionItemConversionInput) -> None:
         super().update(minion_item_conversion_input)
 
     def get_queryset(self) -> QuerySet[MinionItemConversionInput]:
