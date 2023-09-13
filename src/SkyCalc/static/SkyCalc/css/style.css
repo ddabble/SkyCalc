@@ -64,6 +64,25 @@ a.item-link {
     color: var(--minecraft-red);
 }
 
+.ui.inverted.field :is(
+    input[type="number"],
+    .ui.dropdown,
+    .ui.dropdown .menu :is(.item, .message)
+) {
+    color: #FFF;
+    background-color: #1B1C1D; /* Same as Fomantic-UI's `background` of `.ui.inverted.segment` */
+    border-color: #FFFFFF40;
+}
+
+.ui.inverted.field .ui.multiple.selection.dropdown .ui.label {
+    color: #FFF;
+    background-color: #4C4F52; /* Same as Fomantic-UI's `background` of `.ui.secondary.inverted.segment` */
+}
+
+.ui.inverted.field .ui.dropdown :is(input.search, .text:not(.default)) {
+    color: #FFF;
+}
+
 
 /*
  * SkyBlock-related styling

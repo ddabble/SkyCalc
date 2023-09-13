@@ -28,7 +28,7 @@
             {% endfor %}
 
             {% for field in form %}
-                <div class="ui {% if field.widget_type == 'checkbox' %}checkbox{% endif %} field
+                <div class="ui {% if field.widget_type == 'checkbox' %}checkbox{% endif %} inverted field
                         {% if field.errors %}error{% endif %}">
 
                     {# Checkbox fields should have the field before the label #}
