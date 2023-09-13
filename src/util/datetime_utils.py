@@ -1,5 +1,5 @@
 from datetime import datetime, timedelta
-from typing import Final
+from typing import Any, Final
 
 from django.utils import timesince as timesince_module, timezone
 from django.utils.formats import date_format
@@ -7,7 +7,7 @@ from django.utils.timesince import timesince
 from django.utils.translation import ngettext_lazy
 
 
-DEFAULT_TIMEZONE = timezone.get_default_timezone()
+DEFAULT_TIMEZONE: Final = timezone.get_default_timezone()
 
 _ARBITRARY_DATETIME: Final = datetime(2000, 1, 1)
 
@@ -19,7 +19,7 @@ timesince_module.TIME_CHUNKS.append(1)
 
 # Code based on
 # https://github.com/MAKENTNU/web/blob/a90ac79f5756721c9a3864658a87fa62633dbc6c/src/util/locale_utils.py#L37-L46
-def attempt_as_local(value):
+def attempt_as_local(value: Any) -> datetime | Any:
     if (isinstance(value, datetime)
             # Each timezone has its own `tzinfo` subclass
             and type(value.tzinfo) is not type(DEFAULT_TIMEZONE)):
@@ -32,38 +32,38 @@ def attempt_as_local(value):
     return value
 
 
-def _date_format(value, format_):
+def _date_format(value, format_) -> str:
     value = attempt_as_local(value)
     return date_format(value, format_)
 
 
-def short_date_format(value):
+def short_date_format(value) -> str:
     return _date_format(value, 'SHORT_DATE_FORMAT')
 
 
-def short_datetime_format(value):
+def short_datetime_format(value) -> str:
     return _date_format(value, 'SHORT_DATETIME_FORMAT')
 
 
-def long_date_format(value):
+def long_date_format(value) -> str:
     return _date_format(value, 'DATE_FORMAT')
 
 
-def long_datetime_format(value):
+def long_datetime_format(value) -> str:
     return _date_format(value, 'DATETIME_FORMAT')
 
 
-def time_format(value):
+def time_format(value) -> str:
     return _date_format(value, 'TIME_FORMAT')
 
 
-def iso_date_format(value):
+def iso_date_format(value) -> str:
     if isinstance(value, datetime):
         value = attempt_as_local(value).date()
     return value.isoformat()
 
 
-def iso_datetime_format(value):
+def iso_datetime_format(value) -> str:
     value = attempt_as_local(value)
     return value.isoformat()
 
