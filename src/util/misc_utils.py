@@ -2,7 +2,7 @@ from collections.abc import Iterable
 from copy import copy
 from itertools import chain, combinations
 from operator import attrgetter
-from typing import NoReturn, TypeVar
+from typing import TypeVar
 
 from django.template.defaultfilters import floatformat
 
@@ -30,7 +30,7 @@ def get_attrs(obj, attr_names: list[str], *, none_if_error=False) -> tuple:
         return attrgetter(*attr_names)(obj)
 
 
-def set_attrs(obj, **attrs) -> NoReturn:
+def set_attrs(obj, **attrs) -> None:
     for name, value in attrs.items():
         setattr(obj, name, value)
 
