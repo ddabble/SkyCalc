@@ -1,4 +1,5 @@
 from datetime import datetime, timedelta
+from typing import Final
 
 from django.utils import timesince as timesince_module, timezone
 from django.utils.formats import date_format
@@ -8,7 +9,7 @@ from django.utils.translation import ngettext_lazy
 
 DEFAULT_TIMEZONE = timezone.get_default_timezone()
 
-_ARBITRARY_DATETIME = datetime(2000, 1, 1)
+_ARBITRARY_DATETIME: Final = datetime(2000, 1, 1)
 
 # Monkey-patch in seconds as a unit smaller than the existing minutes
 timesince_module.TIME_STRINGS['second'] = ngettext_lazy("%(num)d second", "%(num)d seconds", "num")
