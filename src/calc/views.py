@@ -20,8 +20,8 @@ from SkyCalc.models import JSONAPIResponseCache
 from item.models import Item, Recipe, RecipeItem
 from minion.models import (
     AutomatedShippingComponent, Minion, MinionConsumableComponent, MinionFuelComponent, MinionItem,
-    MinionItemConversion,
-    MinionItemConversionInput, MinionItemType, MinionSpeedBoosterComponent, MinionStorageComponent, MinionType,
+    MinionItemConversion, MinionItemConversionInput, MinionItemType, MinionSpeedBoosterComponent,
+    MinionStorageComponent, MinionType,
 )
 from util.view_utils import QueryParameterFormMixin
 from .forms import MinionTableForm, MinionTableQueryForm, TableOrderByStruct
