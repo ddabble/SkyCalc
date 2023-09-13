@@ -39,6 +39,11 @@ a.item-link {
     text-decoration: none;
 }
 
+
+/*
+ * Styling overriding or enhancing Fomantic-UI
+ */
+
 .debug.message {
     color: var(--minecraft-dark-gray);
 }
