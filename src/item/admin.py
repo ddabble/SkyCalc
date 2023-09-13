@@ -13,8 +13,7 @@ from util.misc_utils import get_attrs, standard_format_number
 from util.templatetags.html_tags import colored_text
 from .forms import ItemForm
 from .models import (
-    Item, ItemCategory, ItemConversionBase, ItemConversionThroughBase, ItemTier, Material, Recipe,
-    RecipeItem,
+    Item, ItemCategory, ItemConversionBase, ItemConversionThroughBase, ItemTier, Material, Recipe, RecipeItem,
 )
 from .templatetags.item_tags import item_text, num_items_text, tier_colored_text
 
