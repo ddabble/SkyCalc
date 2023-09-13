@@ -1,0 +1,31 @@
+{% load item_tags %}
+
+
+<ul class="item-composition-list">
+    {% for item_dict in item_dicts %}
+        <li>
+            {% num_items_text item_dict.num item_dict.item link=True %}
+            {% if item_dict.messages %}
+                <ul class="item-comments-list">
+                    {% for message in item_dict.messages %}
+                        <li>{{ message }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+            {% if item_dict.constituent_item_dicts %}
+                <ul class="item-composition-list">
+                    {% for item_dict in item_dict.constituent_item_dicts %}
+                        <li>
+                            {% num_items_text item_dict.num item_dict.item link=True %}
+                            <ul class="item-comments-list">
+                                {% for message in item_dict.messages %}
+                                    <li>{{ message }}</li>
+                                {% endfor %}
+                            </ul>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        </li>
+    {% endfor %}
+</ul>

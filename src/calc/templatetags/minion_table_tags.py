@@ -1,9 +1,11 @@
+from collections.abc import Iterable
+
 from django import template
 from django.utils.safestring import SafeString, mark_safe
 
 from item.templatetags.item_tags import coin_text
 from minion.models import AutomatedShippingComponent
-from ..views import BoughtItemContextStruct, SoldItemContextStruct
+from ..views import BoughtFromEnum, BoughtItemContextStruct, SoldItemContextStruct
 
 register = template.Library()
 
@@ -36,17 +38,42 @@ def overflowing_items_sold_to_text(item_struct: SoldItemContextStruct,
     return _base_sold_to_text(item_struct, sold_to_str)
 
 
-@register.simple_tag
-def bought_from_text(item_struct: BoughtItemContextStruct) -> SafeString:
-    bought_from_message = f"<i>{item_struct.bought_from.message}</i>"
-    if item_struct.num > 0:
-        if item_struct.bought_from.was_bought:
-            bought_from_str = f"Bought from {item_struct.bought_from} for {coin_text(item_struct.price)} each"
+@register.inclusion_tag('calc/minion_table__bought_from_list.html')
+def bought_from_list(item_structs: Iterable[BoughtItemContextStruct]) -> dict:
+    item_dicts = [_bought_from_list__item_dict(item_struct) for item_struct in item_structs]
+    return {
+        'item_dicts': item_dicts,
+    }
+
+
+def _bought_from_list__item_dict(item_struct: BoughtItemContextStruct) -> dict:
+    messages = []
+    if item_struct.bought_from:
+        bought_from_message = mark_safe(f"<i>{item_struct.bought_from.message}</i>")
+        if item_struct.num > 0:
+            if item_struct.bought_from.was_bought:
+                messages.append(mark_safe(
+                    f"Bought from {item_struct.bought_from} for {coin_text(item_struct.price)} each"
+                ))
+                if item_struct.bought_from == BoughtFromEnum.BAZAAR__NO_RECIPES:
+                    messages.append(bought_from_message)
+            else:
+                if item_struct.bought_from == BoughtFromEnum.NONE__NOT_ON_BAZAAR:
+                    messages.append(mark_safe(
+                        f"<i>{item_struct.bought_from.message}, but found recipe:</i>"
+                    ))
+                else:
+                    messages.append(bought_from_message)
         else:
-            bought_from_str = bought_from_message
-    else:
-        bought_from_str = bought_from_message
-    return mark_safe(bought_from_str)
+            messages.append(bought_from_message)
+
+    return {
+        'item': item_struct.item,
+        'num': item_struct.num,
+        'messages': messages,
+        'constituent_item_dicts': [_bought_from_list__item_dict(struct)
+                                   for struct in item_struct.recipe_item_structs or []],
+    }
 
 
 @register.simple_tag

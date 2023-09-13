@@ -4,7 +4,7 @@ from collections import defaultdict
 from collections.abc import Iterable
 from copy import deepcopy
 from dataclasses import dataclass
-from enum import StrEnum
+from enum import Enum, StrEnum
 from itertools import chain
 from math import ceil
 from queue import SimpleQueue
@@ -53,23 +53,33 @@ class SoldToEnum(StrEnum):
                 return capfirst(self)
 
 
-class BoughtFromEnum(StrEnum):
+class BoughtFromEnum(Enum):
     BAZAAR = "the Bazaar"
     NONE__NOT_ON_BAZAAR = "not sold on the Bazaar"
     NONE__NO_RECIPES = "found no recipes for this item"
     NONE__INFINITE_FUEL = "fuel duration is infinite"
+    BAZAAR__NO_RECIPES = (BAZAAR, NONE__NO_RECIPES)
 
     @property
     def was_bought(self) -> bool:
-        return self == self.BAZAAR
+        return self in {self.BAZAAR, self.BAZAAR__NO_RECIPES}
 
     @property
     def message(self) -> str:
         match self:
             case self.BAZAAR:
                 return f"Bought from {self}"
+            case self.BAZAAR__NO_RECIPES:
+                _value, message = self.value
+                return capfirst(message)
             case _:
                 return capfirst(self)
+
+    def __str__(self):
+        if isinstance(self.value, tuple):
+            value, _ = self.value
+            return value
+        return self.value
 
 
 @dataclass
@@ -499,7 +509,7 @@ class MinionTableView(QueryParameterFormMixin, FormMixin, TemplateView):
                 price=0,
             )
         else:
-            fuel_item_struct = cls.get_bought_on_bazaar_item_struct(
+            fuel_item_struct = cls.get_bought_item_struct(
                 item, num_fuels_used, bazaar_data,
                 buy_recipe_items=fuel_cost_choice == FuelCostChoice.RECIPE_BAZAAR,
             )
@@ -508,55 +518,67 @@ class MinionTableView(QueryParameterFormMixin, FormMixin, TemplateView):
             fuel_item_struct.shared_by_all_minions = True
         return fuel_item_struct
 
-    @staticmethod
-    def get_bought_on_bazaar_item_struct(
-            item: Item, num: int | float, bazaar_data: dict, *, buy_recipe_items=False,
+    @classmethod
+    def get_bought_item_struct(
+            cls, item: Item, num: int | float, bazaar_data: dict, *, buy_recipe_items=False,
     ) -> BoughtItemContextStruct:
         if buy_recipe_items:
-            recipe = (
-                Recipe.objects.prefetch_related('input_items_through__item__tier')
-                .filter(output_item=item)
-                # Choose the recipe with the fewest output items (preferably just 1)
-                .order_by('num_output_items').first()
-            )
-            if not recipe:
-                return BoughtItemContextStruct(
-                    item=item,
-                    num=num,
-                    bought_from=BoughtFromEnum.NONE__NO_RECIPES,
-                    price=0,
+            return cls.get_bought_item_struct__through_recipe(item, num, bazaar_data)
+        else:
+            item_struct = cls.get_bought_item_struct__simple(item, num, bazaar_data)
+            if item_struct.bought_from == BoughtFromEnum.NONE__NOT_ON_BAZAAR:
+                # If no recipes are found, the returned struct should equal `item_struct`
+                return dataclasses.replace(
+                    cls.get_bought_item_struct__through_recipe(item, num, bazaar_data),
+                    bought_from=item_struct.bought_from,
                 )
             else:
-                recipe_item_structs = []
-                # In most cases: `num_output_items == 1`, and so this will simply equal `num`
-                num_recipes_needed = num / recipe.num_output_items
-                input_item_through: RecipeItem
-                for input_item_through in recipe.input_items_through.all():
-                    num_input_items = num_recipes_needed * input_item_through.num_items
-                    price, bought_from = BazaarPriceChoice.BUY.get_price__and__bought_from(input_item_through.item,
-                                                                                           bazaar_data)
-                    recipe_item_structs.append(BoughtItemContextStruct(
-                        item=input_item_through.item,
-                        num=num_input_items,
-                        bought_from=bought_from,
-                        price=price,
-                    ))
+                return item_struct
 
-                return BoughtItemContextStruct(
-                    item=item,
-                    num=num,
-                    bought_from=None,
-                    price=0,
-                    recipe_item_structs=recipe_item_structs,
-                )
+    @staticmethod
+    def get_bought_item_struct__simple(item: Item, num: int | float, bazaar_data: dict) -> BoughtItemContextStruct:
+        price, bought_from = BazaarPriceChoice.BUY.get_price__and__bought_from(item, bazaar_data)
+        return BoughtItemContextStruct(
+            item=item,
+            num=num,
+            bought_from=bought_from,
+            price=price,
+        )
 
+    @classmethod
+    def get_bought_item_struct__through_recipe(cls, item: Item, num: int | float,
+                                               bazaar_data: dict) -> BoughtItemContextStruct:
+        recipe = (
+            Recipe.objects.prefetch_related('input_items_through__item__tier')
+            .filter(output_item=item)
+            # Choose the recipe with the fewest output items (preferably just 1)
+            .order_by('num_output_items').first()
+        )
+        if not recipe:
+            # Try without buying the recipe items, and replace `bought_from` to indicate that no recipes were found
+            item_struct = cls.get_bought_item_struct__simple(item, num, bazaar_data)
+            return dataclasses.replace(
+                item_struct,
+                bought_from=(BoughtFromEnum.BAZAAR__NO_RECIPES if item_struct.bought_from.was_bought
+                             else BoughtFromEnum.NONE__NO_RECIPES),
+            )
         else:
-            price, bought_from = BazaarPriceChoice.BUY.get_price__and__bought_from(item, bazaar_data)
+            recipe_item_structs = []
+            # In most cases: `num_output_items == 1`, and so this will simply equal `num`
+            num_recipes_needed = num / recipe.num_output_items
+            input_item_through: RecipeItem
+            for input_item_through in recipe.input_items_through.all():
+                num_input_items = num_recipes_needed * input_item_through.num_items
+                recipe_item_structs.append(cls.get_bought_item_struct__simple(
+                    input_item_through.item, num_input_items, bazaar_data,
+                ))
+
             return BoughtItemContextStruct(
                 item=item,
                 num=num,
-                bought_from=bought_from,
-                price=price,
+                bought_from=None,
+                price=0,
+                recipe_item_structs=recipe_item_structs,
             )
 
     @staticmethod

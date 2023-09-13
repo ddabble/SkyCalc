@@ -228,29 +228,7 @@
                                                     <span class="no-wrap">
                                                         {% coin_text minion_struct.fuel_cost %} from fuel costs:
                                                     </span>
-                                                    <ul class="item-composition-list">
-                                                        {% for item_struct in minion_struct.fuel_item_structs %}
-                                                            <li>
-                                                                {% num_items_text item_struct.num item_struct.item link=True %}
-                                                                {% if item_struct.recipe_item_structs %}
-                                                                    <ul class="item-composition-list">
-                                                                        {% for item_struct in item_struct.recipe_item_structs %}
-                                                                            <li>
-                                                                                {% num_items_text item_struct.num item_struct.item link=True %}
-                                                                                <ul class="item-comments-list">
-                                                                                    <li>{% bought_from_text item_struct %}</li>
-                                                                                </ul>
-                                                                            </li>
-                                                                        {% endfor %}
-                                                                    </ul>
-                                                                {% else %}
-                                                                    <ul class="item-comments-list">
-                                                                        <li>{% bought_from_text item_struct %}</li>
-                                                                    </ul>
-                                                                {% endif %}
-                                                            </li>
-                                                        {% endfor %}
-                                                    </ul>
+                                                    {% bought_from_list minion_struct.fuel_item_structs %}
                                                 {% endif %}
                                                 {% if automated_shipping_component %}
                                                     <p class="no-wrap">
