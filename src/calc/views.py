@@ -211,7 +211,9 @@ class MinionContextStruct(NumMinionsBasedStruct):
     @property
     def fuel_cost(self) -> int | float:
         """Returns a negative number."""
-        return -sum(struct.cost for struct in self.fuel_item_structs)
+        total_cost = -sum(struct.cost for struct in self.fuel_item_structs)
+        assert total_cost <= 0
+        return total_cost
 
     @property
     def harvested_profit(self) -> int | float:
