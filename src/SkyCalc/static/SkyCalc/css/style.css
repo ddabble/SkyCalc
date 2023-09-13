@@ -64,6 +64,11 @@ a.item-link {
     color: var(--minecraft-red);
 }
 
+
+/*
+ * SkyBlock-related styling
+ */
+
 .coins-text {
     color: var(--minecraft-gold);
 }
