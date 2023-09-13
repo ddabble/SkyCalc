@@ -9,12 +9,14 @@ from django.utils.safestring import mark_safe
 
 from SkyCalc.api_response_utils import BazaarPriceChoice
 from SkyCalc.widgets import SemanticSearchableSelect, SemanticSearchableSelectMultiple, SemanticSelect
+from item.formfields import ItemMultipleChoiceField
 from item.models import Item, Recipe
 from item.templatetags.item_tags import item_text
 from minion.models import MinionItem, MinionItemType
 from util.misc_utils import copy_with_attrs
 from util.templatetags.html_tags import anchor_tag
 from util.templatetags.math_tags import romanize
+from .formfields import MinionItemChoiceField, MinionItemMultipleChoiceField
 
 CompactingChoice = Recipe.CompactingChoice
 
@@ -29,7 +31,7 @@ class MinionTableForm(forms.Form):
 
     duration_hours = forms.IntegerField(min_value=0, initial=24, label="Duration (hours)")
     num_minions = forms.IntegerField(min_value=0, initial=1, label="Number of minions")
-    fuel = forms.ModelChoiceField(
+    fuel = MinionItemChoiceField(
         MinionItem.objects.filter(minion_fuel__isnull=False)
         .order_by('speed_booster__boost_percentage').select_related('item_ptr__tier', 'consumable', 'speed_booster'),
         required=False,
@@ -46,14 +48,14 @@ class MinionTableForm(forms.Form):
         help_text="This includes the cost of all consumable items selected in the fields below.",
         widget=SemanticSelect,
     )
-    automated_shipping = forms.ModelChoiceField(
+    automated_shipping = MinionItemChoiceField(
         MinionItem.objects.filter(automated_shipping__isnull=False)
         .order_by('automated_shipping__npc_sell_price_percentage').select_related('item_ptr__tier'),
         required=False,
         blank=True,
         widget=SemanticSelect(clearable=True, empty_label="None"),
     )
-    upgrade_1 = forms.ModelChoiceField(
+    upgrade_1 = MinionItemChoiceField(
         MinionItem.objects.filter(minion_upgrade__isnull=False).select_related('item_ptr__tier'),
         required=False,
         blank=True,
@@ -80,7 +82,7 @@ class MinionTableForm(forms.Form):
             Q(minion_types_produced_by_through__isnull=False)
             | Q(minion_item_conversions_this_is_an_output_for__isnull=False)
     )
-    personal_deletor_items = forms.ModelMultipleChoiceField(
+    personal_deletor_items = ItemMultipleChoiceField(
         Item.objects.filter(
             _minion_produced_items_query
             | Q(recipes_this_is_an_output_for__input_items__in=Item.objects.filter(_minion_produced_items_query),
