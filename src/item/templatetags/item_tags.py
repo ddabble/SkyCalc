@@ -23,11 +23,13 @@ def num_text(num: int | float) -> SafeString:
 
 
 @register.simple_tag
-def item_text(item: Item, *, link=False, link_classes="item-link") -> SafeString:
-    text = tier_colored_text(item, item.tier)
+def item_text(item: Item, *, text_suffix="", link=False, link_classes="item-link") -> SafeString:
+    item_html = tier_colored_text(item, item.tier)
+    if text_suffix:
+        item_html = mark_safe(f"{item_html}{text_suffix}")
     if link:
-        return anchor_tag(item.get_absolute_url(), text, classes=link_classes)
-    return text
+        return anchor_tag(item.get_absolute_url(), item_html, classes=link_classes)
+    return item_html
 
 
 @register.simple_tag

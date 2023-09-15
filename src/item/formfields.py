@@ -1,4 +1,5 @@
 from abc import ABC
+from collections.abc import Callable
 from typing import TYPE_CHECKING
 
 from django import forms
@@ -14,8 +15,15 @@ else:
 
 class ItemChoiceFieldMixin(ABC, ModelChoiceFieldTypeHint):
 
+    def __init__(self, *args, label_suffix_for_instance: Callable[[Item], str] = None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.label_suffix_for_instance = label_suffix_for_instance or (lambda obj: "")
+
     def label_from_instance(self, obj: Item):
-        return item_text(obj)
+        return self.get_item_text(obj, self.label_suffix_for_instance(obj))
+
+    def get_item_text(self, obj: Item, suffix: str):
+        return item_text(obj, text_suffix=suffix)
 
 
 class ItemChoiceField(ItemChoiceFieldMixin, forms.ModelChoiceField):

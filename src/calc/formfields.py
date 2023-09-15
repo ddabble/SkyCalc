@@ -3,14 +3,13 @@ from abc import ABC
 from django import forms
 
 from item.formfields import ItemChoiceFieldMixin
-from item.templatetags.item_tags import item_text
 from minion.models import MinionItem
 
 
 class MinionItemChoiceFieldMixin(ItemChoiceFieldMixin, ABC):
 
-    def label_from_instance(self, obj: MinionItem):
-        return item_text(obj.item_ptr)
+    def get_item_text(self, obj: MinionItem, suffix: str):
+        return super().get_item_text(obj.item_ptr, suffix)
 
 
 class MinionItemChoiceField(MinionItemChoiceFieldMixin, forms.ModelChoiceField):

@@ -38,5 +38,5 @@ def anchor_tag(href: str, text: Any, *, target_blank=True, classes: str = None) 
 
 
 @register.simple_tag
-def colored_text(text: Any, color_value: str, *, classes="colored-text") -> SafeString:
-    return format_html(f'<span class="{classes}" style="color: {color_value};">{{}}</span>', text)
+def colored_text(text: Any, color_value: str, *, tag="span", classes="colored-text") -> SafeString:
+    return format_html(f'<{tag} class="{classes}" style="color: {color_value};">{{}}</{tag}>', text)

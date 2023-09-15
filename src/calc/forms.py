@@ -14,8 +14,9 @@ from item.formfields import ItemMultipleChoiceField
 from item.models import Item, Recipe
 from item.templatetags.item_tags import item_text
 from minion.models import MinionItem, MinionItemType
+from util.color_utils import MinecraftColor
 from util.misc_utils import copy_with_attrs
-from util.templatetags.html_tags import anchor_tag
+from util.templatetags.html_tags import anchor_tag, colored_text
 from util.templatetags.math_tags import romanize
 from .formfields import MinionItemChoiceField, MinionItemMultipleChoiceField
 
@@ -34,10 +35,19 @@ class MinionTableForm(forms.Form):
     num_minions = forms.IntegerField(min_value=0, initial=1, label="Number of minions")
     fuel = MinionItemChoiceField(
         MinionItem.objects.filter(minion_fuel__isnull=False)
-        .order_by('speed_booster__boost_percentage').select_related('item_ptr__tier', 'consumable', 'speed_booster'),
+        .order_by('speed_booster__boost_percentage').select_related(
+            'item_ptr__tier', 'consumable', 'speed_booster',
+            'minion_fuel__consumable', 'minion_fuel__speed_booster',
+        ),
         required=False,
         blank=True,
         widget=SemanticSearchableSelect(clearable=True, empty_label="None"),
+        label_suffix_for_instance=(lambda minion_item: colored_text(
+            mark_safe(f" [boost: <b>{minion_item.minion_fuel.boost_percentage_display}</b>,"
+                      f" duration: <b>{minion_item.minion_fuel.duration_display}</b>]"),
+            MinecraftColor.GRAY,
+            tag="i",
+        )),
     )
     fuel_cost = forms.TypedChoiceField(
         required=False,
@@ -51,10 +61,18 @@ class MinionTableForm(forms.Form):
     )
     automated_shipping = MinionItemChoiceField(
         MinionItem.objects.filter(automated_shipping__isnull=False)
-        .order_by('automated_shipping__npc_sell_price_percentage').select_related('item_ptr__tier'),
+        .order_by('automated_shipping__npc_sell_price_percentage').select_related(
+            'item_ptr__tier', 'automated_shipping',
+        ),
         required=False,
         blank=True,
         widget=SemanticSelect(clearable=True, empty_label="None"),
+        label_suffix_for_instance=(lambda minion_item: colored_text(
+            mark_safe(f" [<b>{minion_item.automated_shipping.npc_sell_price_percentage_display}</b>"
+                      " of NPC sell price]"),
+            MinecraftColor.GRAY,
+            tag="i",
+        )),
     )
     upgrade_1 = MinionItemChoiceField(
         MinionItem.objects.filter(minion_upgrade__isnull=False).select_related('item_ptr__tier'),
