@@ -245,19 +245,34 @@ class ItemConversionCache(ModelCache, ABC):
             (self._get_input_items(conversion), conversion.output_item): conversion
             for conversion in self.get_queryset()
         }
+        self.output_to_item_conversions = defaultdict(list)
+        for conversion in self.get_queryset():
+            self.output_to_item_conversions[conversion.output_item].append(conversion)
 
     @cached_property
     def prefetched__input_items_through__name(self):
         # noinspection PyProtectedMember
         return self.model._get_input_items__through__related_name()
 
-    def get(self, *, input_items: Iterable[Item], output_item: Item) -> ItemConversionBaseT | None:
-        tuple_ = (self._sorted_items(input_items), output_item)
-        return self.inputs_and_output__to__item_conversion.get(tuple_)
+    def get(self, *, input_items: Iterable[Item] = None, output_item: Item
+            ) -> ItemConversionBaseT | None | list[ItemConversionBaseT]:
+        """
+        :return: A model instance (or ``None``) if ``input_items`` is provided;
+                 otherwise a list of model instances -- which may be empty.
+        """
+        if input_items is not None:
+            tuple_ = (self._sorted_items(input_items), output_item)
+            return self.inputs_and_output__to__item_conversion.get(tuple_)
+        else:
+            return self.output_to_item_conversions.get(output_item) or []
 
     def update(self, item_conversion: ItemConversionBaseT) -> None:
         tuple_ = (self._get_input_items(item_conversion), item_conversion.output_item)
         self.inputs_and_output__to__item_conversion[tuple_] = item_conversion
+
+        item_conversions_with_output = self.output_to_item_conversions[item_conversion.output_item]
+        if item_conversion not in item_conversions_with_output:
+            item_conversions_with_output.append(item_conversion)
 
     def get_queryset(self) -> ItemConversionBaseQuerySet[ItemConversionBaseT]:
         return super().get_queryset().select_related('output_item').prefetch_related(

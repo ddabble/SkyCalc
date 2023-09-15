@@ -16,7 +16,7 @@ from django.views.generic import TemplateView
 from django.views.generic.edit import FormMixin
 
 from SkyCalc.api_response_utils import BazaarPriceChoice
-from SkyCalc.deserializers.caching import MinionItemConversionInputCache, RecipeItemCache
+from SkyCalc.deserializers.caching import MinionItemConversionInputCache, RecipeCache, RecipeItemCache
 from SkyCalc.models import JSONAPIResponseCache
 from item.models import Item, Recipe, RecipeItem
 from minion.models import (
@@ -347,6 +347,9 @@ class MinionTableView(QueryParameterFormMixin, FormMixin, TemplateView):
                                 if not minion_item.requires_presence]
 
         bazaar_data: dict = JSONAPIResponseCache.HYPIXEL_BAZAAR_API.response
+        recipe_cache = RecipeCache(
+            queryset=Recipe.objects.prefetch_related('input_items_through__item__tier'),
+        )
         recipe_item_cache = RecipeItemCache(
             queryset=RecipeItem.objects.select_related('item__tier', 'recipe__output_item__tier'),
         )
@@ -366,6 +369,7 @@ class MinionTableView(QueryParameterFormMixin, FormMixin, TemplateView):
             bazaar_price_choice=bazaar_price_choice,
             order_by_struct=order_by_struct,
             bazaar_data=bazaar_data,
+            recipe_cache=recipe_cache,
             recipe_item_cache=recipe_item_cache,
             minion_item_conversion_input_cache=minion_item_conversion_input_cache,
         )
@@ -395,6 +399,7 @@ class MinionTableView(QueryParameterFormMixin, FormMixin, TemplateView):
             bazaar_price_choice: BazaarPriceChoice,
             order_by_struct: TableOrderByStruct,
             bazaar_data: dict,
+            recipe_cache: RecipeCache,
             recipe_item_cache: RecipeItemCache,
             minion_item_conversion_input_cache: MinionItemConversionInputCache,
     ) -> list[MinionTypeContextStruct]:
@@ -434,7 +439,7 @@ class MinionTableView(QueryParameterFormMixin, FormMixin, TemplateView):
             )
 
             fuel_item_structs = cls.get_fuel_item_structs(
-                fuel_cost_choice, minion_items_for_minion_type, duration_seconds, bazaar_data,
+                fuel_cost_choice, minion_items_for_minion_type, duration_seconds, recipe_cache, bazaar_data,
             )
 
             produced_item_and_num_tuples = cls.get_produced_item_and_num_tuples(minion_type, minion_item_types)
@@ -474,7 +479,7 @@ class MinionTableView(QueryParameterFormMixin, FormMixin, TemplateView):
     def get_fuel_item_structs(
             cls, fuel_cost_choice: FuelCostChoice | None,
             minion_items: Iterable[MinionItem], duration_seconds: int,
-            bazaar_data: dict,
+            recipe_cache: RecipeCache, bazaar_data: dict,
     ) -> list[BoughtItemContextStruct]:
         fuel_item_structs = []
         if fuel_cost_choice == FuelCostChoice.DONT_USE:
@@ -487,7 +492,7 @@ class MinionTableView(QueryParameterFormMixin, FormMixin, TemplateView):
             )
             if fuel_or_consumable:
                 fuel_item_structs.append(cls.get_fuel_item_struct(
-                    fuel_cost_choice, fuel_or_consumable, duration_seconds, bazaar_data))
+                    fuel_cost_choice, fuel_or_consumable, duration_seconds, recipe_cache, bazaar_data))
 
         return fuel_item_structs
 
@@ -495,7 +500,7 @@ class MinionTableView(QueryParameterFormMixin, FormMixin, TemplateView):
     def get_fuel_item_struct(
             cls, fuel_cost_choice: FuelCostChoice | None,
             fuel_or_consumable: MinionFuelComponent | MinionConsumableComponent, duration_seconds: int,
-            bazaar_data: dict,
+            recipe_cache: RecipeCache, bazaar_data: dict,
     ) -> BoughtItemContextStruct:
         minion_item: MinionItem = fuel_or_consumable.item_ptr
         item = minion_item.item_ptr
@@ -510,7 +515,7 @@ class MinionTableView(QueryParameterFormMixin, FormMixin, TemplateView):
             )
         else:
             fuel_item_struct = cls.get_bought_item_struct(
-                item, num_fuels_used, bazaar_data,
+                item, num_fuels_used, recipe_cache, bazaar_data,
                 buy_recipe_items=fuel_cost_choice == FuelCostChoice.RECIPE_BAZAAR,
             )
 
@@ -520,16 +525,16 @@ class MinionTableView(QueryParameterFormMixin, FormMixin, TemplateView):
 
     @classmethod
     def get_bought_item_struct(
-            cls, item: Item, num: int | float, bazaar_data: dict, *, buy_recipe_items=False,
+            cls, item: Item, num: int | float, recipe_cache: RecipeCache, bazaar_data: dict, *, buy_recipe_items=False,
     ) -> BoughtItemContextStruct:
         if buy_recipe_items:
-            return cls.get_bought_item_struct__through_recipe(item, num, bazaar_data)
+            return cls.get_bought_item_struct__through_recipe(item, num, recipe_cache, bazaar_data)
         else:
             item_struct = cls.get_bought_item_struct__simple(item, num, bazaar_data)
             if item_struct.bought_from == BoughtFromEnum.NONE__NOT_ON_BAZAAR:
                 # If no recipes are found, the returned struct should equal `item_struct`
                 return dataclasses.replace(
-                    cls.get_bought_item_struct__through_recipe(item, num, bazaar_data),
+                    cls.get_bought_item_struct__through_recipe(item, num, recipe_cache, bazaar_data),
                     bought_from=item_struct.bought_from,
                 )
             else:
@@ -547,14 +552,9 @@ class MinionTableView(QueryParameterFormMixin, FormMixin, TemplateView):
 
     @classmethod
     def get_bought_item_struct__through_recipe(cls, item: Item, num: int | float,
-                                               bazaar_data: dict) -> BoughtItemContextStruct:
-        recipe = (
-            Recipe.objects.prefetch_related('input_items_through__item__tier')
-            .filter(output_item=item)
-            # Choose the recipe with the fewest output items (preferably just 1)
-            .order_by('num_output_items').first()
-        )
-        if not recipe:
+                                               recipe_cache: RecipeCache, bazaar_data: dict) -> BoughtItemContextStruct:
+        recipes: list[Recipe] = recipe_cache.get(output_item=item)
+        if not recipes:
             # Try without buying the recipe items, and replace `bought_from` to indicate that no recipes were found
             item_struct = cls.get_bought_item_struct__simple(item, num, bazaar_data)
             return dataclasses.replace(
@@ -563,6 +563,8 @@ class MinionTableView(QueryParameterFormMixin, FormMixin, TemplateView):
                              else BoughtFromEnum.NONE__NO_RECIPES),
             )
         else:
+            # Choose the recipe with the fewest output items (preferably just 1)
+            recipe = sorted(recipes, key=lambda recipe_: recipe_.num_output_items)[0]
             recipe_item_structs = []
             # In most cases: `num_output_items == 1`, and so this will simply equal `num`
             num_recipes_needed = num / recipe.num_output_items
