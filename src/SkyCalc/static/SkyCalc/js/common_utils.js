@@ -115,6 +115,11 @@ jQuery.fn.extend({
     },
 });
 
+function chooseRandomElement(array) {
+    const randomIndex = Math.floor(Math.random() * array.length);
+    return array[randomIndex];
+}
+
 /**
  * Calls `callback` after the browser has done the next repaint (in graphics terms: after the next frame).
  * It won't necessarily be called at _the start_ of the next repaint, but sometime right after.

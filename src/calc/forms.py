@@ -45,7 +45,7 @@ class MinionTableForm(forms.Form):
         label_suffix_for_instance=(lambda minion_item: colored_text(
             mark_safe(f" [boost: <b>{minion_item.minion_fuel.boost_percentage_display}</b>,"
                       f" duration: <b>{minion_item.minion_fuel.duration_display}</b>]"),
-            MinecraftColor.GRAY,
+            MinecraftColor.GRAY.color_hex,
             tag="i",
         )),
     )
@@ -70,7 +70,7 @@ class MinionTableForm(forms.Form):
         label_suffix_for_instance=(lambda minion_item: colored_text(
             mark_safe(f" [<b>{minion_item.automated_shipping.npc_sell_price_percentage_display}</b>"
                       " of NPC sell price]"),
-            MinecraftColor.GRAY,
+            MinecraftColor.GRAY.color_hex,
             tag="i",
         )),
     )

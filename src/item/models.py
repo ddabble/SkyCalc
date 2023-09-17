@@ -1,3 +1,4 @@
+import re
 from collections.abc import Sequence
 from functools import cache, cached_property
 from typing import Final, Self, TypeVar
@@ -124,6 +125,12 @@ class ItemQuerySet(models.QuerySet):
 
 
 class Item(models.Model):
+    FORMATTING_CODE_REGEX_PARAM = 'code_char'
+    FORMATTING_CODE_REGEX = re.compile(fr"§(?P<{FORMATTING_CODE_REGEX_PARAM}>[0-9a-z])")
+    VERBOSE_COLOR_NAME_REGEX_PARAM = 'name'
+    VERBOSE_COLOR_NAME_REGEX = re.compile(fr"%%(?P<{VERBOSE_COLOR_NAME_REGEX_PARAM}>\w+)%%")
+    TEXT_FORMATTING_REGEX = re.compile(fr"{FORMATTING_CODE_REGEX.pattern}|{VERBOSE_COLOR_NAME_REGEX.pattern}")
+
     id = models.CharField(primary_key=True, max_length=64, verbose_name="ID",
                           help_text="The 'id' field from Hypixel's API.")
     name = models.CharField(max_length=100, verbose_name="name",
@@ -158,7 +165,12 @@ class Item(models.Model):
     history = HistoricalRecords()
 
     def __str__(self):
-        return self.name
+        return self.TEXT_FORMATTING_REGEX.sub("", self.name)
+
+    def __html__(self):
+        from item.templatetags.item_tags import item_text  # Avoids circular importing
+
+        return item_text(self)
 
     def get_absolute_url(self):
         return url_to_admin_change_form(self)
