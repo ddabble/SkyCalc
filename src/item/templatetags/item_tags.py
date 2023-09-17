@@ -9,9 +9,10 @@ from django.utils.html import conditional_escape, format_html
 from django.utils.safestring import SafeString, mark_safe
 
 from util.color_utils import MinecraftColor
+from util.material_utils import skull_skin_dict_from_material, skull_skin_url_from_dict
 from util.misc_utils import format_num_str
 from util.templatetags.html_tags import anchor_tag, colored_text
-from ..models import Item, ItemTier
+from ..models import Item, ItemTier, Material
 
 register = template.Library()
 
@@ -24,6 +25,16 @@ def tier_colored_text(text: Any, tier: ItemTier, *, classes="tier-colored-text")
 @register.simple_tag
 def num_text(num: int | float) -> SafeString:
     return colored_text(format_num_str(num), MinecraftColor.GREEN.color_hex)
+
+
+@register.simple_tag
+def material_img_url(material: Material) -> SafeString:
+    skull_skin_dict = skull_skin_dict_from_material(material)
+    if not skull_skin_dict:
+        return mark_safe("")
+
+    url = skull_skin_url_from_dict(skull_skin_dict)
+    return mark_safe(url)
 
 
 class MinecraftTextFormat(Flag):

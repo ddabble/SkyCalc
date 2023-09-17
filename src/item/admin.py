@@ -9,13 +9,14 @@ from simple_history.admin import SimpleHistoryAdmin
 from minion.models import MinionItem
 from util import html_utils
 from util.admin_utils import link_to_admin_change_form, list_filter_factory
+from util.material_utils import skull_skin_dict_from_material, skull_skin_url_from_dict
 from util.misc_utils import get_attrs, standard_format_number
 from util.templatetags.html_tags import colored_text
 from .forms import ItemForm
 from .models import (
     Item, ItemCategory, ItemConversionBase, ItemConversionThroughBase, ItemTier, Material, Recipe, RecipeItem,
 )
-from .templatetags.item_tags import item_text, num_items_text, tier_colored_text
+from .templatetags.item_tags import item_text, material_img_url, num_items_text, tier_colored_text
 
 
 class ItemTierAdmin(admin.ModelAdmin):
@@ -88,12 +89,16 @@ class MaterialAdmin(SimpleHistoryAdmin):
         if not material.skull_skin:
             return None
 
-        return format_html("""<details>
-            <summary>Skull skin (Base64)</summary>
-            <pre style="max-width: 25em; white-space: pre-wrap; word-wrap: break-word;">
-                {}
-            </pre>
-        </details>""", material.skull_skin)
+        skull_skin_dict = skull_skin_dict_from_material(material)
+        skull_skin_url = skull_skin_url_from_dict(skull_skin_dict)
+        prettified_skull_skin_json = json.dumps(skull_skin_dict, indent=4, ensure_ascii=False)
+        return format_html(f"""
+            <img src="{skull_skin_url}" alt="The skull skin for this material." width="64"/>
+            <details>
+                <summary>Decoded skull skin JSON</summary>
+                <pre style="max-width: 25em; white-space: pre-wrap; word-wrap: break-word;">{{}}</pre>
+            </details>
+        """, prettified_skull_skin_json)
 
     @admin.display(ordering='item_count', description="number of items")
     def get_num_items(self, material: Material):
@@ -150,7 +155,14 @@ class ItemAdmin(SimpleHistoryAdmin):
 
     @admin.display(description=Item._meta.get_field('material').verbose_name)
     def get_material(self, item: Item):
-        return link_to_admin_change_form(item.material)
+        admin_link = link_to_admin_change_form(item.material)
+        material_url = material_img_url(item.material)
+        if not material_url:
+            return admin_link
+        return format_html(f"""
+            <img src="{material_url}" alt="Image of {{}}." width="64" style="display: block;"/>
+            {admin_link}
+        """, item.name)
 
     @admin.display(description="related objects")
     def get_related_objects(self, item: Item):
