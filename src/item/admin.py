@@ -14,7 +14,8 @@ from util.misc_utils import get_attrs, standard_format_number
 from util.templatetags.html_tags import colored_text
 from .forms import ItemForm
 from .models import (
-    Item, ItemCategory, ItemConversionBase, ItemConversionThroughBase, ItemTier, Material, Recipe, RecipeItem,
+    ComposterDataComponent, Item, ItemCategory, ItemConversionBase, ItemConversionThroughBase, ItemTier, Material,
+    Recipe, RecipeItem,
 )
 from .templatetags.item_tags import item_text, material_img_url, num_items_text, tier_colored_text
 
@@ -308,8 +309,32 @@ class RecipeAdmin(ItemConversionBaseAdmin):
     inlines = [RecipeItemInline]
 
 
+class ComposterDataComponentAdmin(SimpleHistoryAdmin):
+    list_display = ['get_id', 'get_item_ptr', 'organic_matter_quantity', 'get_amount_per_compost']
+    search_fields = ['item_ptr__id', 'item_ptr__name']
+    ordering = ['organic_matter_quantity']
+    list_select_related = ['item_ptr__tier']
+
+    raw_id_fields = ['item_ptr']
+
+    @admin.display(ordering='item_ptr__pk', description=Item._meta.get_field('id').verbose_name)
+    def get_id(self, composter_data: ComposterDataComponent):
+        return composter_data.item_ptr.pk
+
+    @admin.display(ordering='item_ptr__name',
+                   description=ComposterDataComponent._meta.get_field('item_ptr').verbose_name)
+    def get_item_ptr(self, composter_data: ComposterDataComponent):
+        text = item_text(composter_data.item_ptr)
+        return link_to_admin_change_form(composter_data.item_ptr, text=text)
+
+    @admin.display(ordering='-organic_matter_quantity', description="amount per compost")
+    def get_amount_per_compost(self, composter_data: ComposterDataComponent):
+        return ComposterDataComponent.ORGANIC_MATTER_PER_COMPOST / composter_data.organic_matter_quantity
+
+
 admin.site.register(ItemTier, ItemTierAdmin)
 admin.site.register(ItemCategory, ItemCategoryAdmin)
 admin.site.register(Material, MaterialAdmin)
 admin.site.register(Item, ItemAdmin)
 admin.site.register(Recipe, RecipeAdmin)
+admin.site.register(ComposterDataComponent, ComposterDataComponentAdmin)

@@ -372,3 +372,27 @@ class RecipeItem(ItemConversionThroughBase):
 
     def get_absolute_url(self):
         return url_to_admin_change_form(self.recipe)
+
+
+class ComposterDataComponent(models.Model):
+    ORGANIC_MATTER_PER_COMPOST = 4000
+
+    item_ptr = models.OneToOneField(
+        primary_key=True,
+        to=Item,
+        on_delete=models.CASCADE,
+        related_name='composter_data',
+        verbose_name="item pointer",
+    )
+    organic_matter_quantity = models.FloatField(
+        validators=[MinValueValidator(0)],
+        verbose_name="organic matter quantity",
+    )
+
+    history = HistoricalRecords()
+
+    def __str__(self):
+        return f"{self.item_ptr} [{self.__class__.__name__}]"
+
+    def get_absolute_url(self):
+        return url_to_admin_change_form(self)
