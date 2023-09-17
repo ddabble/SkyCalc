@@ -138,8 +138,7 @@ class ItemAdmin(SimpleHistoryAdmin):
 
     @admin.display(ordering='name', description=Item._meta.get_field('name').verbose_name)
     def get_name(self, item: Item):
-        text = item_text(item)
-        return mark_safe(f"<b>{text}</b>")
+        return item_text(item)
 
     @admin.display(ordering='tier__value', description=Item._meta.get_field('tier').verbose_name)
     def get_tier(self, item: Item):

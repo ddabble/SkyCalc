@@ -122,9 +122,6 @@ class TextFormatStruct:
 
 @register.simple_tag
 def html_from_minecraft_formatting(formatted_text: str) -> SafeString:
-    if '§' not in formatted_text and '%%' not in formatted_text:
-        return conditional_escape(formatted_text)
-
     def handle_found_text_format(format_: MinecraftTextFormat, format_str_index_: int, format_str_end_index_: int,
                                  color_: MinecraftColor = None) -> None:
         """
@@ -159,6 +156,11 @@ def html_from_minecraft_formatting(formatted_text: str) -> SafeString:
 
     i = 0
     text_format_sequence = [TextFormatStruct(text_start_index=i)]
+
+    # If the text doesn't contain any format strings, skip parsing
+    if '§' not in formatted_text and '%%' not in formatted_text:
+        i = len(formatted_text)
+
     # Stop if there are fewer than 2 characters left
     while i < len(formatted_text) - 1:
         if format_str_match := Item.TEXT_FORMATTING_REGEX.search(formatted_text, pos=i):
@@ -200,7 +202,9 @@ def html_from_minecraft_formatting(formatted_text: str) -> SafeString:
             html_part = conditional_escape(text)
         text_html_parts.append(html_part)
 
-    return mark_safe("".join(text_html_parts))
+    return mark_safe(
+        f'<span class="minecraft-text">{"".join(text_html_parts)}</span>'
+    )
 
 
 @register.simple_tag

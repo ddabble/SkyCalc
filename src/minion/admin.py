@@ -177,7 +177,7 @@ class MinionItemAdmin(SimpleHistoryAdmin):
     @admin.display(ordering='item_ptr__name', description=MinionItem._meta.get_field('item_ptr').verbose_name)
     def get_item_ptr(self, minion_item: MinionItem):
         text = item_text(minion_item.item_ptr)
-        return link_to_admin_change_form(minion_item.item_ptr, text=mark_safe(f"<b>{text}</b>"))
+        return link_to_admin_change_form(minion_item.item_ptr, text=text)
 
     @admin.display(description=MinionItem._meta.get_field('types').verbose_name)
     def get_types(self, minion_item: MinionItem):
@@ -263,7 +263,7 @@ class MinionItemComponentAdmin(SimpleHistoryAdmin):
     @admin.display(ordering='item_ptr__item_ptr__name', description="minion item pointer")
     def get_item_ptr(self, item_component: MinionItemComponent):
         text = item_text(item_component.item_ptr.item_ptr)
-        return link_to_admin_change_form(item_component.item_ptr, text=mark_safe(f"<b>{text}</b>"))
+        return link_to_admin_change_form(item_component.item_ptr, text=text)
 
 
 class MinionSpeedBoosterComponentAdmin(MinionItemComponentAdmin):
@@ -312,7 +312,7 @@ class MinionFuelComponentAdmin(MinionItemComponentAdmin):
         if fuel.is_duration_infinite:
             return None
         text = item_text(fuel.consumable.item_ptr.item_ptr)
-        return link_to_admin_change_form(fuel.consumable, text=mark_safe(f"<b>{text}</b>"))
+        return link_to_admin_change_form(fuel.consumable, text=text)
 
     @admin.display(ordering='speed_booster__boost_percentage',
                    description=MinionSpeedBoosterComponent._meta.get_field('boost_percentage').verbose_name)
@@ -323,7 +323,7 @@ class MinionFuelComponentAdmin(MinionItemComponentAdmin):
                    description=MinionFuelComponent._meta.get_field('speed_booster').verbose_name)
     def get_speed_booster(self, fuel: MinionFuelComponent):
         text = item_text(fuel.speed_booster.item_ptr.item_ptr)
-        return link_to_admin_change_form(fuel.speed_booster, text=mark_safe(f"<b>{text}</b>"))
+        return link_to_admin_change_form(fuel.speed_booster, text=text)
 
 
 class AutomatedShippingComponentAdmin(MinionItemComponentAdmin):

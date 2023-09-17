@@ -39,6 +39,10 @@ a.item-link {
     text-decoration: none;
 }
 
+a.item-link:hover {
+    opacity: 75%;
+}
+
 
 /*
  * Styling overriding or enhancing Fomantic-UI
@@ -90,6 +94,12 @@ a.item-link {
 
 .coins-text {
     color: var(--minecraft-gold);
+}
+
+.minecraft-text {
+    font-size: calc(12 / 14 * 100%);
+    font-family: "Minecraft", monospace !important;
+    text-shadow: 1px 1px 0.5px #000;
 }
 
 
