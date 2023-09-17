@@ -1,0 +1,39 @@
+html, body {
+    /* @formatter:off */
+    /* See https://minecraft.fandom.com/wiki/Formatting_codes#Color_codes for the text/hex code values */
+    --minecraft-black: #000000; /* §0 */
+    --minecraft-dark-blue: #0000AA; /* §1 */
+    --minecraft-dark-green: #00AA00; /* §2 */
+    --minecraft-dark-aqua: #00AAAA; /* §3 */
+    --minecraft-dark-red: #AA0000; /* §4 */
+    --minecraft-dark-purple: #AA00AA; /* §5 */
+    --minecraft-gold: #FFAA00; /* §6 */
+    --minecraft-gray: #AAAAAA; /* §7 */
+    --minecraft-dark-gray: #555555; /* §8 */
+    --minecraft-blue: #5555FF; /* §9 */
+    --minecraft-green: #55FF55; /* §a */
+    --minecraft-aqua: #55FFFF; /* §b */
+    --minecraft-red: #FF5555; /* §c */
+    --minecraft-light-purple: #FF55FF; /* §d */
+    --minecraft-yellow: #FFFF55; /* §e */
+    --minecraft-white: #FFFFFF; /* §f */
+    /* @formatter:on */
+}
+
+a.item-link {
+    text-decoration: none;
+}
+
+a.item-link:hover {
+    opacity: 75%;
+}
+
+.coins-text {
+    color: var(--minecraft-gold);
+}
+
+.minecraft-text {
+    font-family: "Minecraft", monospace !important;
+    font-size: calc(12 / 14 * 100%);
+    text-shadow: 1px 1px 0.5px #000;
+}

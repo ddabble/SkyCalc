@@ -24,6 +24,7 @@
     <link rel="stylesheet" href="{% static 'lib/fomantic-ui/semantic.min.css' %}"/>
     <script src="{% static 'lib/fomantic-ui/semantic.min.js' %}"></script>
 
+    <link rel="stylesheet" href="{% static 'SkyCalc/css/skyblock.css' %}"/>
     {# This should be placed after other libraries' stylesheets so that it has a higher selector priority #}
     <link rel="stylesheet" href="{% static 'SkyCalc/css/style.css' %}"/>
 
@@ -32,6 +33,7 @@
     <script src="{% static 'SkyCalc/js/accessibility_utils.js' %}"></script>
 
     <script defer src="{% static 'SkyCalc/js/common_deferred_code.js' %}"></script>
+    <script defer src="{% static 'SkyCalc/js/skyblock.js' %}"></script>
 
     {# Should be kept at the bottom of `<head>`, so that deferred form media scripts are loaded after the scripts linked above #}
     {% block extra_head %}{% endblock extra_head %}

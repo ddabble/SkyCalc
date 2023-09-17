@@ -1,0 +1,12 @@
+{% extends 'admin/base.html' %}
+{% load static %}
+
+
+{% block extrahead %}
+    <link rel="stylesheet" href="{% static 'SkyCalc/css/font_faces.css' %}"/>
+
+    <script src="{% static 'lib/jquery/jquery.min.js' %}"></script>
+
+    <link rel="stylesheet" href="{% static 'SkyCalc/css/skyblock.css' %}"/>
+    <script defer src="{% static 'SkyCalc/js/skyblock.js' %}"></script>
+{% endblock extrahead %}
