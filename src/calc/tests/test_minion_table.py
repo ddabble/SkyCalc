@@ -6,7 +6,7 @@ from django.test import TestCase
 from SkyCalc.deserializers.caching import RecipeItemCache
 from item.models import Item
 from util.misc_utils import powerset
-from ..views import CompactingChoice, MinionTableView
+from ..views.minion import CompactingChoice, MinionTableView
 
 
 class MinionTableCalculationTests(TestCase):

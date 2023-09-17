@@ -25,7 +25,7 @@ from minion.models import (
     MinionStorageComponent, MinionType,
 )
 from util.view_utils import QueryParameterFormMixin
-from .forms import MinionTableForm, MinionTableQueryForm, TableOrderByStruct
+from ..forms import MinionTableForm, MinionTableQueryForm, TableOrderByStruct
 
 CompactingChoice = Recipe.CompactingChoice
 FuelCostChoice = MinionTableForm.FuelCostChoice
@@ -270,7 +270,7 @@ class MinionTableView(QueryParameterFormMixin, FormMixin, TemplateView):
     form_class = MinionTableForm
     query_param_form_class = MinionTableQueryForm
     ignore_params_not_on_form = True
-    template_name = 'calc/minion_table.html'
+    template_name = 'calc/minion/minion_table.html'
 
     LISTED_MINION_TIERS: Final = {
         struct.tier_value

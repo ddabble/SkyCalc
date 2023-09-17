@@ -5,7 +5,7 @@ from django.utils.safestring import SafeString, mark_safe
 
 from item.templatetags.item_tags import coin_text
 from minion.models import AutomatedShippingComponent
-from ..views import BoughtFromEnum, BoughtItemContextStruct, SoldItemContextStruct
+from ..views.minion import BoughtFromEnum, BoughtItemContextStruct, SoldItemContextStruct
 
 register = template.Library()
 
@@ -38,7 +38,7 @@ def overflowing_items_sold_to_text(item_struct: SoldItemContextStruct,
     return _base_sold_to_text(item_struct, sold_to_str)
 
 
-@register.inclusion_tag('calc/minion_table__bought_from_list.html')
+@register.inclusion_tag('calc/minion/minion_table__bought_from_list.html')
 def bought_from_list(item_structs: Iterable[BoughtItemContextStruct]) -> dict:
     item_dicts = [_bought_from_list__item_dict(item_struct) for item_struct in item_structs]
     return {

@@ -12,8 +12,8 @@
 
 {% block extra_head %}
     {{ form.media }}
-    <link rel="stylesheet" href="{% static 'calc/css/minion_table.css' %}"/>
-    <script defer src="{% static 'calc/js/minion_table.js' %}"></script>
+    <link rel="stylesheet" href="{% static 'calc/minion/css/minion_table.css' %}"/>
+    <script defer src="{% static 'calc/minion/js/minion_table.js' %}"></script>
 {% endblock extra_head %}
 
 {% block body %}
@@ -84,7 +84,7 @@
                 <thead>
                 <tr>
                     {% for table_header_dict in table_header_dicts %}
-                        {% include 'calc/minion_table__header_cell.html' with header_cell_dict=table_header_dict %}
+                        {% include 'calc/minion/minion_table__header_cell.html' with header_cell_dict=table_header_dict %}
                     {% endfor %}
                 </tr>
                 </thead>

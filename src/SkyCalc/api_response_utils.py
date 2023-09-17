@@ -6,7 +6,7 @@ from item.models import Item
 
 if TYPE_CHECKING:
     # This import can only be used for type checking
-    from calc.views import BoughtFromEnum
+    from calc.views.minion import BoughtFromEnum
 
 
 class BazaarPriceChoice(TextChoices):
@@ -22,7 +22,7 @@ class BazaarPriceChoice(TextChoices):
 
     def get_price__and__bought_from(self, item: Item, bazaar_api_response: dict
                                     ) -> tuple[float | None, 'BoughtFromEnum']:
-        from calc.views import BoughtFromEnum  # Avoids circular importing
+        from calc.views.minion import BoughtFromEnum  # Avoids circular importing
 
         price = self.get_price(item, bazaar_api_response)
         if price is not None:
