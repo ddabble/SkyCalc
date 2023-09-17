@@ -6,6 +6,7 @@ from typing import Final, Self, TypeVar
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.db.models import Count, JSONField, Q, Value
+from django.utils.safestring import SafeString
 from simple_history.models import HistoricalRecords
 
 from util.admin_utils import url_to_admin_change_form
@@ -167,7 +168,7 @@ class Item(models.Model):
     def __str__(self):
         return self.TEXT_FORMATTING_REGEX.sub("", self.name)
 
-    def __html__(self):
+    def __html__(self) -> SafeString:
         from item.templatetags.item_tags import item_text  # Avoids circular importing
 
         return item_text(self)
