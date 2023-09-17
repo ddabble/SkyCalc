@@ -9,7 +9,7 @@ from simple_history.admin import SimpleHistoryAdmin
 from minion.models import MinionItem
 from util import html_utils
 from util.admin_utils import link_to_admin_change_form, list_filter_factory
-from util.material_utils import skull_skin_dict_from_material, skull_skin_url_from_dict
+from util.material_utils import skull_skin_dict_from_material
 from util.misc_utils import get_attrs, standard_format_number
 from util.templatetags.html_tags import colored_text
 from .forms import ItemForm
@@ -61,7 +61,10 @@ class ItemCategoryAdmin(admin.ModelAdmin):
 
 
 class MaterialAdmin(SimpleHistoryAdmin):
-    list_display = ['base_material_id', 'glowing', 'get_color_code', 'get_skull_skin', 'get_num_items']
+    list_display = [
+        'base_material_id', 'glowing', 'get_color_code', 'get_skull_skin',
+        'get_img__changelist', 'get_num_items',
+    ]
     list_filter = [
         'glowing',
         list_filter_factory(
@@ -75,6 +78,16 @@ class MaterialAdmin(SimpleHistoryAdmin):
     ]
     search_fields = ['base_material_id', 'color_code', 'skull_skin']
     ordering = ['base_material_id']
+
+    fieldsets = [
+        (None, {
+            'fields': [
+                'base_material_id', 'glowing', 'color_code', 'skull_skin',
+                'get_img__form',
+            ],
+        }),
+    ]
+    readonly_fields = ['get_img__form']
 
     @admin.display(ordering='color_code', description=Material._meta.get_field('color_code').verbose_name)
     def get_color_code(self, material: Material):
@@ -90,26 +103,39 @@ class MaterialAdmin(SimpleHistoryAdmin):
             return None
 
         skull_skin_dict = skull_skin_dict_from_material(material)
-        skull_skin_url = skull_skin_url_from_dict(skull_skin_dict)
         prettified_skull_skin_json = json.dumps(skull_skin_dict, indent=4, ensure_ascii=False)
-        return format_html(f"""
-            <img src="{skull_skin_url}" alt="The skull skin for this material." width="64"/>
-            <details>
-                <summary>Decoded skull skin JSON</summary>
-                <pre style="max-width: 25em; white-space: pre-wrap; word-wrap: break-word;">{{}}</pre>
-            </details>
-        """, prettified_skull_skin_json)
+        return format_html(f"""<details>
+            <summary>Decoded skull skin JSON</summary>
+            <pre style="max-width: 25em; white-space: pre-wrap; word-wrap: break-word;">{{}}</pre>
+        </details>""", prettified_skull_skin_json)
 
     @admin.display(ordering='item_count', description="number of items")
     def get_num_items(self, material: Material):
         # noinspection PyUnresolvedReferences
         return material.item_count
 
+    @admin.display(description="rendered image")
+    def get_img__changelist(self, material: Material):
+        return self.get_img(material, extra_attrs='width="64"')
+
+    @admin.display(description="rendered image")
+    def get_img__form(self, material: Material):
+        return self.get_img(material)
+
     def get_queryset(self, request):
         return (
             super().get_queryset(request)
             .annotate(item_count=Count('items'))
         )
+
+    @staticmethod
+    def get_img(material: Material, *, extra_attrs: str = ""):
+        img_url = material_img_url(material)
+        if not img_url:
+            return mark_safe("<i>No image URL found.</i>")
+        return mark_safe(f"""
+            <img src="{img_url}" alt="A rendered image of this material." {extra_attrs}/>
+        """)
 
 
 class ItemAdmin(SimpleHistoryAdmin):
@@ -139,7 +165,17 @@ class ItemAdmin(SimpleHistoryAdmin):
     ordering = ['id']
 
     form = ItemForm
+    fieldsets = [
+        (None, {
+            'fields': [
+                'id', 'name', 'tier', 'category', 'material',
+                'get_material_img',
+                'npc_sell_price', 'extra_data',
+            ],
+        }),
+    ]
     raw_id_fields = ['material']
+    readonly_fields = ['get_material_img']
 
     @admin.display(ordering='name', description=Item._meta.get_field('name').verbose_name)
     def get_name(self, item: Item):
@@ -188,6 +224,15 @@ class ItemAdmin(SimpleHistoryAdmin):
             <summary>Extra data</summary>
             <pre>{}</pre>
         </details>""", prettified_json)
+
+    @admin.display(description="rendered material image")
+    def get_material_img(self, item: Item):
+        material_url = material_img_url(item.material)
+        if not material_url:
+            return mark_safe("<i>No image URL found.</i>")
+        return format_html(f"""
+            <img src="{material_url}" alt="Image of {{}}."/>
+        """, item.name)
 
     def get_queryset(self, request):
         return (
