@@ -96,9 +96,9 @@ class MaterialAdmin(SimpleHistoryAdmin):
         </details>""", material.skull_skin)
 
     @admin.display(ordering='item_count', description="number of items")
-    def get_num_items(self, item_category: ItemCategory):
+    def get_num_items(self, material: Material):
         # noinspection PyUnresolvedReferences
-        return item_category.item_count
+        return material.item_count
 
     def get_queryset(self, request):
         return (
@@ -151,7 +151,7 @@ class ItemAdmin(SimpleHistoryAdmin):
 
     @admin.display(description=Item._meta.get_field('material').verbose_name)
     def get_material(self, item: Item):
-        return link_to_admin_change_form(item.material) if item.material else None
+        return link_to_admin_change_form(item.material)
 
     @admin.display(description="related objects")
     def get_related_objects(self, item: Item):
