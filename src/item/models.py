@@ -3,6 +3,7 @@ from collections.abc import Sequence
 from functools import cache, cached_property
 from typing import Final, Self, TypeVar
 
+from bs4 import BeautifulSoup
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.db.models import Count, JSONField, Q, Value
@@ -166,7 +167,11 @@ class Item(models.Model):
     history = HistoricalRecords()
 
     def __str__(self):
-        return self.TEXT_FORMATTING_REGEX.sub("", self.name)
+        from item.templatetags.item_tags import html_from_minecraft_formatting  # Avoids circular importing
+
+        # Remove any formatting codes from the name
+        name_html = html_from_minecraft_formatting(self.name)
+        return BeautifulSoup(name_html).text
 
     def __html__(self) -> SafeString:
         from item.templatetags.item_tags import item_text  # Avoids circular importing
