@@ -263,6 +263,10 @@ class MinionTypeContextStruct:
 
 
 class MinionTableView(QueryParameterFormMixin, FormMixin, TemplateView):
+    """
+    Displays a calculator in the shape of a form and a sortable result table,
+    heavily inspired by https://hypixel-skyblock.fandom.com/wiki/Calculator:MinionFullProfitTable.
+    """
     form_class = MinionTableForm
     query_param_form_class = MinionTableQueryForm
     ignore_params_not_on_form = True
