@@ -231,9 +231,7 @@ def item_text(item: Item, *, text_suffix="", link=False, link_classes="item-link
 @register.simple_tag
 def num_items_text(num: int | float, item: Item, *, link=False, link_classes="item-link") -> SafeString:
     item_html = item_text(item, link=link, link_classes=link_classes)
-    return mark_safe(f"""<span class="no-wrap">
-        {num_text(num)} {item_html}
-    </span>""")
+    return mark_safe(f'<span class="no-wrap">{num_text(num)} {item_html}</span>')
 
 
 @register.simple_tag
