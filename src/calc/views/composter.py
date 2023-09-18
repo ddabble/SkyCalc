@@ -1,5 +1,6 @@
 from collections.abc import Callable
 from dataclasses import dataclass
+from typing import Final
 
 from django.views.generic import TemplateView
 
@@ -37,9 +38,18 @@ class ComposterOrganicMatterView(TemplateView):
     Displays a table heavily inspired by the "Organic Matter Table" at
     https://hypixel-skyblock.fandom.com/wiki/Composter#Organic_Matter.
     """
+    NUM_ROWS_ON_TINY_LAYOUT: Final = 3
+
     template_name = 'calc/composter/composter_organic_matter.html'
 
     def get_context_data(self, **kwargs):
+        return {
+            **self.static__get_context_data(**kwargs),
+            **super().get_context_data(**kwargs),
+        }
+
+    @classmethod
+    def static__get_context_data(cls, *, tiny_layout=False, **kwargs):
         composter_data_components = ComposterDataComponent.objects.select_related('item_ptr__tier')
         bazaar_data: dict = JSONAPIResponseCache.HYPIXEL_BAZAAR_API.response
         compost_buy_price: float = BazaarPriceChoice.BUY.get_price(Item.COMPOST, bazaar_data)
@@ -63,9 +73,13 @@ class ComposterOrganicMatterView(TemplateView):
 
         composter_structs.sort(key=composter_struct_key)
 
+        if tiny_layout:
+            composter_structs = composter_structs[:cls.NUM_ROWS_ON_TINY_LAYOUT]
+
         return {
             'composter_structs': composter_structs,
             'compost': Item.COMPOST,
             'compost_buy_price': compost_buy_price,
-            **super().get_context_data(**kwargs),
+            'tiny_layout': tiny_layout,
+            **kwargs,
         }

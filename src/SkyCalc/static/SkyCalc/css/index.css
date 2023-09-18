@@ -1,3 +1,33 @@
 .object-link-list a {
     color: #AAA; /* The color of Minecraft's `§7` (gray) text code */
 }
+
+
+/*
+ * Styling for the rail on the right side of the page
+ */
+
+.right-side-rail {
+    font-size: 1rem;
+}
+
+
+/* Desktop and tablet layout */
+@media screen and (min-width: 768px) {
+    .right-side-rail {
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 300px; /* Same as for Fomantic-UI's `.ui.rail` */
+        height: 100%;
+        margin-left: 2rem;
+    }
+}
+
+
+/* Mobile layout; the right rail is moved to be part of the normal page flow */
+@media screen and (max-width: 767.98px) {
+    .right-side-rail {
+        margin: 4em 2em;
+    }
+}

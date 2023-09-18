@@ -1,53 +1,12 @@
 {% extends 'SkyCalc/base.html' %}
-{% load item_tags %}
 
 
 {% block title %}Composter Calculator{% endblock title %}
 
 {% block body %}
     <div class="ui text container">
-
         <h1>Composter Calculator</h1>
 
-        <div class="no-wrap ui inverted info message">
-            Buy price of {% num_items_text 1 compost link=True %}:
-            <b>{% coin_text compost_buy_price %}</b>
-        </div>
-
-        <table class="ui head stuck unstackable inverted striped celled table"
-               aria-label="Table of compostable items and their costs and profits per compost generated"
-               aria-readonly="true">
-            <thead>
-            <tr>
-                <th>Items per Compost</th>
-                <th>Bazaar Cost</th>
-                <th>Profit per Compost</th>
-            </tr>
-            </thead>
-            <tbody>
-            {% for composter_struct in composter_structs %}
-                <tr>
-                    <td>
-                        {% num_items_text composter_struct.num_per_compost composter_struct.item link=True %}
-                    </td>
-                    <td>
-                        {% if composter_struct.cost_per_compost is not None %}
-                            {% coin_text composter_struct.cost_per_compost %}
-                        {% else %}
-                            <i>Not sold on the Bazaar</i>
-                        {% endif %}
-                    </td>
-                    <td>
-                        {% if composter_struct.cost_per_compost is not None %}
-                            <b>{% coin_text composter_struct.profit_per_compost %}</b>
-                        {% else %}
-                            <i>Not sold on the Bazaar</i>
-                        {% endif %}
-                    </td>
-                </tr>
-            {% endfor %}
-            </tbody>
-        </table>
-
+        {% include 'calc/composter/composter_organic_matter__contents.html' %}
     </div>
 {% endblock body %}

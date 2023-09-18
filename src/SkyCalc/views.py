@@ -3,10 +3,12 @@ from collections.abc import Callable
 from django.contrib import messages
 from django.contrib.auth.mixins import PermissionRequiredMixin
 from django.shortcuts import redirect
+from django.template.loader import render_to_string
 from django.utils.safestring import mark_safe
 from django.views import View
 from django.views.generic import TemplateView
 
+from calc.views.composter import ComposterOrganicMatterView
 from item.views import UpdateItemsFromHypixelAPIView, UpdateItemsFromWikiView
 from util.datetime_utils import long_datetime_format
 from .models import JSONAPIResponseCache
@@ -22,6 +24,10 @@ class IndexView(TemplateView):
         return super().get_context_data(**{
             'user_can_update_items_from_hypixel': UpdateItemsFromHypixelAPIView.user_has_permission(self.request.user),
             'user_can_update_items_from_wiki': UpdateItemsFromWikiView.user_has_permission(self.request.user),
+            'rendered_composter_calculator': render_to_string(
+                'calc/composter/composter_organic_matter__contents.html',
+                context=ComposterOrganicMatterView.static__get_context_data(tiny_layout=True),
+            ),
             **kwargs,
         })
 
