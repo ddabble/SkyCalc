@@ -21,15 +21,15 @@ class IndexView(TemplateView):
     }
 
     def get_context_data(self, **kwargs):
-        return super().get_context_data(**{
+        return {
             'user_can_update_items_from_hypixel': UpdateItemsFromHypixelAPIView.user_has_permission(self.request.user),
             'user_can_update_items_from_wiki': UpdateItemsFromWikiView.user_has_permission(self.request.user),
             'rendered_composter_calculator': render_to_string(
                 'calc/composter/composter_organic_matter__contents.html',
                 context=ComposterOrganicMatterView.static__get_context_data(tiny_layout=True),
             ),
-            **kwargs,
-        })
+            **super().get_context_data(**kwargs),
+        }
 
 
 class UpdateBazaarCacheView(PermissionRequiredMixin, View):
