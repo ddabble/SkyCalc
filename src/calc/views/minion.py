@@ -378,7 +378,7 @@ class MinionTableView(QueryParameterFormMixin, FormMixin, TemplateView):
             minion_item_conversion_input_cache=minion_item_conversion_input_cache,
         )
 
-        return super().get_context_data(**{
+        return {
             'table_header_dicts': self.get_table_header_dicts(order_by_struct),
             'minion_type_structs': minion_type_structs,
             'num_minions': num_minions,
@@ -387,8 +387,8 @@ class MinionTableView(QueryParameterFormMixin, FormMixin, TemplateView):
             'current_query_params': self.request.GET,
             'query_params_not_on_form': {name: value for name, value in self.request.GET.items()
                                          if name not in self.form_class.base_fields},
-            **kwargs,
-        })
+            **context_data,
+        }
 
     @classmethod
     def get_minion_type_structs(
