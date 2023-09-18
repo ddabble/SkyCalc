@@ -378,7 +378,7 @@ class RecipeItem(ItemConversionThroughBase):
 
 
 class ComposterDataComponent(models.Model):
-    ORGANIC_MATTER_PER_COMPOST = 4000
+    ORGANIC_MATTER_PER_COMPOST: Final = 4000
 
     item_ptr = models.OneToOneField(
         primary_key=True,
