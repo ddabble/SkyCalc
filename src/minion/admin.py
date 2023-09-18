@@ -98,7 +98,7 @@ class MinionAdmin(SimpleHistoryAdmin):
     def get_cooldown_seconds(self, minion: Minion):
         return minion.cooldown_display
 
-    @admin.display(ordering='-cooldown_seconds', description="Harvests per minute")
+    @admin.display(ordering='-cooldown_seconds', description="harvests per minute")
     def get_harvests_per_minute(self, minion: Minion):
         return standard_format_number(60 * minion.harvests_per_second)
 
