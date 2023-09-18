@@ -12,6 +12,7 @@ from simple_history.models import HistoricalRecords
 
 from util.admin_utils import url_to_admin_change_form
 from util.misc_utils import format_num_str
+from util.model_utils import CachedModelInstanceDescriptor
 from util.validators import hex_color_validator
 
 
@@ -165,6 +166,8 @@ class Item(models.Model):
 
     objects = ItemQuerySet.as_manager()
     history = HistoricalRecords()
+
+    COMPOST: Final[Self] = CachedModelInstanceDescriptor(pk='COMPOST')
 
     def __str__(self):
         from item.templatetags.item_tags import html_from_minecraft_formatting  # Avoids circular importing
