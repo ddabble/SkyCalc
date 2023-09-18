@@ -1,6 +1,7 @@
 from collections.abc import Iterable
 from copy import copy
 from itertools import chain, combinations
+from math import floor, log10
 from operator import attrgetter
 from typing import TypeVar
 
@@ -52,8 +53,11 @@ def powerset(iterable: Iterable[T]) -> tuple[tuple[T, ...], ...]:
 
 
 def standard_format_number(num: int | float) -> str:
-    if 0 < num < 1:
-        return f"{num:.15f}".rstrip("0")
+    if 0 < abs(num) < 1:
+        magnitude = floor(log10(num))
+        num_decimal_zeros = -magnitude - 1
+        significant_digits_displayed = 3
+        return floatformat(num, num_decimal_zeros + significant_digits_displayed).rstrip("0")
 
     return floatformat(num, "-1g")
 
