@@ -128,11 +128,11 @@ class ItemQuerySet(models.QuerySet):
 
 
 class Item(models.Model):
-    FORMATTING_CODE_REGEX_PARAM = 'code_char'
-    FORMATTING_CODE_REGEX = re.compile(fr"§(?P<{FORMATTING_CODE_REGEX_PARAM}>[0-9a-z])")
-    VERBOSE_COLOR_NAME_REGEX_PARAM = 'name'
-    VERBOSE_COLOR_NAME_REGEX = re.compile(fr"%%(?P<{VERBOSE_COLOR_NAME_REGEX_PARAM}>\w+)%%")
-    TEXT_FORMATTING_REGEX = re.compile(fr"{FORMATTING_CODE_REGEX.pattern}|{VERBOSE_COLOR_NAME_REGEX.pattern}")
+    FORMATTING_CODE_REGEX_PARAM: Final = 'code_char'
+    FORMATTING_CODE_REGEX: Final = re.compile(fr"§(?P<{FORMATTING_CODE_REGEX_PARAM}>[0-9a-z])")
+    VERBOSE_COLOR_NAME_REGEX_PARAM: Final = 'name'
+    VERBOSE_COLOR_NAME_REGEX: Final = re.compile(fr"%%(?P<{VERBOSE_COLOR_NAME_REGEX_PARAM}>\w+)%%")
+    TEXT_FORMATTING_REGEX: Final = re.compile(fr"{FORMATTING_CODE_REGEX.pattern}|{VERBOSE_COLOR_NAME_REGEX.pattern}")
 
     id = models.CharField(primary_key=True, max_length=64, verbose_name="ID",
                           help_text="The 'id' field from Hypixel's API.")
