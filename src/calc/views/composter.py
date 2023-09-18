@@ -67,4 +67,5 @@ class ComposterOrganicMatterView(TemplateView):
             'composter_structs': composter_structs,
             'compost': Item.COMPOST,
             'compost_buy_price': compost_buy_price,
+            **super().get_context_data(**kwargs),
         }

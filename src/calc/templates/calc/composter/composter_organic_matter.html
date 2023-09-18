@@ -2,12 +2,16 @@
 {% load item_tags %}
 
 
+{% block title %}Composter Calculator{% endblock title %}
+
 {% block body %}
     <div class="ui text container">
 
+        <h1>Composter Calculator</h1>
+
         <div class="no-wrap ui inverted info message">
             Buy price of {% num_items_text 1 compost link=True %}:
-            {% coin_text compost_buy_price %}
+            <b>{% coin_text compost_buy_price %}</b>
         </div>
 
         <table class="ui head stuck unstackable inverted striped celled table"
