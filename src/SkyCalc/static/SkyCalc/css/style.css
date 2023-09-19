@@ -88,3 +88,7 @@ input:where([type="checkbox"], [type="radio"]):focus-visible + label::before,
 input + a.clear-button:focus-visible .remove.icon {
     outline: 2px solid #54C8FF !important; /* Same color as Fomantic-UI's `.ui.inverted.blue.button` */
 }
+
+.aria-accordion.accordion > a.title {
+    display: block;
+}
