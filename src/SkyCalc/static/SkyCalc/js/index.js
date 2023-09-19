@@ -1,0 +1,1 @@
+setUpARIAAccordion($(".aria-accordion"));

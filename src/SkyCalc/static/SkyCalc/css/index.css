@@ -9,6 +9,7 @@
 
 .right-side-rail {
     font-size: 1rem;
+    background-color: var(--secondary-background-color);
 }
 
 
@@ -18,7 +19,7 @@
         position: absolute;
         top: 0;
         right: 0;
-        width: 300px; /* Same as for Fomantic-UI's `.ui.rail` */
+        width: calc(300px + 2 * 1em); /* Width of `.ui.rail` + 2 * left/right padding of `.ui.styled.accordion>.content` */
         height: 100%;
         margin-left: 2rem;
     }
@@ -29,5 +30,6 @@
 @media screen and (max-width: 767.98px) {
     .right-side-rail {
         margin: 4em 2em;
+        border-radius: 0.28571429rem; /* Same as for Fomantic-UI's `.ui.styled.accordion` */
     }
 }

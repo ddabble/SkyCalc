@@ -4,6 +4,7 @@
 
 {% block extra_head %}
     <link rel="stylesheet" href="{% static 'SkyCalc/css/index.css' %}"/>
+    <script defer src="{% static 'SkyCalc/js/index.js' %}"></script>
 {% endblock extra_head %}
 
 {% block body %}
@@ -53,12 +54,19 @@
         </a>
 
         <div class="right-side-rail">
-            <h2>Composter Calculator</h2>
-            {{ rendered_composter_calculator }}
-            <br/>
-            <a class="ui inverted button" href="{% url 'composter_organic_matter' %}">
-                View full calculator
-            </a>
+            <div class="aria-accordion ui inverted styled fluid accordion">
+                <a class="active title">
+                    <i class="dropdown icon"></i>
+                    Composter Calculator
+                </a>
+                <div class="active content">
+                    {{ rendered_composter_calculator }}
+                    <br/>
+                    <a class="ui inverted button" href="{% url 'composter_organic_matter' %}">
+                        View full calculator
+                    </a>
+                </div>
+            </div>
         </div>
 
     </div>
