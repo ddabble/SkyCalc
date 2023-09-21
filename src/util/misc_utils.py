@@ -64,3 +64,55 @@ def standard_format_number(num: int | float) -> str:
 
 def format_num_str(num: int | float) -> str:
     return f"{standard_format_number(num)} ×"
+
+
+def arithmetic_series(a_1: int, a_n: int, n: int) -> int:
+    """See https://en.wikipedia.org/wiki/Arithmetic_progression#Sum."""
+    return n * (a_1 + a_n) // 2
+
+
+def zigzag_index_of_an_infinite_grid(x: int, y: int) -> int:
+    """
+    ``x`` and ``y`` are 0-based indices of a grid cell, with the origin in the top left corner.
+
+    Returns an index from a 1-dimensional version of an infinite grid.
+    The indexing starts at 0 in the grid's top left corner, and continues at the beginning of the next diagonal
+    -- from the top right of each diagonal to the bottom left.
+    Following is an illustration of the first 6 "zigzag-indices" of an infinite grid:
+    ::
+        0 1 3 ...
+        2 4 ...
+        5 ...
+        ...
+    """
+    right_shifted_x = x + y
+    partly_shifted_index = arithmetic_series(0, right_shifted_x, right_shifted_x + 1)
+    down_shifted_index = partly_shifted_index + y
+    return down_shifted_index
+
+
+def zigzag_index_of_grid(x: int, y: int, *, num_cols: int, num_rows: int) -> int:
+    """
+    ``x`` and ``y`` are 0-based indices of a grid cell, with the origin in the top left corner.
+
+    Returns an index from a 1-dimensional version of a grid with ``num_cols`` columns and ``num_rows`` rows.
+    The indexing starts at 0 in the grid's top left corner, and continues at the beginning of the next diagonal
+    -- from the top right of each diagonal to the bottom left.
+    Following is an illustration of the "zigzag-indices" of a 4 x 3 grid:
+    ::
+        0  1  3  6
+        2  4  7  9
+        5  8 10 11
+    """
+    unbounded_zigzag_index = zigzag_index_of_an_infinite_grid(x, y)
+    # Index of one of the grid's diagonals; see
+    # https://media.geeksforgeeks.org/wp-content/uploads/20200716201927/matrix.png for an illustration
+    diagonal_index = x + y
+    zigzag_index = unbounded_zigzag_index
+    if diagonal_index > num_rows:
+        n_th_invalid_diagonal = diagonal_index - num_rows
+        zigzag_index -= zigzag_index_of_an_infinite_grid(n_th_invalid_diagonal, 0)
+    if diagonal_index > (num_cols - 1):
+        n_th_invalid_diagonal = diagonal_index - (num_cols - 1)
+        zigzag_index -= zigzag_index_of_an_infinite_grid(n_th_invalid_diagonal, 0)
+    return zigzag_index

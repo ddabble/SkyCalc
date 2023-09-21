@@ -3,12 +3,48 @@
 
 
 {% block extra_head %}
+    <style>
+        {# These variables are used in `index.css` #}
+        .skycalc-logo {
+            --num-pixel-cols: {{ logo_num_pixel_cols }};
+            --num-pixel-rows: {{ logo_num_pixel_rows }};
+            --pixel-size: {{ logo_pixel_size_in_pixels }}px;
+            --fps: {{ logo_fps }};
+        }
+    </style>
     <link rel="stylesheet" href="{% static 'SkyCalc/css/index.css' %}"/>
+    <!--suppress ES6ConvertVarToLetConst -->
+    <script>
+        {# These variables are used in `index.js` #}
+        var logoNumPixelCols = {{ logo_num_pixel_cols }};
+        var logoNumPixelRows = {{ logo_num_pixel_rows }};
+    </script>
     <script defer src="{% static 'SkyCalc/js/index.js' %}"></script>
 {% endblock extra_head %}
 
 {% block body %}
     <div class="ui text container">
+        <div class="skycalc-logo">
+            <div class="visible-to-screen-readers-only">
+                <h1>SkyCalc</h1>
+                <svg aria-hidden="true">
+                    <defs>
+                        <clipPath id="logo-clip-path">
+                            <text x="{{ logo_clip_path_x }}" y="{{ logo_clip_path_y }}">
+                                SkyCalc
+                            </text>
+                        </clipPath>
+                    </defs>
+                </svg>
+            </div>
+            <a href="{% url 'index' %}" aria-label="Go to the front page">
+                <div class="pixel-grid">
+                    {% for delay in logo_pixel_animation_delays %}
+                        <div class="pixel" style="animation-delay: {{ delay }}s"></div>
+                    {% endfor %}
+                </div>
+            </a>
+        </div>
 
         {% if user_can_update_items_from_hypixel %}
             <h3>Update items from Hypixel's API</h3>

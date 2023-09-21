@@ -1,4 +1,71 @@
 /*
+ * Styling for the logo
+ */
+
+.skycalc-logo {
+    --num-pixels: calc(var(--num-pixel-cols) * var(--num-pixel-rows));
+    --pixels-initial-width: 110%;
+    --pixels-animated-width: 90%;
+
+    --frame-duration: calc(1s / var(--fps));
+    --num-colors: 10;
+    --num-colors-simultaneously-visible: 10; /* This cannot be less than 2, or the calculation below will divide by 0 */
+    --colors-animation-duration: calc(var(--frame-duration) * var(--num-pixels) / (var(--num-colors-simultaneously-visible) - 1));
+    --colors-animation: animate-logo-colors var(--colors-animation-duration) steps(var(--num-colors), start) infinite;
+}
+
+.skycalc-logo #logo-clip-path {
+    font-size: calc(var(--num-pixel-rows) * var(--pixel-size));
+    font-family: "Minecraft", monospace;
+    font-weight: bold;
+}
+
+.skycalc-logo .pixel-grid {
+    width: calc(var(--num-pixel-cols) * var(--pixel-size));
+    height: calc(var(--num-pixel-rows) * var(--pixel-size));
+    margin: 2em auto;
+    display: grid;
+    grid-template-columns: repeat(var(--num-pixel-cols), var(--pixel-size));
+    grid-template-rows: repeat(var(--num-pixel-rows), var(--pixel-size));
+    clip-path: url(#logo-clip-path);
+    transition: filter 0.25s;
+}
+
+.skycalc-logo .pixel-grid.animate-logo-pixel-gaps-completed:hover {
+    filter: blur(2px);
+}
+
+.skycalc-logo .pixel-grid .pixel {
+    width: var(--pixels-initial-width);
+    height: var(--pixels-initial-width);
+    margin-top: 5%;
+    margin-left: 5%;
+    /* Based on https://codepen.io/shironitus/pen/QWyNBqx */
+    background-image: linear-gradient(90deg, #03A9F4, #F441A5, #FFEB3B, #03A9F4);
+    background-size: 10000%;
+    animation: var(--colors-animation);
+}
+
+.skycalc-logo .pixel-grid.animate-logo-colors-completed:not(.animate-logo-pixel-gaps-completed):hover .pixel {
+    animation: var(--colors-animation), animate-logo-pixel-gaps 0.5s forwards;
+}
+
+.skycalc-logo .pixel-grid:not(:hover) .pixel {
+    /* This property must be placed *after* the `animation` properties above, to not be overridden by them */
+    animation-play-state: paused;
+}
+
+.skycalc-logo .pixel-grid.animate-logo-pixel-gaps-completed .pixel {
+    transition: width 0.25s, height 0.25s;
+}
+
+.skycalc-logo .pixel-grid.animate-logo-pixel-gaps-completed:hover .pixel {
+    width: var(--pixels-animated-width);
+    height: var(--pixels-animated-width);
+}
+
+
+/*
  * Styling for the rail on the right side of the page
  */
 
@@ -35,5 +102,27 @@
     .right-side-rail {
         margin: 4em 2em;
         border-radius: 0.28571429rem; /* Same as for Fomantic-UI's `.ui.styled.accordion` */
+    }
+}
+
+
+@keyframes animate-logo-colors {
+    0% {
+        background-position-x: 0;
+    }
+    100% {
+        background-position-x: 100%;
+    }
+}
+
+
+@keyframes animate-logo-pixel-gaps {
+    0% {
+        width: var(--pixels-initial-width);
+        height: var(--pixels-initial-width);
+    }
+    100% {
+        width: var(--pixels-animated-width);
+        height: var(--pixels-animated-width);
     }
 }
