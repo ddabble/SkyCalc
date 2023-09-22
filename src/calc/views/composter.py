@@ -41,6 +41,9 @@ class ComposterOrganicMatterView(TemplateView):
     NUM_ROWS_ON_TINY_LAYOUT: Final = 3
 
     template_name = 'calc/composter/composter_organic_matter.html'
+    extra_context = {
+        'page_title': "Composter Calculator",
+    }
 
     def get_context_data(self, **kwargs):
         return {

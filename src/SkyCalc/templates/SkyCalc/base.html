@@ -1,5 +1,6 @@
 {% load static %}
 {% load url_tags %}
+{% load misc_tags %}
 
 
 <!DOCTYPE html>
@@ -7,7 +8,7 @@
 <head>
     <title>
         {% block title_full %}
-            {% block title %}{{ page_title }}{% endblock title %}
+            {% block title %}{{ page_title|raise_error_if_false }}{% endblock title %}
             | {% block base_title %}SkyCalc{% endblock base_title %}
         {% endblock title_full %}
     </title>
@@ -17,7 +18,7 @@
 
     {% block open_graph_meta %}
         <meta property="og:title"
-              content="{% block og_title %}{{ page_title }}{% endblock og_title %}"/>
+              content="{% block og_title %}{{ page_title|raise_error_if_false }}{% endblock og_title %}"/>
         <meta property="og:site_name" content="SkyCalc"/>
         <meta property="og:image" content="{% spaceless %}
             {% block og_image_absolute_uri %}

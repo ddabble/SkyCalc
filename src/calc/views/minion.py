@@ -271,6 +271,9 @@ class MinionTableView(QueryParameterFormMixin, FormMixin, TemplateView):
     query_param_form_class = MinionTableQueryForm
     ignore_params_not_on_form = True
     template_name = 'calc/minion/minion_table.html'
+    extra_context = {
+        'page_title': "Minion Calculator",
+    }
 
     LISTED_MINION_TIERS: Final = {
         struct.tier_value
