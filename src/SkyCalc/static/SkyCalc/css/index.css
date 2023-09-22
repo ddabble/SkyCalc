@@ -38,8 +38,6 @@
 .skycalc-logo .pixel-grid .pixel {
     width: var(--pixels-initial-width);
     height: var(--pixels-initial-width);
-    margin-top: 5%;
-    margin-left: 5%;
     /* Based on https://codepen.io/shironitus/pen/QWyNBqx */
     background-image: linear-gradient(90deg, #03A9F4, #F441A5, #FFEB3B, #03A9F4);
     background-size: 10000%;
