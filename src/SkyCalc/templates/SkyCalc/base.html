@@ -1,4 +1,5 @@
 {% load static %}
+{% load url_tags %}
 
 
 <!DOCTYPE html>
@@ -13,6 +14,27 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width"/>
     {% include 'SkyCalc/favicon.html' %}
+
+    {% block open_graph_meta %}
+        <meta property="og:title"
+              content="{% block og_title %}{{ page_title }}{% endblock og_title %}"/>
+        <meta property="og:site_name" content="SkyCalc"/>
+        <meta property="og:image" content="{% spaceless %}
+            {% block og_image_absolute_uri %}
+                {% static 'SkyCalc/img/logo/logo_og_thumbnail.png' as og_image_url %}
+                {% get_absolute_uri_for_path request og_image_url %}
+            {% endblock og_image_absolute_uri %}
+        {% endspaceless %}"/>
+        <meta property="og:image:alt" content="{% block og_image_alt %}SkyCalc's logo{% endblock og_image_alt %}"/>
+        {% with site_description="Various calculators for Hypixel's SkyBlock game!" %}
+            <meta property="og:description"
+                  content="{% block og_description %}{{ site_description }}{% endblock og_description %}"/>
+            <meta property="description"
+                  content="{% block description %}{{ site_description }}{% endblock description %}"/>
+        {% endwith %}
+        <meta property="og:type" content="{% block og_type %}website{% endblock og_type %}"/>
+        <meta property="og:url" content="{% get_absolute_uri_no_query request %}"/>
+    {% endblock open_graph_meta %}
 
     <link rel="stylesheet" href="{% static 'SkyCalc/css/font_faces.css' %}"/>
 
