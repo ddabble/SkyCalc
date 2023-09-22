@@ -28,7 +28,6 @@
     grid-template-columns: repeat(var(--num-pixel-cols), var(--pixel-size));
     grid-template-rows: repeat(var(--num-pixel-rows), var(--pixel-size));
     clip-path: url(#logo-clip-path);
-    transition: filter 0.25s;
 }
 
 .skycalc-logo .pixel-grid.animate-logo-pixel-gaps-completed:hover {
@@ -51,10 +50,6 @@
 .skycalc-logo .pixel-grid:not(:hover) .pixel {
     /* This property must be placed *after* the `animation` properties above, to not be overridden by them */
     animation-play-state: paused;
-}
-
-.skycalc-logo .pixel-grid.animate-logo-pixel-gaps-completed .pixel {
-    transition: width 0.25s, height 0.25s;
 }
 
 .skycalc-logo .pixel-grid.animate-logo-pixel-gaps-completed:hover .pixel {
