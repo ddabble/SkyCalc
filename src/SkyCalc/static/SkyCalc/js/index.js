@@ -7,7 +7,7 @@ var logoNumPixelRows;
 const LOGO_COLORS_ANIMATION_NAME = "animate-logo-colors";
 const LOGO_PIXEL_GAPS_ANIMATION_NAME = "animate-logo-pixel-gaps";
 
-const $logoPixelGrid = $(".skycalc-logo .pixel-grid");
+const $logoPixelGrid = $(".SkyCalc-logo .pixel-grid");
 
 setUpARIAAccordion($(".aria-accordion"));
 

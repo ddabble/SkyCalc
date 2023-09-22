@@ -2,7 +2,7 @@
  * Styling for the logo
  */
 
-.skycalc-logo {
+.SkyCalc-logo {
     /*noinspection CssUnknownTarget*/
     --logo-mask-url: url(/static/SkyCalc/img/logo/logo.svg);
 
@@ -21,13 +21,13 @@
     justify-content: center;
 }
 
-.skycalc-logo #logo-clip-path {
+.SkyCalc-logo #logo-clip-path {
     font-size: calc(var(--num-pixel-rows) * var(--pixel-size));
     font-family: "Minecraft", monospace;
     font-weight: bold;
 }
 
-.skycalc-logo .pixel-grid {
+.SkyCalc-logo .pixel-grid {
     width: calc(var(--num-pixel-cols) * var(--pixel-size));
     height: calc(var(--num-pixel-rows) * var(--pixel-size));
     display: grid;
@@ -37,11 +37,11 @@
     mask-image: var(--logo-mask-url);
 }
 
-.skycalc-logo .pixel-grid.animate-logo-pixel-gaps-completed:hover {
+.SkyCalc-logo .pixel-grid.animate-logo-pixel-gaps-completed:hover {
     filter: blur(2px);
 }
 
-.skycalc-logo .pixel-grid .pixel {
+.SkyCalc-logo .pixel-grid .pixel {
     width: var(--pixels-initial-width);
     height: var(--pixels-initial-width);
     /* Based on https://codepen.io/shironitus/pen/QWyNBqx */
@@ -50,16 +50,16 @@
     animation: var(--colors-animation);
 }
 
-.skycalc-logo .pixel-grid.animate-logo-colors-completed:not(.animate-logo-pixel-gaps-completed):hover .pixel {
+.SkyCalc-logo .pixel-grid.animate-logo-colors-completed:not(.animate-logo-pixel-gaps-completed):hover .pixel {
     animation: var(--colors-animation), animate-logo-pixel-gaps 0.5s forwards;
 }
 
-.skycalc-logo .pixel-grid:not(:hover) .pixel {
+.SkyCalc-logo .pixel-grid:not(:hover) .pixel {
     /* This property must be placed *after* the `animation` properties above, to not be overridden by them */
     animation-play-state: paused;
 }
 
-.skycalc-logo .pixel-grid.animate-logo-pixel-gaps-completed:hover .pixel {
+.SkyCalc-logo .pixel-grid.animate-logo-pixel-gaps-completed:hover .pixel {
     width: var(--pixels-animated-width);
     height: var(--pixels-animated-width);
 }
