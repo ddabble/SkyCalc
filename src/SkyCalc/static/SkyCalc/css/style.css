@@ -1,4 +1,6 @@
 html, body {
+    --SkyCalc-blue: #03A9F4;
+
     --background-color: #121212; /* The value of the Django admin dark theme's `--body-bg` variable */
     --secondary-background-color: #212121; /* The value of the Django admin dark theme's `--darkened-bg` variable */
     --default-text-color: #E0E0E0; /* The value of the Django admin dark theme's `--body-quiet-color` variable */

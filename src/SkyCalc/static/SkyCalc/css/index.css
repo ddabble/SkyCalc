@@ -45,7 +45,7 @@
     width: var(--pixels-initial-width);
     height: var(--pixels-initial-width);
     /* Based on https://codepen.io/shironitus/pen/QWyNBqx */
-    background-image: linear-gradient(90deg, #03A9F4, #F441A5, #FFEB3B, #03A9F4);
+    background-image: linear-gradient(90deg, var(--SkyCalc-blue), #F441A5, #FFEB3B, var(--SkyCalc-blue));
     background-size: 10000%;
     animation: var(--colors-animation);
 }
