@@ -48,8 +48,6 @@ class IndexView(TemplateView):
             'logo_num_pixel_cols': num_pixel_cols,
             'logo_num_pixel_rows': num_pixel_rows,
             'logo_pixel_size_in_pixels': pixel_size_in_pixels,
-            'logo_clip_path_x': 0,
-            'logo_clip_path_y': f"{(num_pixel_rows - 1) * pixel_size_in_pixels}px",
             'logo_fps': fps,
             'logo_pixel_animation_delays': [
                 base_delay +

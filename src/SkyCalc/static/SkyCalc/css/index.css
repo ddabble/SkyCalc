@@ -3,6 +3,9 @@
  */
 
 .skycalc-logo {
+    /*noinspection CssUnknownTarget*/
+    --logo-mask-url: url(/static/SkyCalc/img/logo/logo.svg);
+
     --num-pixels: calc(var(--num-pixel-cols) * var(--num-pixel-rows));
     --pixels-initial-width: 110%;
     --pixels-animated-width: 90%;
@@ -27,7 +30,8 @@
     display: grid;
     grid-template-columns: repeat(var(--num-pixel-cols), var(--pixel-size));
     grid-template-rows: repeat(var(--num-pixel-rows), var(--pixel-size));
-    clip-path: url(#logo-clip-path);
+    -webkit-mask-image: var(--logo-mask-url);
+    mask-image: var(--logo-mask-url);
 }
 
 .skycalc-logo .pixel-grid.animate-logo-pixel-gaps-completed:hover {
