@@ -15,6 +15,10 @@
     --num-colors-simultaneously-visible: 10; /* This cannot be less than 2, or the calculation below will divide by 0 */
     --colors-animation-duration: calc(var(--frame-duration) * var(--num-pixels) / (var(--num-colors-simultaneously-visible) - 1));
     --colors-animation: animate-logo-colors var(--colors-animation-duration) steps(var(--num-colors), start) infinite;
+
+    margin: 2em auto;
+    display: flex;
+    justify-content: center;
 }
 
 .skycalc-logo #logo-clip-path {
@@ -26,7 +30,6 @@
 .skycalc-logo .pixel-grid {
     width: calc(var(--num-pixel-cols) * var(--pixel-size));
     height: calc(var(--num-pixel-rows) * var(--pixel-size));
-    margin: 2em auto;
     display: grid;
     grid-template-columns: repeat(var(--num-pixel-cols), var(--pixel-size));
     grid-template-rows: repeat(var(--num-pixel-rows), var(--pixel-size));
