@@ -153,9 +153,9 @@ STORAGES = {
         'BACKEND': 'django.core.files.storage.FileSystemStorage',
     },
     'staticfiles': {
-        # ManifestStaticFilesStorage appends every static file's MD5 hash to its filename,
-        # which avoids waiting for browsers' cache to update if a file's contents change
-        'BACKEND': 'django.contrib.staticfiles.storage.ManifestStaticFilesStorage',
+        # This is based on Django's ManifestStaticFilesStorage, which appends every static file's MD5 hash to its
+        # filename, which avoids waiting for browsers' cache to update if a file's contents change
+        'BACKEND': 'SkyCalc.staticfiles.ManifestStaticFilesStorage',
     },
 }
 
