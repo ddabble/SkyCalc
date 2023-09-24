@@ -1,8 +1,9 @@
-{% extends 'admin/base.html' %}
+{% extends 'admin/base_site.html' %}
 {% load static %}
 
 
 {% block extrahead %}
+    {{ block.super }}
     {% include 'SkyCalc/favicon.html' %}
 
     <link rel="stylesheet" href="{% static 'SkyCalc/css/font_faces.css' %}"/>
@@ -12,3 +13,5 @@
     <link rel="stylesheet" href="{% static 'SkyCalc/css/skyblock.css' %}"/>
     <script defer src="{% static 'SkyCalc/js/skyblock.js' %}"></script>
 {% endblock extrahead %}
+
+{% block title %}{{ block.super }} | SkyCalc{% endblock %}
