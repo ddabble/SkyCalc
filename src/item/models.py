@@ -168,6 +168,9 @@ class Item(models.Model):
     history = HistoricalRecords(related_name='log')
 
     COMPOST: Final[Self] = CachedModelInstanceDescriptor(pk='COMPOST')
+    BIOFUEL: Final[Self] = CachedModelInstanceDescriptor(pk='BIOFUEL')
+    OIL_BARREL: Final[Self] = CachedModelInstanceDescriptor(pk='OIL_BARREL')
+    VOLTA: Final[Self] = CachedModelInstanceDescriptor(pk='VOLTA')
 
     def __str__(self):
         from item.templatetags.item_tags import html_from_minecraft_formatting  # Avoids circular importing
@@ -379,6 +382,7 @@ class RecipeItem(ItemConversionThroughBase):
 
 class CompostableComponent(models.Model):
     ORGANIC_MATTER_PER_COMPOST: Final = 4000
+    MACHINE_FUEL_PER_COMPOST: Final = 2000
 
     item_ptr = models.OneToOneField(
         primary_key=True,

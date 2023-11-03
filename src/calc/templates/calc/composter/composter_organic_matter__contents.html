@@ -6,6 +6,8 @@
     <div class="ui inverted info message">
         Buy price of {% num_items_text 1 compost link=True %}:
         <b>{% coin_text compost_buy_price %}</b>
+        <br/>
+        Best fuel: {% item_text best_fuel_struct.item link=True %}
     </div>
 
     <table class="ui head stuck unstackable inverted striped celled table"
@@ -21,9 +23,12 @@
                 {% endif %}
             </th>
             {% if not tiny_layout %}
-                <th>Bazaar Cost</th>
+                <th>Cost per Compost</th>
             {% endif %}
-            <th>Profit per Compost</th>
+            <th>
+                Profit per Compost
+                <br/>(with Best Fuel)
+            </th>
         </tr>
         </thead>
         <tbody>
@@ -50,6 +55,45 @@
                         <b>{% coin_text compostable_struct.profit_per_compost %}</b>
                     {% else %}
                         <i>Not sold on the Bazaar</i>
+                    {% endif %}
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    <table class="ui head stuck unstackable inverted striped celled table"
+           aria-label="Table of machine fuel items and their costs per compost generated"
+           aria-readonly="true">
+        <thead>
+        <tr>
+            <th>
+                {% if tiny_layout %}
+                    Fuel
+                {% else %}
+                    Fuel per Compost
+                {% endif %}
+            </th>
+            <th>Cost per Compost</th>
+        </tr>
+        </thead>
+        <tbody>
+        {% for fuel_struct in fuel_structs %}
+            <tr>
+                <td>
+                    {% if tiny_layout %}
+                        {% item_text fuel_struct.item link=True %}
+                    {% else %}
+                        {% num_items_text fuel_struct.num_per_compost fuel_struct.item link=True %}
+                    {% endif %}
+                </td>
+                <td>
+                    <b>{% coin_text fuel_struct.cost_per_compost %}</b>
+                    {% if fuel_struct.bought_from_shop %}
+                        {% if tiny_layout %}
+                            <br/>
+                        {% endif %}
+                        <i>(bought from a shop)</i>
                     {% endif %}
                 </td>
             </tr>
