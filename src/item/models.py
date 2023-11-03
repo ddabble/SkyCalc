@@ -174,7 +174,7 @@ class Item(models.Model):
 
         # Remove any formatting codes from the name
         name_html = html_from_minecraft_formatting(self.name)
-        return BeautifulSoup(name_html).text
+        return BeautifulSoup(name_html, 'html.parser').text
 
     def __html__(self) -> SafeString:
         from item.templatetags.item_tags import item_text  # Avoids circular importing
