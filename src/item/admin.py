@@ -1,7 +1,7 @@
 import json
 
 from django.contrib import admin
-from django.db.models import Count
+from django.db.models import Count, Max
 from django.utils.html import format_html
 from django.utils.safestring import mark_safe
 from simple_history.admin import SimpleHistoryAdmin
@@ -9,6 +9,7 @@ from simple_history.admin import SimpleHistoryAdmin
 from minion.models import MinionItem
 from util import html_utils
 from util.admin_utils import link_to_admin_change_form, list_filter_factory
+from util.datetime_utils import long_datetime_format
 from util.material_utils import skull_skin_dict_from_material
 from util.misc_utils import get_attrs, standard_format_number
 from util.templatetags.html_tags import colored_text
@@ -142,7 +143,7 @@ class MaterialAdmin(SimpleHistoryAdmin):
 class ItemAdmin(SimpleHistoryAdmin):
     list_display = [
         'id', 'get_name', 'get_tier', 'get_category', 'get_material', 'get_related_objects',
-        'npc_sell_price', 'get_extra_data',
+        'npc_sell_price', 'get_extra_data', 'get_last_modified',
     ]
     list_filter = [
         'tier', 'category',
@@ -226,6 +227,11 @@ class ItemAdmin(SimpleHistoryAdmin):
             <pre>{}</pre>
         </details>""", prettified_json)
 
+    @admin.display(ordering='last_modified', description="last modified")
+    def get_last_modified(self, item: Item):
+        # noinspection PyUnresolvedReferences
+        return long_datetime_format(item.last_modified)
+
     @admin.display(description="rendered material image")
     def get_material_img(self, item: Item):
         material_url = material_img_url(item.material)
@@ -243,6 +249,7 @@ class ItemAdmin(SimpleHistoryAdmin):
                 'minion', 'minion_item',
                 *(f'minion_item__{field}' for field in MinionItem.RELATED_FIELDS),
             )
+            .annotate(last_modified=Max('log__history_date'))
         )
 
 
