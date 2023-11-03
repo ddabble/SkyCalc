@@ -368,7 +368,7 @@ class MinionSpeedBoosterComponent(MinionItemComponent):
         boost_str = f"{standard_format_number(self.boost_percentage)}%"
         if self.boost_percentage >= 100:
             boost_multiplier = (self.boost_percentage + 100) / 100
-            boost_str = f"{boost_str} (x{standard_format_number(boost_multiplier)})"
+            boost_str = f"{boost_str} (×{standard_format_number(boost_multiplier)})"
         return boost_str
 
 
