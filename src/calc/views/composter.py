@@ -1,4 +1,4 @@
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from typing import Final
 
@@ -57,6 +57,19 @@ class ComposterOrganicMatterView(TemplateView):
         bazaar_data: dict = JSONAPIResponseCache.HYPIXEL_BAZAAR_API.response
         compost_buy_price: float = BazaarPriceChoice.BUY.get_price(Item.COMPOST, bazaar_data)
 
+        compostable_structs = cls.get_compostable_structs(compostables, compost_buy_price, bazaar_data, tiny_layout)
+
+        return {
+            'compostable_structs': compostable_structs,
+            'compost': Item.COMPOST,
+            'compost_buy_price': compost_buy_price,
+            'tiny_layout': tiny_layout,
+            **kwargs,
+        }
+
+    @classmethod
+    def get_compostable_structs(cls, compostables: Iterable[CompostableComponent], compost_buy_price: float,
+                                bazaar_data: dict, tiny_layout: bool) -> list[CompostableContextStruct]:
         def get_compost_price():
             return compost_buy_price
 
@@ -79,10 +92,4 @@ class ComposterOrganicMatterView(TemplateView):
         if tiny_layout:
             compostable_structs = compostable_structs[:cls.NUM_ROWS_ON_TINY_LAYOUT]
 
-        return {
-            'compostable_structs': compostable_structs,
-            'compost': Item.COMPOST,
-            'compost_buy_price': compost_buy_price,
-            'tiny_layout': tiny_layout,
-            **kwargs,
-        }
+        return compostable_structs
