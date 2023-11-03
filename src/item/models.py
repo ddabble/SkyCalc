@@ -165,7 +165,7 @@ class Item(models.Model):
                                   help_text="The remaining fields from Hypixel's API.")
 
     objects = ItemQuerySet.as_manager()
-    history = HistoricalRecords()
+    history = HistoricalRecords(related_name='log')
 
     COMPOST: Final[Self] = CachedModelInstanceDescriptor(pk='COMPOST')
 
