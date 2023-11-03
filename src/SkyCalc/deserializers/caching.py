@@ -52,7 +52,8 @@ class ModelCache(ABC):
     def update(self, *args) -> None: ...
 
     def get_queryset(self) -> QuerySet:
-        return self.queryset
+        # Refresh the queryset using `all()`
+        return self.queryset.all()
 
 
 class ItemCache(ModelCache):
