@@ -27,27 +27,27 @@
         </tr>
         </thead>
         <tbody>
-        {% for composter_struct in composter_structs %}
+        {% for compostable_struct in compostable_structs %}
             <tr>
                 <td>
                     {% if tiny_layout %}
-                        {% item_text composter_struct.item link=True %}
+                        {% item_text compostable_struct.item link=True %}
                     {% else %}
-                        {% num_items_text composter_struct.num_per_compost composter_struct.item link=True %}
+                        {% num_items_text compostable_struct.num_per_compost compostable_struct.item link=True %}
                     {% endif %}
                 </td>
                 {% if not tiny_layout %}
                     <td>
-                        {% if composter_struct.cost_per_compost is not None %}
-                            {% coin_text composter_struct.cost_per_compost %}
+                        {% if compostable_struct.cost_per_compost is not None %}
+                            {% coin_text compostable_struct.cost_per_compost %}
                         {% else %}
                             <i>Not sold on the Bazaar</i>
                         {% endif %}
                     </td>
                 {% endif %}
                 <td>
-                    {% if composter_struct.cost_per_compost is not None %}
-                        <b>{% coin_text composter_struct.profit_per_compost %}</b>
+                    {% if compostable_struct.cost_per_compost is not None %}
+                        <b>{% coin_text compostable_struct.profit_per_compost %}</b>
                     {% else %}
                         <i>Not sold on the Bazaar</i>
                     {% endif %}

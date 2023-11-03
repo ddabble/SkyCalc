@@ -377,14 +377,14 @@ class RecipeItem(ItemConversionThroughBase):
         return url_to_admin_change_form(self.recipe)
 
 
-class ComposterDataComponent(models.Model):
+class CompostableComponent(models.Model):
     ORGANIC_MATTER_PER_COMPOST: Final = 4000
 
     item_ptr = models.OneToOneField(
         primary_key=True,
         to=Item,
         on_delete=models.CASCADE,
-        related_name='composter_data',
+        related_name='compostable',
         verbose_name="item pointer",
     )
     organic_matter_quantity = models.FloatField(

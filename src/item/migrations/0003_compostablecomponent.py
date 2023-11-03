@@ -15,14 +15,14 @@ class Migration(migrations.Migration):
 
     operations = [
         migrations.CreateModel(
-            name="ComposterDataComponent",
+            name="CompostableComponent",
             fields=[
                 (
                     "item_ptr",
                     models.OneToOneField(
                         on_delete=django.db.models.deletion.CASCADE,
                         primary_key=True,
-                        related_name="composter_data",
+                        related_name="compostable",
                         serialize=False,
                         to="item.item",
                         verbose_name="item pointer",
@@ -38,7 +38,7 @@ class Migration(migrations.Migration):
             ],
         ),
         migrations.CreateModel(
-            name="HistoricalComposterDataComponent",
+            name="HistoricalCompostableComponent",
             fields=[
                 (
                     "organic_matter_quantity",
@@ -80,8 +80,8 @@ class Migration(migrations.Migration):
                 ),
             ],
             options={
-                "verbose_name": "historical composter data component",
-                "verbose_name_plural": "historical composter data components",
+                "verbose_name": "historical compostable component",
+                "verbose_name_plural": "historical compostable components",
                 "ordering": ("-history_date", "-history_id"),
                 "get_latest_by": ("history_date", "history_id"),
             },

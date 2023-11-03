@@ -14,7 +14,7 @@ def set_history_relation_from_id(apps, schema_editor):
 
 class Migration(migrations.Migration):
     dependencies = [
-        ("item", "0003_composterdatacomponent"),
+        ("item", "0003_compostablecomponent"),
     ]
 
     operations = [
