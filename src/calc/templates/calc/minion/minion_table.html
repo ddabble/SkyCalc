@@ -183,6 +183,9 @@
                                                     <li>
                                                         {% overflowing_items_sold_to_text item_struct automated_shipping_component %}
                                                     </li>
+                                                    <ul>
+                                                        <li>{% coin_text item_struct.profit %} in total</li>
+                                                    </ul>
                                                 </ul>
                                             {% empty %}
                                                 <p>
@@ -218,6 +221,9 @@
                                                 {% num_items_text item_struct.num item_struct.item link=True %}
                                                 <ul class="item-comments-list">
                                                     <li>{% sold_to_text item_struct %}</li>
+                                                    <ul>
+                                                        <li>{% coin_text item_struct.profit %} in total</li>
+                                                    </ul>
                                                 </ul>
                                             {% endfor %}
                                             {% if minion_struct.fuel_item_structs or automated_shipping_component %}
