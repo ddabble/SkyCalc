@@ -9,9 +9,9 @@ from django.http import JsonResponse
 from django.views.generic import TemplateView
 
 if TYPE_CHECKING:
-    ViewTypeHint = TemplateView
+    TemplateViewTypeHint = TemplateView
 else:
-    ViewTypeHint = object
+    TemplateViewTypeHint = object
 
 FormT = TypeVar('FormT', bound=Form)
 
@@ -19,7 +19,7 @@ FormT = TypeVar('FormT', bound=Form)
 # TODO: update link
 # Code based on
 # https://github.com/MAKENTNU/web/blob/a90ac79f5756721c9a3864658a87fa62633dbc6c/src/util/view_utils.py#L36-L103
-class QueryParameterFormMixin(ABC, ViewTypeHint):
+class QueryParameterFormMixin(ABC, TemplateViewTypeHint):
     """
     Provides functionality for validating query parameters through a form.
 
