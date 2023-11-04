@@ -80,21 +80,21 @@
             Minion calculator
         </a>
 
-        <div class="right-side-rail">
-            <div class="aria-accordion ui inverted styled fluid accordion">
-                <a class="active title">
-                    <i class="dropdown icon"></i>
-                    Composter Calculator
-                </a>
-                <div class="active content">
-                    {{ rendered_composter_calculator }}
-                    <br/>
-                    <a class="ui inverted button" href="{% url 'composter_organic_matter' %}">
-                        View full calculator
-                    </a>
-                </div>
-            </div>
-        </div>
-
     </div>
 {% endblock body %}
+
+{% block right_rail_contents %}
+    <div class="aria-accordion ui inverted styled fluid accordion">
+        <a class="active title">
+            <i class="dropdown icon"></i>
+            Composter Calculator
+        </a>
+        <div class="active content">
+            {{ rendered_composter_calculator }}
+            <br/>
+            <a class="ui inverted button" href="{% url 'composter_organic_matter' %}">
+                View full calculator
+            </a>
+        </div>
+    </div>
+{% endblock right_rail_contents %}
