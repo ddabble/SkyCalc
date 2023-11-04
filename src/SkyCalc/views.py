@@ -10,7 +10,6 @@ from django.views.generic import TemplateView
 
 from calc.views.composter import ComposterOrganicMatterView
 from item.views import UpdateItemsFromHypixelAPIView, UpdateItemsFromWikiView
-from util.datetime_utils import long_datetime_format
 from util.misc_utils import zigzag_index_of_grid
 from .models import JSONAPIResponseCache
 
@@ -64,16 +63,8 @@ class UpdateBazaarCacheView(PermissionRequiredMixin, View):
 
     def post(self, request, *args, **kwargs):
         response_cache = JSONAPIResponseCache.HYPIXEL_BAZAAR_API
-        if response_cache.update_response_if_expired():
-            self.add_message(messages.success, request, "Bazaar cache successfully updated!")
-        else:
-            title_text = (
-                f"Bazaar cache did not need updating, as it was updated less than"
-                f" {response_cache.expiration_duration_display} ago"
-                f" (at {long_datetime_format(response_cache.last_updated)})."
-            )
-            self.add_message(messages.info, request, title_text)
-
+        response_cache.update_response_if_expired(force_update=True)
+        self.add_message(messages.success, request, "Bazaar cache successfully updated!")
         return self.get_success_response()
 
     @staticmethod

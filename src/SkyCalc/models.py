@@ -60,8 +60,8 @@ class APIResponseCache(models.Model):
         with urlopen(self.url) as response:
             return response.read().decode()
 
-    def update_response_if_expired(self) -> bool:
-        if self.is_expired:
+    def update_response_if_expired(self, *, force_update=False) -> bool:
+        if self.is_expired or force_update:
             data = {'response': self.get_updated_response()}
             form = self.response_form_class(data, instance=self)
             if not form.is_valid():
