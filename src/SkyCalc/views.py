@@ -11,10 +11,11 @@ from django.views.generic import TemplateView
 from calc.views.composter import ComposterOrganicMatterView
 from item.views import UpdateItemsFromHypixelAPIView, UpdateItemsFromWikiView
 from util.misc_utils import zigzag_index_of_grid
+from util.view_utils import BazaarDataMixin
 from .models import JSONAPIResponseCache
 
 
-class IndexView(TemplateView):
+class IndexView(BazaarDataMixin, TemplateView):
     template_name = 'SkyCalc/index.html'
     extra_context = {
         'page_title': "Home",
@@ -26,7 +27,9 @@ class IndexView(TemplateView):
             'user_can_update_items_from_wiki': UpdateItemsFromWikiView.user_has_permission(self.request.user),
             'rendered_composter_calculator': render_to_string(
                 'calc/composter/composter_organic_matter__contents.html',
-                context=ComposterOrganicMatterView.static__get_context_data(tiny_layout=True),
+                context=ComposterOrganicMatterView.static__get_context_data(
+                    bazaar_data=self.bazaar_data, tiny_layout=True,
+                ),
             ),
             **self.get_logo_context_data(),
             **super().get_context_data(**kwargs),

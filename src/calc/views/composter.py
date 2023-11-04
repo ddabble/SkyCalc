@@ -5,8 +5,8 @@ from typing import Final
 from django.views.generic import TemplateView
 
 from SkyCalc.api_response_utils import BazaarPriceChoice
-from SkyCalc.models import JSONAPIResponseCache
 from item.models import CompostableComponent, Item
+from util.view_utils import BazaarDataMixin
 
 
 @dataclass(kw_only=True)
@@ -59,7 +59,7 @@ class CompostableContextStruct:
         )
 
 
-class ComposterOrganicMatterView(TemplateView):
+class ComposterOrganicMatterView(BazaarDataMixin, TemplateView):
     """
     Displays a table heavily inspired by the "Organic Matter Table" at
     https://hypixel-skyblock.fandom.com/wiki/Composter#Organic_Matter.
@@ -82,14 +82,13 @@ class ComposterOrganicMatterView(TemplateView):
 
     def get_context_data(self, **kwargs):
         return {
-            **self.static__get_context_data(**kwargs),
+            **self.static__get_context_data(bazaar_data=self.bazaar_data, **kwargs),
             **super().get_context_data(**kwargs),
         }
 
     @classmethod
-    def static__get_context_data(cls, *, tiny_layout=False, **kwargs):
+    def static__get_context_data(cls, *, bazaar_data: dict, tiny_layout=False, **kwargs):
         compostables = CompostableComponent.objects.select_related('item_ptr__tier')
-        bazaar_data: dict = JSONAPIResponseCache.HYPIXEL_BAZAAR_API.response
         compost_buy_price: float = BazaarPriceChoice.BUY.get_price(Item.COMPOST, bazaar_data)
 
         fuel_structs = cls.get_fuel_structs(bazaar_data, tiny_layout)

@@ -6,12 +6,15 @@ from django.core.exceptions import ValidationError
 from django.forms import Form
 from django.forms.utils import ErrorDict, ErrorList
 from django.http import JsonResponse
+from django.views import View
 from django.views.generic import TemplateView
 
 if TYPE_CHECKING:
     TemplateViewTypeHint = TemplateView
+    ViewTypeHint = View
 else:
     TemplateViewTypeHint = object
+    ViewTypeHint = object
 
 FormT = TypeVar('FormT', bound=Form)
 
@@ -175,3 +178,16 @@ class UTF8JsonResponse(JsonResponse):
             'json_dumps_params': {'ensure_ascii': False},  # Prevents replacing unicode characters with \u encoding
             **kwargs,
         })
+
+
+class BazaarDataMixin(ABC, ViewTypeHint):
+    bazaar_data: dict
+
+    def setup(self, request, *args, **kwargs):
+        from SkyCalc.models import JSONAPIResponseCache  # Avoids circular importing
+
+        response_cache = JSONAPIResponseCache.HYPIXEL_BAZAAR_API
+        response_cache.update_response_if_expired()
+        self.bazaar_data = response_cache.response
+
+        super().setup(request, *args, **kwargs)
