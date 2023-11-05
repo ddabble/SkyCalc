@@ -5,7 +5,7 @@
 {% block extra_head %}
     <style>
         {# These variables are used in `index.css` #}
-        .SkyCalc-logo {
+        .SkyCalc-pixel-logo {
             --num-pixel-cols: {{ logo_num_pixel_cols }};
             --num-pixel-rows: {{ logo_num_pixel_rows }};
             --pixel-size: {{ logo_pixel_size_in_pixels }}px;
@@ -22,20 +22,23 @@
     <script defer src="{% static 'SkyCalc/js/index.js' %}"></script>
 {% endblock extra_head %}
 
+{% block header %}
+    <div class="SkyCalc-pixel-logo">
+        <div class="visible-to-screen-readers-only">
+            <h1>SkyCalc</h1>
+        </div>
+        <a href="{% url 'index' %}" aria-label="Go to the front page">
+            <div class="pixel-grid">
+                {% for delay in logo_pixel_animation_delays %}
+                    <div class="pixel" style="animation-delay: {{ delay }}s"></div>
+                {% endfor %}
+            </div>
+        </a>
+    </div>
+{% endblock header %}
+
 {% block body %}
     <div class="ui text container">
-        <div class="SkyCalc-logo">
-            <div class="visible-to-screen-readers-only">
-                <h1>SkyCalc</h1>
-            </div>
-            <a href="{% url 'index' %}" aria-label="Go to the front page">
-                <div class="pixel-grid">
-                    {% for delay in logo_pixel_animation_delays %}
-                        <div class="pixel" style="animation-delay: {{ delay }}s"></div>
-                    {% endfor %}
-                </div>
-            </a>
-        </div>
 
         {% if user_can_update_items_from_hypixel %}
             <h3>Update items from Hypixel's API</h3>

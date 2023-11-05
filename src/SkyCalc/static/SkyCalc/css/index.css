@@ -2,7 +2,11 @@
  * Styling for the logo
  */
 
-.SkyCalc-logo {
+#header {
+    margin: 2em auto;
+}
+
+.SkyCalc-pixel-logo {
     /*noinspection CssUnknownTarget*/
     --logo-mask-url: url(/static/SkyCalc/img/logo/logo.svg);
 
@@ -15,13 +19,9 @@
     --num-colors-simultaneously-visible: 10; /* This cannot be less than 2, or the calculation below will divide by 0 */
     --colors-animation-duration: calc(var(--frame-duration) * var(--num-pixels) / (var(--num-colors-simultaneously-visible) - 1));
     --colors-animation: animate-logo-colors var(--colors-animation-duration) steps(var(--num-colors), start) infinite;
-
-    margin: 2em auto;
-    display: flex;
-    justify-content: center;
 }
 
-.SkyCalc-logo .pixel-grid {
+.SkyCalc-pixel-logo .pixel-grid {
     width: calc(var(--num-pixel-cols) * var(--pixel-size));
     height: calc(var(--num-pixel-rows) * var(--pixel-size));
     display: grid;
@@ -31,11 +31,11 @@
     mask-image: var(--logo-mask-url);
 }
 
-.SkyCalc-logo .pixel-grid.animate-logo-pixel-gaps-completed:hover {
+.SkyCalc-pixel-logo .pixel-grid.animate-logo-pixel-gaps-completed:hover {
     filter: blur(2px);
 }
 
-.SkyCalc-logo .pixel-grid .pixel {
+.SkyCalc-pixel-logo .pixel-grid .pixel {
     width: var(--pixels-initial-width);
     height: var(--pixels-initial-width);
     /* Based on https://codepen.io/shironitus/pen/QWyNBqx */
@@ -44,16 +44,16 @@
     animation: var(--colors-animation);
 }
 
-.SkyCalc-logo .pixel-grid.animate-logo-colors-completed:not(.animate-logo-pixel-gaps-completed):hover .pixel {
+.SkyCalc-pixel-logo .pixel-grid.animate-logo-colors-completed:not(.animate-logo-pixel-gaps-completed):hover .pixel {
     animation: var(--colors-animation), animate-logo-pixel-gaps 0.5s forwards;
 }
 
-.SkyCalc-logo .pixel-grid:not(:hover) .pixel {
+.SkyCalc-pixel-logo .pixel-grid:not(:hover) .pixel {
     /* This property must be placed *after* the `animation` properties above, to not be overridden by them */
     animation-play-state: paused;
 }
 
-.SkyCalc-logo .pixel-grid.animate-logo-pixel-gaps-completed:hover .pixel {
+.SkyCalc-pixel-logo .pixel-grid.animate-logo-pixel-gaps-completed:hover .pixel {
     width: var(--pixels-animated-width);
     height: var(--pixels-animated-width);
 }

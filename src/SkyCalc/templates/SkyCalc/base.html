@@ -59,10 +59,20 @@
     <script defer src="{% static 'SkyCalc/js/common_deferred_code.js' %}"></script>
     <script defer src="{% static 'SkyCalc/js/skyblock.js' %}"></script>
 
+    <link rel="stylesheet" href="{% static 'SkyCalc/css/header.css' %}"/>
+
     {# Should be kept at the bottom of `<head>`, so that deferred form media scripts are loaded after the scripts linked above #}
     {% block extra_head %}{% endblock extra_head %}
 </head>
 <body>
+
+<header id="header">
+    {% block header %}
+        <a href="{% url 'index' %}">
+            <img class="SkyCalc-logo" src="{% static 'SkyCalc/img/logo/logo.svg' %}" alt="SkyCalc logo"/>
+        </a>
+    {% endblock header %}
+</header>
 
 <main id="main">
     {% block body %}{% endblock body %}
