@@ -21,12 +21,6 @@
     justify-content: center;
 }
 
-.SkyCalc-logo #logo-clip-path {
-    font-size: calc(var(--num-pixel-rows) * var(--pixel-size));
-    font-family: "Minecraft", monospace;
-    font-weight: bold;
-}
-
 .SkyCalc-logo .pixel-grid {
     width: calc(var(--num-pixel-cols) * var(--pixel-size));
     height: calc(var(--num-pixel-rows) * var(--pixel-size));
