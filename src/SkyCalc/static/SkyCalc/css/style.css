@@ -107,17 +107,12 @@ input + a.clear-button:focus-visible .remove.icon {
 
 .right-side-rail {
     font-size: 1rem;
+    padding: 1em;
     background-color: var(--secondary-background-color);
 }
 
-.right-side-rail .rail-section {
-    padding: 1em;
-    margin-top: 0;
-    margin-bottom: 0;
-}
-
-.right-side-rail .admin-button:not(:first-child) {
-    margin-top: 1em;
+.right-side-rail .admin-button {
+    margin-bottom: 1em;
 }
 
 .right-side-rail .rail-info-message {

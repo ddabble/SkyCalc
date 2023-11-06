@@ -96,7 +96,7 @@
 
     <div class="right-side-rail">
         {% if user.is_staff %}
-            <div class="rail-section">
+            <div>
                 <a class="admin-button ui inverted button" href="{% url 'admin:index' %}">
                     Django admin
                 </a>
@@ -121,9 +121,9 @@
             </div>
         {% endif %}
 
-        {% block right_rail_contents %}{% endblock right_rail_contents %}
+        {% block right_rail_extra_content %}{% endblock right_rail_extra_content %}
 
-        <p class="rail-section rail-info-message">
+        <p class="rail-info-message">
             {{ bazaar_cache_last_updated_message }}
         </p>
     </div>
