@@ -40,35 +40,6 @@
 {% block body %}
     <div class="ui text container">
 
-        {% if user_can_update_items_from_hypixel %}
-            <h3>Update items from Hypixel's API</h3>
-            <form method="POST" action="{% url 'update_items_from_hypixel' %}">
-                {% csrf_token %}
-                <input class="ui inverted button" type="submit" value="Click to update"/>
-            </form>
-        {% endif %}
-        {% if user_can_update_items_from_wiki %}
-            <h3>
-                Update items from
-                <a href="https://hypixel-skyblock.fandom.com/wiki/Hypixel_SkyBlock_Wiki" target="_blank">
-                    the unofficial SkyBlock wiki
-                </a>
-            </h3>
-            <form method="POST" action="{% url 'update_items_from_wiki' %}">
-                {% csrf_token %}
-                <input class="ui inverted button" type="submit" value="Click to update"/>
-            </form>
-        {% endif %}
-        {% if perms.SkyCalc.change_jsonapiresponsecache %}
-            <h3>Update Bazaar from Hypixel's API</h3>
-            <form method="POST" action="{% url 'update_bazaar_cache' %}">
-                {% csrf_token %}
-                <input class="ui inverted button" type="submit" value="Click to update"/>
-            </form>
-        {% endif %}
-
-        <br/>
-        <br/>
         <a class="ui inverted button" href="{% url 'minion_table' %}">
             Minion calculator
         </a>

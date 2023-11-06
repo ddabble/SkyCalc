@@ -100,6 +100,24 @@
                 <a class="admin-button ui inverted button" href="{% url 'admin:index' %}">
                     Django admin
                 </a>
+                {% if user_can_update_items_from_hypixel %}
+                    <form class="admin-button" method="POST" action="{% url 'update_items_from_hypixel' %}">
+                        {% csrf_token %}
+                        <input class="ui inverted button" type="submit" value="Update items from Hypixel's API"/>
+                    </form>
+                {% endif %}
+                {% if user_can_update_items_from_wiki %}
+                    <form class="admin-button" method="POST" action="{% url 'update_items_from_wiki' %}">
+                        {% csrf_token %}
+                        <input class="ui inverted button" type="submit" value="Update items from the SkyBlock wiki"/>
+                    </form>
+                {% endif %}
+                {% if perms.SkyCalc.change_jsonapiresponsecache %}
+                    <form class="admin-button" method="POST" action="{% url 'update_bazaar_cache' %}">
+                        {% csrf_token %}
+                        <input class="ui inverted button" type="submit" value="Update Bazaar from Hypixel's API"/>
+                    </form>
+                {% endif %}
             </div>
         {% endif %}
 
