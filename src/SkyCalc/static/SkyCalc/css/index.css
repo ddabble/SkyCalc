@@ -59,15 +59,6 @@
 }
 
 
-/*
- * Misc. styling
- */
-
-.object-link-list a {
-    color: var(--minecraft-gray);
-}
-
-
 @keyframes animate-logo-colors {
     0% {
         background-position-x: 0;

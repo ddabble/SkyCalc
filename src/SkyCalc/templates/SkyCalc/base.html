@@ -75,6 +75,23 @@
 </header>
 
 <main id="main">
+    {% if messages %}
+        {% block message_list %}
+            <div class="ui text container">
+                <div class="messages ui inverted segment">
+                    {% for message in messages %}
+                        {% block message_list_entry %}
+                            <div class="{{ message.tags }} message">
+                                {{ message }}
+                            </div>
+                        {% endblock message_list_entry %}
+                    {% endfor %}
+                </div>
+            </div>
+            <br/>
+        {% endblock message_list %}
+    {% endif %}
+
     {% block body %}{% endblock body %}
 
     <div class="right-side-rail">

@@ -67,16 +67,6 @@
             </form>
         {% endif %}
 
-        {% if messages %}
-            <div class="messages ui inverted segment">
-                {% for message in messages %}
-                    <div class="{{ message.tags }} message">
-                        {{ message }}
-                    </div>
-                {% endfor %}
-            </div>
-        {% endif %}
-
         <br/>
         <br/>
         <a class="ui inverted button" href="{% url 'minion_table' %}">

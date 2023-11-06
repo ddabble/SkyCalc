@@ -21,6 +21,10 @@ html, body {
     text-decoration: none;
 }
 
+.messages .object-link-list a {
+    color: var(--minecraft-gray);
+}
+
 
 /*
  * Styling overriding or enhancing Fomantic-UI
