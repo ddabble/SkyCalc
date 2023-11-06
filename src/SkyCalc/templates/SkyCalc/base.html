@@ -97,7 +97,7 @@
     <div class="right-side-rail">
         {% if user.is_staff %}
             <div class="rail-section">
-                <a class="admin-button ui inverted button" href="{% url 'admin:index' %}">
+                <a class="ui inverted button" href="{% url 'admin:index' %}">
                     Django admin
                 </a>
                 {% if user_can_update_items_from_hypixel %}
