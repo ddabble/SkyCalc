@@ -2,8 +2,9 @@ from collections.abc import Callable
 
 from django.contrib import messages
 from django.contrib.auth.mixins import PermissionRequiredMixin
-from django.shortcuts import redirect
+from django.http import HttpResponseRedirect
 from django.template.loader import render_to_string
+from django.urls import reverse
 from django.utils.safestring import mark_safe
 from django.views import View
 from django.views.generic import TemplateView
@@ -73,6 +74,6 @@ class UpdateBazaarCacheView(PermissionRequiredMixin, View):
             <h4 class="title">{title_text}</h4>
         """))
 
-    @staticmethod
-    def get_success_response():
-        return redirect('index')
+    def get_success_response(self):
+        # Redirect to the current page
+        return HttpResponseRedirect(self.request.META.get('HTTP_REFERER', reverse('index')))

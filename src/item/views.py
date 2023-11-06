@@ -3,8 +3,8 @@ from abc import ABC, abstractmethod
 from django.contrib import messages
 from django.contrib.auth.mixins import PermissionRequiredMixin
 from django.db.models import Model
-from django.shortcuts import redirect
-from django.urls import NoReverseMatch
+from django.http import HttpResponseRedirect
+from django.urls import NoReverseMatch, reverse
 from django.utils.safestring import SafeString, mark_safe
 from django.views import View
 
@@ -81,9 +81,9 @@ class UpdateItemsFromAPIBaseView(PermissionRequiredMixin, View, ABC):
             link = f"{text} <i><small>(no link found)</small></i>"
         return mark_safe(link)
 
-    @staticmethod
-    def get_success_response():
-        return redirect('index')
+    def get_success_response(self):
+        # Redirect to the current page
+        return HttpResponseRedirect(self.request.META.get('HTTP_REFERER', reverse('index')))
 
     @classmethod
     def user_has_permission(cls, user: User) -> bool:
