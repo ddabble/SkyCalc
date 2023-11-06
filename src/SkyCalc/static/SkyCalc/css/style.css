@@ -108,7 +108,7 @@ input + a.clear-button:focus-visible .remove.icon {
 
 .right-side-rail .rail-info-message {
     padding: 1em;
-    color: #AAA;
+    color: var(--minecraft-gray);
 }
 
 
