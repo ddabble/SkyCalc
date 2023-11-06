@@ -51,6 +51,14 @@ class APIResponseCache(models.Model):
         return timezone_utils.now() >= self.expiration_time
 
     @property
+    def time_since_last_update(self) -> timedelta:
+        return timezone_utils.now() - self.last_updated
+
+    @property
+    def time_since_last_update__display(self) -> str:
+        return verbosify_duration(self.time_since_last_update)
+
+    @property
     @abstractmethod
     def response_form_class(self) -> type['forms.APIResponseCacheResponseForm']:
         """Returns a form class for changing only the ``response`` field."""

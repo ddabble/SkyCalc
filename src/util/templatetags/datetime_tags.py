@@ -1,7 +1,9 @@
 from collections.abc import Callable
+from datetime import datetime
 from typing import Any
 
 from django import template
+from django.template.defaultfilters import date as date_filter
 from django.utils import timezone
 
 from ..datetime_utils import (
@@ -64,3 +66,21 @@ def iso_date(value) -> str:
 @register.filter
 def iso_datetime(value) -> str:
     return _format_helper(value, iso_datetime_format)
+
+
+@register.filter(expects_localtime=True)
+def year_wise_short_datetime(value) -> str:
+    return _format_year_wise_datetime(value, "M d, H:i", "M d, Y, H:i")
+
+
+@register.filter(expects_localtime=True)
+def year_wise_long_datetime(value) -> str:
+    return _format_year_wise_datetime(value, "N j, H:i", "N j, Y, H:i")
+
+
+# Code based on https://github.com/MAKENTNU/web/blob/main/src/util/templatetags/datetime_tags.py#L109-L113
+def _format_year_wise_datetime(value, same_year_format: str, different_year_format: str) -> str:
+    datetime_format = None
+    if isinstance(value, datetime):
+        datetime_format = same_year_format if value.year == timezone.localdate().year else different_year_format
+    return date_filter(value, datetime_format)

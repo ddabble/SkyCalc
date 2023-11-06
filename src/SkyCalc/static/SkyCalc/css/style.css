@@ -106,6 +106,11 @@ input + a.clear-button:focus-visible .remove.icon {
     background-color: var(--secondary-background-color);
 }
 
+.right-side-rail .rail-info-message {
+    padding: 1em;
+    color: #AAA;
+}
+
 
 /* Desktop and tablet layout */
 @media screen and (min-width: 768px) {
