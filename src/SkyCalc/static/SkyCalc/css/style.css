@@ -110,8 +110,13 @@ input + a.clear-button:focus-visible .remove.icon {
     background-color: var(--secondary-background-color);
 }
 
-.right-side-rail .rail-info-message {
+.right-side-rail .rail-section {
     padding: 1em;
+    margin-top: 0;
+    margin-bottom: 0;
+}
+
+.right-side-rail .rail-info-message {
     color: var(--minecraft-gray);
 }
 
