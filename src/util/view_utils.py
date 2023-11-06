@@ -2,10 +2,13 @@ from abc import ABC
 from http import HTTPStatus
 from typing import Any, TYPE_CHECKING, TypeVar
 
+from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.forms import Form
 from django.forms.utils import ErrorDict, ErrorList
 from django.http import JsonResponse
+from django.utils.html import escape
+from django.utils.safestring import mark_safe
 from django.views import View
 from django.views.generic import TemplateView
 
@@ -187,7 +190,15 @@ class BazaarDataMixin(ABC, ViewTypeHint):
         from SkyCalc.models import JSONAPIResponseCache  # Avoids circular importing
 
         response_cache = JSONAPIResponseCache.HYPIXEL_BAZAAR_API
-        response_cache.update_response_if_expired()
-        self.bazaar_data = response_cache.response
+        try:
+            response_cache.update_response_if_expired()
+        except Exception as e:
+            messages.error(request, mark_safe(f"""
+                <h4 class="title">Could not update the Bazaar cache</h4>
+                <p>Error message:</p>
+                <pre style="margin-left: 2em;">{escape(e)}</pre>
+            """))
+
+        self.bazaar_data = response_cache.response or {}
 
         super().setup(request, *args, **kwargs)
