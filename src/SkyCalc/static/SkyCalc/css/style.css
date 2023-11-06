@@ -116,6 +116,10 @@ input + a.clear-button:focus-visible .remove.icon {
     margin-bottom: 0;
 }
 
+.right-side-rail .admin-button:not(:first-child) {
+    margin-top: 1em;
+}
+
 .right-side-rail .rail-info-message {
     color: var(--minecraft-gray);
 }
