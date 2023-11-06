@@ -119,7 +119,7 @@ input + a.clear-button:focus-visible .remove.icon {
 /* Desktop and tablet layout */
 @media screen and (min-width: 768px) {
     .right-side-rail {
-        position: absolute;
+        position: fixed;
         top: 0;
         right: 0;
         width: calc(300px + 2 * 1em); /* Width of `.ui.rail` + 2 * left/right padding of `.ui.styled.accordion>.content` */
@@ -132,7 +132,7 @@ input + a.clear-button:focus-visible .remove.icon {
 /* Mobile layout; the right rail is moved to be part of the normal page flow */
 @media screen and (max-width: 767.98px) {
     .right-side-rail {
-        margin: 4em 2em;
+        margin: 4em 2em 2em;
         border-radius: 0.28571429rem; /* Same as for Fomantic-UI's `.ui.styled.accordion` */
     }
 }
