@@ -64,7 +64,7 @@
  */
 
 .object-link-list a {
-    color: #AAA; /* The color of Minecraft's `§7` (gray) text code */
+    color: var(--minecraft-gray);
 }
 
 
