@@ -58,6 +58,10 @@
     height: var(--pixels-animated-width);
 }
 
+.calculator-accordion .title {
+    font-size: 1.25em !important; /* Overrides Fomantic-UI */
+}
+
 
 @keyframes animate-logo-colors {
     0% {

@@ -9,7 +9,11 @@ const LOGO_PIXEL_GAPS_ANIMATION_NAME = "animate-logo-pixel-gaps";
 
 const $logoPixelGrid = $(".SkyCalc-pixel-logo .pixel-grid");
 
-setUpARIAAccordion($(".aria-accordion"));
+setUpARIAAccordion($(".calculator-accordion.aria-accordion"), {
+    fomanticSettings: {
+        exclusive: false,
+    },
+});
 
 const childIndexOfTopRightPixel = logoNumPixelCols;
 const childIndexOfBottomLeftPixel = logoNumPixelCols * (logoNumPixelRows - 1) + 1;

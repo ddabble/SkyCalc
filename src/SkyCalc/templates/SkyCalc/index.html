@@ -42,13 +42,16 @@
 {% block body %}
     <div class="ui text container">
 
-        <p>
-            <a class="ui inverted button" href="{% url 'minion_table' %}">
-                Minion calculator
+        <div class="calculator-accordion aria-accordion ui inverted styled fluid accordion">
+            <a class="active title">
+                <i class="dropdown icon"></i>
+                Minion Calculator
             </a>
-        </p>
-
-        <div class="aria-accordion ui inverted styled fluid accordion">
+            <div class="active content">
+                <a class="ui inverted button" href="{% url 'minion_table' %}">
+                    View calculator
+                </a>
+            </div>
             <a class="active title">
                 <i class="dropdown icon"></i>
                 Composter Calculator
