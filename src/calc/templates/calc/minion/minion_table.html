@@ -105,6 +105,8 @@
                                     {% for minion_item in minion_type_struct.minion_items_used %}
                                         {% item_text minion_item.item_ptr link=True %}
                                         {% if not forloop.last %}<br/>{% endif %}
+                                    {% empty %}
+                                        <i>None</i>
                                     {% endfor %}
                                 </div>
                             </div>
