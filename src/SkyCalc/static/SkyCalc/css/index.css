@@ -31,7 +31,7 @@
     mask-image: var(--logo-mask-url);
 }
 
-.SkyCalc-pixel-logo .pixel-grid.animate-logo-pixel-gaps-completed:hover {
+.SkyCalc-pixel-logo:is(:hover, :focus-within) .pixel-grid.animate-logo-pixel-gaps-completed {
     filter: blur(2px);
 }
 
@@ -44,16 +44,16 @@
     animation: var(--colors-animation);
 }
 
-.SkyCalc-pixel-logo .pixel-grid.animate-logo-colors-completed:not(.animate-logo-pixel-gaps-completed):hover .pixel {
+.SkyCalc-pixel-logo:is(:hover, :focus-within) .pixel-grid.animate-logo-colors-completed:not(.animate-logo-pixel-gaps-completed) .pixel {
     animation: var(--colors-animation), animate-logo-pixel-gaps 0.5s forwards;
 }
 
-.SkyCalc-pixel-logo .pixel-grid:not(:hover) .pixel {
+.SkyCalc-pixel-logo:not(:hover, :focus-within) .pixel-grid .pixel {
     /* This property must be placed *after* the `animation` properties above, to not be overridden by them */
     animation-play-state: paused;
 }
 
-.SkyCalc-pixel-logo .pixel-grid.animate-logo-pixel-gaps-completed:hover .pixel {
+.SkyCalc-pixel-logo:is(:hover, :focus-within) .pixel-grid.animate-logo-pixel-gaps-completed .pixel {
     width: var(--pixels-animated-width);
     height: var(--pixels-animated-width);
 }

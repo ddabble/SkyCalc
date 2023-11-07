@@ -5,10 +5,13 @@
 }
 
 .SkyCalc-logo {
-    height: 50px;
     transition: transform 0.5s ease;
 }
 
-.SkyCalc-logo:hover {
+.SkyCalc-logo:is(:hover, :focus-within) {
     transform: scale(1.1);
+}
+
+.SkyCalc-logo img {
+    height: 50px;
 }

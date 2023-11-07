@@ -24,7 +24,7 @@ a.item-link {
     text-decoration: none;
 }
 
-a.item-link:hover {
+a.item-link:is(:hover, :focus-within) {
     opacity: 75%;
 }
 

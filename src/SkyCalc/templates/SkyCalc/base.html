@@ -68,8 +68,8 @@
 
 <header id="header">
     {% block header %}
-        <a href="{% url 'index' %}">
-            <img class="SkyCalc-logo" src="{% static 'SkyCalc/img/logo/logo.svg' %}" alt="SkyCalc logo"/>
+        <a class="SkyCalc-logo" href="{% url 'index' %}">
+            <img src="{% static 'SkyCalc/img/logo/logo.svg' %}" alt="SkyCalc logo"/>
         </a>
     {% endblock header %}
 </header>
