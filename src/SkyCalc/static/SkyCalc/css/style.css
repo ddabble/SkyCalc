@@ -13,6 +13,15 @@ html, body {
     color: var(--default-text-color);
 }
 
+.SkyCalc-col-blue {
+    color: var(--SkyCalc-blue);
+}
+
+
+.SkyCalc-bg-col-blue {
+    background-color: var(--SkyCalc-blue);
+}
+
 .no-wrap {
     white-space: nowrap;
 }
