@@ -115,16 +115,21 @@ input + a.clear-button:focus-visible .remove.icon {
  */
 
 .right-side-rail {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    row-gap: 1em;
     font-size: 1rem;
     padding: 1em;
     background-color: var(--secondary-background-color);
 }
 
-.right-side-rail .admin-button {
-    margin-bottom: 1em;
+.right-side-rail > h3 {
+    margin: 0.5em 0;
 }
 
 .right-side-rail .rail-info-message {
+    margin: auto 0 0;
     color: var(--minecraft-gray);
 }
 
