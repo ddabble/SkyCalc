@@ -138,6 +138,7 @@ input + a.clear-button:focus-visible .remove.icon {
         width: calc(300px + 2 * 1em); /* Width of `.ui.rail` + 2 * left/right padding of `.ui.styled.accordion>.content` */
         height: 100%;
         margin-left: 2rem;
+        z-index: 1000;
     }
 }
 
