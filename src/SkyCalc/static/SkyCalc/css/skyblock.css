@@ -33,7 +33,7 @@ a.item-link:is(:hover, :focus-within) {
 }
 
 .minecraft-text {
-    font-family: "Minecraft", monospace !important;
     font-size: calc(12 / 14 * 100%);
+    font-family: "Minecraft", monospace !important;
     text-shadow: 1px 1px 0.5px #000;
 }
