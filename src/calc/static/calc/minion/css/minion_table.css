@@ -22,10 +22,10 @@
 }
 
 #minion-table ul.item-comments-list {
+    font-size: 80%;
     margin-top: 0;
     margin-left: 0;
     padding-left: 1em;
-    font-size: 80%;
     line-height: normal;
     list-style-type: "– ";
 }
