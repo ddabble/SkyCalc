@@ -34,6 +34,10 @@ html, body {
     color: var(--minecraft-gray);
 }
 
+.horizontally-scrolling-table-container {
+    overflow-x: scroll;
+}
+
 
 /*
  * Styling overriding or enhancing Fomantic-UI
