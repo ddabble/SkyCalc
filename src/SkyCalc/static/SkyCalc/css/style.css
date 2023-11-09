@@ -115,11 +115,11 @@ input + a.clear-button:focus-visible .remove.icon {
  */
 
 .right-side-rail {
+    font-size: 1rem;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
     row-gap: 1em;
-    font-size: 1rem;
     padding: 1em;
     background-color: var(--secondary-background-color);
 }
