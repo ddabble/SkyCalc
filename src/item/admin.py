@@ -271,7 +271,7 @@ class ItemConversionBaseAdmin(SimpleHistoryAdmin):
             num_items_text(input_item_through.num_items, input_item_through.item, link=True)
             for input_item_through in item_conversion._input_items_through.all()
         ]
-        return html_utils.block_join(item_num_strings, sep="<b>&bull;</b>")
+        return html_utils.block_join(item_num_strings, sep="<b>&bull;</b>") or "∅"
 
     @admin.display(ordering='output_item__name', description="output item")
     def get_output_item(self, item_conversion: ItemConversionBase):
