@@ -14,6 +14,7 @@ from item.formfields import ItemMultipleChoiceField
 from item.models import Item, Recipe
 from item.templatetags.item_tags import item_text
 from minion.models import MinionItem, MinionItemType
+from user.models import User
 from util.color_utils import MinecraftColor
 from util.misc_utils import copy_with_attrs
 from util.templatetags.html_tags import anchor_tag, colored_text
@@ -120,6 +121,10 @@ class MinionTableForm(forms.Form):
         widget=SemanticSelect,
     )
 
+    def __init__(self, *args, request_user: User, **kwargs):
+        self.request_user = request_user
+        super().__init__(*args, **kwargs)
+
     def clean(self):
         cleaned_data = super().clean()
         all_minion_items = self.get_all_minion_items(
@@ -136,7 +141,8 @@ class MinionTableForm(forms.Form):
         for item_type, minion_items in minion_item_type__to__minion_items.items():
             if len(minion_items) > item_type.max_simultaneously_present:
                 minion_item_links = [item_text(minion_item.item_ptr, link=True) for minion_item in minion_items]
-                item_type_link = anchor_tag(item_type.get_absolute_url(), item_type)
+                item_type_link = (anchor_tag(item_type.get_absolute_url(), item_type)
+                                  if self.request_user.is_staff else str(item_type))
                 self.add_error(None, forms.ValidationError(
                     mark_safe(
                         f"The items [{', '.join(minion_item_links)}] cannot all be used simultaneously,"

@@ -292,6 +292,7 @@ class MinionTableView(BazaarDataMixin, QueryParameterFormMixin, FormMixin, Templ
                 **self.get_initial(),
                 **self.request.GET.dict(),
             },
+            'request_user': self.request.user,
         }
 
     def get_form(self, form_class=None):
@@ -306,7 +307,7 @@ class MinionTableView(BazaarDataMixin, QueryParameterFormMixin, FormMixin, Templ
         valid_form: MinionTableForm = context_data['form']
         if not valid_form.is_valid():
             # Use a form with default values to populate the table
-            valid_form = self.form_class(data=self.get_initial())
+            valid_form = self.form_class(data=self.get_initial(), request_user=self.request.user)
             assert valid_form.is_valid()
 
         order_by_struct: TableOrderByStruct = self.query_params['order_by']
