@@ -232,8 +232,8 @@ class ItemConversionBase(models.Model):
     def __str__(self):
         item_through: ItemConversionThroughBase
         input_item_num_strings = (item_through.num_items_string for item_through in self._input_items_through.all())
-        input_items_str = ' + '.join(input_item_num_strings)
-        return f"{input_items_str or '∅'} → {self.output_item.get_num_string(self.num_output_items)}"
+        input_items_str = " + ".join(input_item_num_strings)
+        return f"{input_items_str or "∅"} → {self.output_item.get_num_string(self.num_output_items)}"
 
     @cached_property
     def _input_items_through(self) -> models.QuerySet['ItemConversionThroughBase']:
