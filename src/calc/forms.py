@@ -94,7 +94,7 @@ class MinionTableForm(forms.Form):
         initial=False,
         label="Player is present (AFK) on the island",
         help_text="This determines whether items requiring the player to be present on the island take effect or not."
-                  " Examples include minion crystals, pets, a beacon, etc.",
+                  " Examples include minion crystals, and pets.",
     )
 
     _MINION_PRODUCED_ITEMS_QUERY: Final = (
