@@ -115,6 +115,10 @@ jQuery.fn.extend({
     },
 });
 
+function clamp(min, num, max) {
+    return Math.max(min, Math.min(num, max));
+}
+
 function chooseRandomElement(array) {
     const randomIndex = Math.floor(Math.random() * array.length);
     return array[randomIndex];

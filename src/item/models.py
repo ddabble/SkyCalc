@@ -7,6 +7,7 @@ from bs4 import BeautifulSoup
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.db.models import Count, JSONField, Q, Value
+from django.urls import reverse
 from django.utils.safestring import SafeString, mark_safe
 from simple_history.models import HistoricalRecords
 
@@ -185,19 +186,23 @@ class Item(models.Model):
     VOLTA: Final[Self] = CachedModelInstanceDescriptor(pk='VOLTA')
 
     def __str__(self):
-        from item.templatetags.item_tags import html_from_minecraft_formatting  # Avoids circular importing
-
-        # Remove any formatting codes from the name
-        name_html = html_from_minecraft_formatting(self.name)
-        return BeautifulSoup(name_html, 'html.parser').text
+        return self.clean_name
 
     def __html__(self) -> SafeString:
         from item.templatetags.item_tags import item_text  # Avoids circular importing
 
         return item_text(self)
 
+    @property
+    def clean_name(self) -> str:
+        from item.templatetags.item_tags import html_from_minecraft_formatting  # Avoids circular importing
+
+        # Remove any formatting codes from the name
+        name_html = html_from_minecraft_formatting(self.name)
+        return BeautifulSoup(name_html, 'html.parser').text
+
     def get_absolute_url(self):
-        return url_to_admin_change_form(self)
+        return reverse('item_detail', args=[self.pk])
 
     def get_num_string(self, num: int | float) -> str:
         return f"{format_num_str(num)} {self}"

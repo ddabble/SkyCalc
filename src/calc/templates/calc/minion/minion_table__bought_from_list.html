@@ -4,7 +4,7 @@
 <ul class="item-composition-list">
     {% for item_dict in item_dicts %}
         <li>
-            {% num_items_text item_dict.num item_dict.item link=True %}
+            {% num_items_text item_dict.num item_dict.item %}
             {% if item_dict.messages %}
                 <ul class="item-comments-list">
                     {% for message in item_dict.messages %}
@@ -16,7 +16,7 @@
                 <ul class="item-composition-list">
                     {% for item_dict in item_dict.constituent_item_dicts %}
                         <li>
-                            {% num_items_text item_dict.num item_dict.item link=True %}
+                            {% num_items_text item_dict.num item_dict.item %}
                             <ul class="item-comments-list">
                                 {% for message in item_dict.messages %}
                                     <li>{{ message }}</li>

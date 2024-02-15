@@ -23,7 +23,7 @@ class ItemChoiceFieldMixin(ABC, ModelChoiceFieldTypeHint):
         return self.get_item_text(obj, self.label_suffix_for_instance(obj))
 
     def get_item_text(self, obj: Item, suffix: str):
-        return item_text(obj, text_suffix=suffix)
+        return item_text(obj, popup_link=False, text_suffix=suffix)
 
 
 class ItemChoiceField(ItemChoiceFieldMixin, forms.ModelChoiceField):

@@ -1,0 +1,77 @@
+a.item-popup-link {
+    text-decoration: none;
+}
+
+a.item-popup-link:is(:hover, :focus-within) {
+    opacity: 75%;
+}
+
+.item-popup {
+    /* The `!important` properties override Fomantic-UI */
+    padding: 0 !important;
+    width: fit-content !important;
+}
+
+.item-popup.unplaceable {
+    --popup-pointer-visibility: hidden;
+    --popup-pointer-top: auto;
+
+    /* The `!important` properties override Fomantic-UI */
+    position: fixed !important; /* `inset` is set through JavaScript */
+    margin: 0 !important;
+}
+
+.item-popup.unplaceable::before {
+    /* The `!important` properties override Fomantic-UI */
+    visibility: var(--popup-pointer-visibility);
+    top: var(--popup-pointer-top) !important;
+}
+
+.item-popup .item-popup-card {
+    /* The `!important` properties override Fomantic-UI */
+    width: max-content !important;
+    /* Based on Fomantic-UI's `box-shadow` of `.ui.card` */
+    box-shadow: 0 1px 3px 0 var(--SkyCalc-blue), 0 0 0 1px var(--SkyCalc-blue) !important;
+}
+
+.item-popup .item-popup-card.placeholder-card {
+    width: 290px !important; /* Same as for Fomantic-UI's `.ui.card` */
+    padding: 1.5em;
+}
+
+.item-popup.unplaceable .item-popup-card {
+    /* Leave some space for the user to click behind the popup, to be able to hide it (mainly for mobile) */
+    --click-to-hide-margin: 5em;
+
+    max-width: calc(100vw - var(--click-to-hide-margin));
+    max-height: calc(100vh - var(--click-to-hide-margin));
+    overflow: auto;
+}
+
+.item-popup .item-popup-card .metadata-list {
+    margin: 1em 0;
+}
+
+.item-popup .item-popup-card .metadata-list .material-container {
+    display: flex;
+    align-items: center;
+}
+
+.item-popup .item-popup-card .metadata-list .material-image {
+    display: block;
+    height: 64px;
+}
+
+.item-popup .item-popup-card .metadata-list .extra-data-container pre {
+    max-width: 30em;
+    max-height: 7em;
+    overflow: auto;
+    margin: 0;
+}
+
+.item-popup .item-popup-card .button-container {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.25em;
+}

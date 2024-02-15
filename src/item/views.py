@@ -7,14 +7,31 @@ from django.http import HttpResponseRedirect
 from django.urls import NoReverseMatch, reverse
 from django.utils.safestring import SafeString, mark_safe
 from django.views import View
+from django.views.generic import DetailView
 
+from SkyCalc.api_response_utils import BazaarPriceChoice
 from SkyCalc.deserializers import hypixel, wiki
 from SkyCalc.deserializers.caching import LazyCacheStruct
 from SkyCalc.models import HTMLAPIResponseCache, JSONAPIResponseCache
 from user.models import User
 from util.templatetags.html_tags import anchor_tag
+from util.view_utils import BazaarDataMixin
 from .models import Item
 from .templatetags.item_tags import item_text, tier_colored_text
+
+
+class ItemDetailView(BazaarDataMixin, DetailView):
+    model = Item
+    queryset = Item.objects.select_related_objects()
+    template_name = 'item/item_detail.html'
+    context_object_name = 'item'
+
+    def get_context_data(self, **kwargs):
+        item: Item = self.object
+        return {
+            'bazaar_buy_price': BazaarPriceChoice.BUY.get_price(item, self.bazaar_data),
+            **super().get_context_data(**kwargs),
+        }
 
 
 class UpdateItemsFromAPIBaseView(PermissionRequiredMixin, View, ABC):

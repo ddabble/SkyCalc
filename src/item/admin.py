@@ -180,7 +180,7 @@ class ItemAdmin(SimpleHistoryAdmin):
 
     @admin.display(ordering='name', description=Item._meta.get_field('name').verbose_name)
     def get_name(self, item: Item):
-        return item_text(item)
+        return item_text(item, popup_link=False)
 
     @admin.display(ordering='tier__value', description=Item._meta.get_field('tier').verbose_name)
     def get_tier(self, item: Item):
@@ -265,17 +265,21 @@ class ItemConversionBaseAdmin(SimpleHistoryAdmin):
 
     @admin.display(description="input items")
     def get_input_items(self, item_conversion: ItemConversionBase):
+        item_num_strings = []
         input_item_through: ItemConversionThroughBase
         # noinspection PyProtectedMember
-        item_num_strings = [
-            num_items_text(input_item_through.num_items, input_item_through.item, link=True)
-            for input_item_through in item_conversion._input_items_through.all()
-        ]
+        for input_item_through in item_conversion._input_items_through.all():
+            text = item_text(input_item_through.item, popup_link=False)
+            item_html = link_to_admin_change_form(input_item_through.item, text=text)
+            item_num_strings.append(
+                num_items_text(input_item_through.num_items, input_item_through.item, item_html=item_html)
+            )
         return html_utils.block_join(item_num_strings, sep="<b>&bull;</b>") or "∅"
 
     @admin.display(ordering='output_item__name', description="output item")
     def get_output_item(self, item_conversion: ItemConversionBase):
-        return item_text(item_conversion.output_item, link=True)
+        text = item_text(item_conversion.output_item, popup_link=False)
+        return link_to_admin_change_form(item_conversion.output_item, text=text)
 
     @admin.display(ordering='num_output_items', description="number of output items")
     def get_num_output_items(self, item_conversion: ItemConversionBase):
@@ -324,7 +328,7 @@ class CompostableComponentAdmin(SimpleHistoryAdmin):
     @admin.display(ordering='item_ptr__name',
                    description=CompostableComponent._meta.get_field('item_ptr').verbose_name)
     def get_item_ptr(self, compostable: CompostableComponent):
-        text = item_text(compostable.item_ptr)
+        text = item_text(compostable.item_ptr, popup_link=False)
         return link_to_admin_change_form(compostable.item_ptr, text=text)
 
     @admin.display(ordering='-organic_matter_quantity', description="amount per compost")

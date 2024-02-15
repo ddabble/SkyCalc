@@ -20,14 +20,6 @@ html, body {
     /* @formatter:on */
 }
 
-a.item-link {
-    text-decoration: none;
-}
-
-a.item-link:is(:hover, :focus-within) {
-    opacity: 75%;
-}
-
 .coins-text {
     color: var(--minecraft-gold);
 }

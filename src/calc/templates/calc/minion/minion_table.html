@@ -103,7 +103,7 @@
                                 </a>
                                 <div class="content">
                                     {% for minion_item in minion_type_struct.minion_items_used %}
-                                        {% item_text minion_item.item_ptr link=True %}
+                                        {% item_text minion_item.item_ptr %}
                                         {% if not forloop.last %}<br/>{% endif %}
                                     {% empty %}
                                         <i>None</i>
@@ -115,7 +115,7 @@
                             <td {% if minion_struct.minion.tier == 11 and forloop.last %}
                                 colspan="2"
                             {% endif %}>
-                                <small>{% item_text minion_struct.minion.item_ptr link=True %}</small>
+                                <small>{% item_text minion_struct.minion.item_ptr %}</small>
                                 <br/>
                                 {% coin_text minion_struct.harvested_profit %}
 
@@ -127,7 +127,7 @@
 
                                         <h5 class="no-wrap ui inverted header">Produced items</h5>
                                         {% for item_struct in minion_struct.produced_item_structs %}
-                                            {% num_items_text item_struct.num item_struct.item link=True %}
+                                            {% num_items_text item_struct.num item_struct.item %}
                                             <ul class="item-comments-list">
                                                 <li>{% sold_to_text item_struct %}</li>
                                             </ul>
@@ -143,11 +143,11 @@
                                             <h5 class="no-wrap ui inverted header">Conversions</h5>
                                             {% for item_conversion_struct in minion_struct.item_conversion_structs %}
                                                 <p>
-                                                    {% num_items_text item_conversion_struct.from_num item_conversion_struct.from_item link=True %}
+                                                    {% num_items_text item_conversion_struct.from_num item_conversion_struct.from_item %}
                                                     <br/>
                                                     <span class="no-wrap">
                                                         <span class="item-conversion-arrow">→</span>
-                                                        {% num_items_text item_conversion_struct.to_num item_conversion_struct.to_item link=True %}
+                                                        {% num_items_text item_conversion_struct.to_num item_conversion_struct.to_item %}
                                                     </span>
                                                 </p>
                                             {% endfor %}
@@ -157,7 +157,7 @@
                                             </div>
                                             <h5 class="no-wrap ui inverted header">Items after conversions</h5>
                                             {% for item_struct in minion_struct.post_conversion_item_structs %}
-                                                {% num_items_text item_struct.num item_struct.item link=True %}
+                                                {% num_items_text item_struct.num item_struct.item %}
                                                 <ul class="item-comments-list">
                                                     <li>{% takes_up_storage_slots_text item_struct %}</li>
                                                     <li>{% sold_to_text item_struct %}</li>
@@ -179,7 +179,7 @@
                                                 <b>{{ minion_struct.total_storage_slots }}</b>
                                             </div>
                                             {% for item_struct in minion_struct.overflowing_item_structs %}
-                                                {% num_items_text item_struct.num item_struct.item link=True %}
+                                                {% num_items_text item_struct.num item_struct.item %}
                                                 <ul class="item-comments-list">
                                                     <li>{% takes_up_storage_slots_text item_struct %}</li>
                                                     <li>
@@ -209,7 +209,7 @@
                                             <h5 class="no-wrap ui inverted header">Deleted items</h5>
                                             {% for item_struct in minion_struct.deleted_item_structs %}
                                                 <p>
-                                                    {% num_items_text item_struct.num item_struct.item link=True %}
+                                                    {% num_items_text item_struct.num item_struct.item %}
                                                 </p>
                                             {% endfor %}
                                         {% endif %}
@@ -220,7 +220,7 @@
                                         <div class="ui inverted segment">
                                             <h4 class="no-wrap ui inverted header">Resulting harvested items</h4>
                                             {% for item_struct in minion_struct.harvested_item_structs %}
-                                                {% num_items_text item_struct.num item_struct.item link=True %}
+                                                {% num_items_text item_struct.num item_struct.item %}
                                                 <ul class="item-comments-list">
                                                     <li>{% sold_to_text item_struct %}</li>
                                                     <ul>

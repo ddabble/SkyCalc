@@ -140,7 +140,7 @@ class MinionTableForm(forms.Form):
 
         for item_type, minion_items in minion_item_type__to__minion_items.items():
             if len(minion_items) > item_type.max_simultaneously_present:
-                minion_item_links = [item_text(minion_item.item_ptr, link=True) for minion_item in minion_items]
+                minion_item_links = [item_text(minion_item.item_ptr) for minion_item in minion_items]
                 item_type_link = (anchor_tag(item_type.get_absolute_url(), item_type)
                                   if self.request_user.is_staff else str(item_type))
                 self.add_error(None, forms.ValidationError(

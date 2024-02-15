@@ -6,10 +6,10 @@
 <div class="composter-calculator-container">
 
     <div class="ui inverted info message">
-        Buy price of {% num_items_text 1 compost link=True %}:
+        Buy price of {% num_items_text 1 compost %}:
         <b>{% coin_text compost_buy_price %}</b>
         <br/>
-        Best fuel: {% item_text best_fuel_struct.item link=True %}
+        Best fuel: {% item_text best_fuel_struct.item %}
     </div>
 
     <div class="horizontally-scrolling-table-container">
@@ -39,9 +39,9 @@
                 <tr>
                     <td>
                         {% if tiny_layout %}
-                            {% item_text compostable_struct.item link=True %}
+                            {% item_text compostable_struct.item %}
                         {% else %}
-                            {% num_items_text compostable_struct.num_per_compost compostable_struct.item link=True %}
+                            {% num_items_text compostable_struct.num_per_compost compostable_struct.item %}
                         {% endif %}
                     </td>
                     {% if not tiny_layout %}
@@ -86,9 +86,9 @@
             <tr>
                 <td>
                     {% if tiny_layout %}
-                        {% item_text fuel_struct.item link=True %}
+                        {% item_text fuel_struct.item %}
                     {% else %}
-                        {% num_items_text fuel_struct.num_per_compost fuel_struct.item link=True %}
+                        {% num_items_text fuel_struct.num_per_compost fuel_struct.item %}
                     {% endif %}
                 </td>
                 <td>

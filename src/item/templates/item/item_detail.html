@@ -1,0 +1,100 @@
+{% load html_tags %}
+{% load item_tags %}
+
+
+<div class="item-popup-card ui inverted card">
+    <div class="content">
+        <div class="header">
+            {% item_text item popup_link=False %}
+        </div>
+        <div class="meta">
+            <div class="metadata-list ui inverted divided list">
+                <div class="item">
+                    <div class="content">
+                        <div class="header">ID</div>
+                        <code>{{ item.id }}</code>
+                    </div>
+                </div>
+                <div class="item">
+                    <div class="content">
+                        <div class="header">Tier</div>
+                        {% tier_colored_text item.tier.name item.tier %}
+                    </div>
+                </div>
+                <div class="item">
+                    <div class="content">
+                        <div class="header">Category</div>
+                        {% if item.category %}
+                            <code>{{ item.category }}</code>
+                        {% else %}
+                            <i>None</i>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="item">
+                    <div class="content">
+                        <div class="header">Material</div>
+                        <div class="material-container">
+                            {% if item.material.image_url %}
+                                <img class="material-image" src="{{ item.material.image_url }}"
+                                     alt="Image of {{ item.name }}."/>
+                            {% endif %}
+                            <code>{{ item.material.base_material_id }}</code>
+                        </div>
+                    </div>
+                </div>
+                {% if item.npc_sell_price is not None %}
+                    <div class="item">
+                        <div class="content">
+                            <div class="header">NPC sell price</div>
+                            {% coin_text item.npc_sell_price %}
+                        </div>
+                    </div>
+                {% endif %}
+                {% if bazaar_buy_price is not None %}
+                    <div class="item">
+                        <div class="content">
+                            <div class="header">Bazaar buy price</div>
+                            {% coin_text bazaar_buy_price %}
+                        </div>
+                    </div>
+                {% endif %}
+                {% if item.extra_data %}
+                    <div class="item">
+                        <div class="content">
+                            <div class="header">Extra data</div>
+                            <div class="extra-data-container">
+                                {% pre_tag item.extra_data %}
+                            </div>
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+        <div class="description">
+            <div class="button-container">
+                {% if user.is_staff %}
+                    <a class="ui inverted button" href="{% url 'admin:item_item_change' item.pk %}" target="_blank">
+                        View in Django admin
+                    </a>
+                {% endif %}
+                <a class="ui inverted button" href="https://hypixel-skyblock.fandom.com/wiki/{{ item.clean_name }}"
+                   target="_blank">
+                    View on the unofficial wiki
+                </a>
+                <a class="ui inverted button" href="https://wiki.hypixel.net/?search={{ item.clean_name }}"
+                   target="_blank">
+                    View on the official wiki
+                </a>
+                <a class="ui inverted button" href="https://skyblock.finance/items/{{ item.pk }}"
+                   target="_blank">
+                    View Bazaar history
+                </a>
+                <a class="ui inverted button" href="https://sky.coflnet.com/item/{{ item.pk }}?range=week"
+                   target="_blank">
+                    View Auction House history
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

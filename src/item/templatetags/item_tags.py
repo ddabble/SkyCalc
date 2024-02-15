@@ -10,7 +10,8 @@ from django.utils.safestring import SafeString, mark_safe
 
 from util.color_utils import MinecraftColor
 from util.misc_utils import format_num_str
-from util.templatetags.html_tags import anchor_tag, colored_text
+from util.templatetags.html_tags import colored_text
+from util.templatetags.utils import clean_whitespace
 from ..models import Item, ItemTier
 
 register = template.Library()
@@ -208,18 +209,31 @@ def html_from_minecraft_formatting(formatted_text: str) -> SafeString:
 
 
 @register.simple_tag
-def item_text(item: Item, *, text_suffix="", link=False, link_classes="item-link") -> SafeString:
+@clean_whitespace
+def item_text(item: Item, *, popup_link=True, text_suffix="") -> SafeString:
     item_html = tier_colored_text(html_from_minecraft_formatting(item.name), item.tier)
     if text_suffix:
         item_html = mark_safe(f"{item_html}{text_suffix}")
-    if link:
-        return anchor_tag(item.get_absolute_url(), item_html, classes=link_classes)
-    return item_html
+    if not popup_link:
+        return item_html
+    else:
+        return format_html(f"""
+            <a class="item-popup-link" href="javascript:void(0);"
+               data-url="{item.get_absolute_url()}">{{}}</a>
+        """, item_html)
 
 
 @register.simple_tag
-def num_items_text(num: int | float, item: Item, *, link=False, link_classes="item-link") -> SafeString:
-    item_html = item_text(item, link=link, link_classes=link_classes)
+def num_items_text(num: int | float, item: Item, *, item_html="", popup_link=True) -> SafeString:
+    """
+    :param num:
+    :param item:
+    :param item_html: If provided, this string will be used as the text/HTML for the item itself (not the number),
+           and the value of ``item`` will be ignored.
+    :param popup_link: Will be passed to ``item_text()``.
+    """
+    if not item_html:
+        item_html = item_text(item, popup_link=popup_link)
     return mark_safe(f'<span class="no-wrap">{num_text(num)} {item_html}</span>')
 
 

@@ -35,11 +35,14 @@ class MinionTypeAdmin(SimpleHistoryAdmin):
 
     @admin.display(description="production items")
     def get_production_items(self, minion_type: MinionType):
+        item_num_strings = []
         minion_production_items = minion_type.production_items_through.all()
-        item_num_strings = [
-            num_items_text(production_item.num_items, production_item.item, link=True)
-            for production_item in minion_production_items
-        ]
+        for production_item in minion_production_items:
+            text = item_text(production_item.item, popup_link=False)
+            item_html = link_to_admin_change_form(production_item.item, text=text)
+            item_num_strings.append(
+                num_items_text(production_item.num_items, production_item.item, item_html=item_html)
+            )
         return html_utils.block_join(item_num_strings, sep="<b>&bull;</b>")
 
     @admin.display(ordering='max_cooldown', description=Minion._meta.get_field('cooldown_seconds').verbose_name)
@@ -104,7 +107,8 @@ class MinionAdmin(SimpleHistoryAdmin):
 
     @admin.display(ordering='item_ptr__name', description=Minion._meta.get_field('item_ptr').verbose_name)
     def get_item_ptr(self, minion: Minion):
-        return item_text(minion.item_ptr, link=True)
+        text = item_text(minion.item_ptr, popup_link=False)
+        return link_to_admin_change_form(minion.item_ptr, text=text)
 
     def get_queryset(self, request):
         return (
@@ -176,7 +180,7 @@ class MinionItemAdmin(SimpleHistoryAdmin):
 
     @admin.display(ordering='item_ptr__name', description=MinionItem._meta.get_field('item_ptr').verbose_name)
     def get_item_ptr(self, minion_item: MinionItem):
-        text = item_text(minion_item.item_ptr)
+        text = item_text(minion_item.item_ptr, popup_link=False)
         return link_to_admin_change_form(minion_item.item_ptr, text=text)
 
     @admin.display(description=MinionItem._meta.get_field('types').verbose_name)
@@ -262,7 +266,7 @@ class MinionItemComponentAdmin(SimpleHistoryAdmin):
 
     @admin.display(ordering='item_ptr__item_ptr__name', description="minion item pointer")
     def get_item_ptr(self, item_component: MinionItemComponent):
-        text = item_text(item_component.item_ptr.item_ptr)
+        text = item_text(item_component.item_ptr.item_ptr, popup_link=False)
         return link_to_admin_change_form(item_component.item_ptr, text=text)
 
 
@@ -311,7 +315,7 @@ class MinionFuelComponentAdmin(MinionItemComponentAdmin):
     def get_consumable(self, fuel: MinionFuelComponent):
         if fuel.is_duration_infinite:
             return None
-        text = item_text(fuel.consumable.item_ptr.item_ptr)
+        text = item_text(fuel.consumable.item_ptr.item_ptr, popup_link=False)
         return link_to_admin_change_form(fuel.consumable, text=text)
 
     @admin.display(ordering='speed_booster__boost_percentage',
@@ -322,7 +326,7 @@ class MinionFuelComponentAdmin(MinionItemComponentAdmin):
     @admin.display(ordering='speed_booster__item_ptr__item_ptr__name',
                    description=MinionFuelComponent._meta.get_field('speed_booster').verbose_name)
     def get_speed_booster(self, fuel: MinionFuelComponent):
-        text = item_text(fuel.speed_booster.item_ptr.item_ptr)
+        text = item_text(fuel.speed_booster.item_ptr.item_ptr, popup_link=False)
         return link_to_admin_change_form(fuel.speed_booster, text=text)
 
 
