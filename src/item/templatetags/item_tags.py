@@ -157,7 +157,7 @@ def html_from_minecraft_formatting(formatted_text: str) -> SafeString:
                 next_text_format.color = None
             case MinecraftTextFormat.COLORED:
                 # Don't combine `COLORED` with any existing formatting, as color codes reset all other
-                # formatting codes (see https://minecraft.fandom.com/wiki/Formatting_codes?oldid=2298488#Usage)
+                # formatting codes (see https://minecraft.wiki/w/Formatting_codes?oldid=2460544#Usage)
                 next_text_format.format = format_
                 next_text_format.color = color_
             case _:

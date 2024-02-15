@@ -4,7 +4,7 @@ from typing import Final, Optional, Self
 
 class MinecraftColor(Enum):
     """
-    See https://minecraft.fandom.com/wiki/Formatting_codes#Color_codes for the text/hex code values.
+    See https://minecraft.wiki/w/Formatting_codes#Color_codes for the text/hex code values.
     """
     BLACK = ("#000000", '§0')
     DARK_BLUE = ("#0000AA", '§1')

@@ -1,6 +1,6 @@
 html, body {
     /* @formatter:off */
-    /* See https://minecraft.fandom.com/wiki/Formatting_codes#Color_codes for the text/hex code values */
+    /* See https://minecraft.wiki/w/Formatting_codes#Color_codes for the text/hex code values */
     --minecraft-black: #000000; /* §0 */
     --minecraft-dark-blue: #0000AA; /* §1 */
     --minecraft-dark-green: #00AA00; /* §2 */
