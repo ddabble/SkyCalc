@@ -137,6 +137,10 @@ input + a.clear-button:focus-visible .remove.icon {
     color: var(--minecraft-gray);
 }
 
+.right-side-rail .icon.button {
+    align-self: center;
+}
+
 
 /* Wide desktop layout */
 @media screen and (min-width: 1800px) {
