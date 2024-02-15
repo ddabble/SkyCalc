@@ -1,11 +1,13 @@
 from datetime import datetime, timedelta
-from typing import Any, Final
+from typing import Final, TypeVar
 
 from django.utils import timesince as timesince_module, timezone
 from django.utils.formats import date_format
 from django.utils.timesince import timesince
 from django.utils.translation import ngettext_lazy
 
+
+T = TypeVar('T')
 
 DEFAULT_TIMEZONE: Final = timezone.get_default_timezone()
 
@@ -19,7 +21,7 @@ timesince_module.TIME_CHUNKS.append(1)
 
 # Code based on
 # https://github.com/MAKENTNU/web/blob/a90ac79f5756721c9a3864658a87fa62633dbc6c/src/util/locale_utils.py#L37-L46
-def attempt_as_local(value: Any) -> datetime | Any:
+def attempt_as_local(value: T) -> datetime | T:
     if (isinstance(value, datetime)
             # Each timezone has its own `tzinfo` subclass
             and type(value.tzinfo) is not type(DEFAULT_TIMEZONE)):
