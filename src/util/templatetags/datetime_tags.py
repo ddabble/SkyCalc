@@ -7,7 +7,7 @@ from django.template.defaultfilters import date as date_filter
 from django.utils import timezone
 
 from ..datetime_utils import (
-    iso_date_format, iso_datetime_format, long_date_format, long_datetime_format, short_date_format,
+    attempt_as_local, iso_date_format, iso_datetime_format, long_date_format, long_datetime_format, short_date_format,
     short_datetime_format, time_format,
 )
 
@@ -80,6 +80,7 @@ def year_wise_long_datetime(value) -> str:
 
 # Code based on https://github.com/MAKENTNU/web/blob/main/src/util/templatetags/datetime_tags.py#L109-L113
 def _format_year_wise_datetime(value, same_year_format: str, different_year_format: str) -> str:
+    value = attempt_as_local(value)
     datetime_format = None
     if isinstance(value, datetime):
         datetime_format = same_year_format if value.year == timezone.localdate().year else different_year_format
