@@ -106,9 +106,9 @@ class MaterialAdmin(SimpleHistoryAdmin):
 
         skull_skin_dict = skull_skin_dict_from_material(material)
         prettified_skull_skin_json = json.dumps(skull_skin_dict, indent=4, ensure_ascii=False)
-        return format_html(f"""<details>
+        return format_html("""<details>
             <summary>Decoded skull skin JSON</summary>
-            <pre style="max-width: 25em; white-space: pre-wrap; word-wrap: break-word;">{{}}</pre>
+            <pre style="max-width: 25em; white-space: pre-wrap; word-wrap: break-word;">{}</pre>
         </details>""", prettified_skull_skin_json)
 
     @admin.display(ordering='item_count', description="number of items")
