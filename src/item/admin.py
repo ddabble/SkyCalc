@@ -18,7 +18,7 @@ from .models import (
     CompostableComponent, Item, ItemCategory, ItemConversionBase, ItemConversionThroughBase, ItemTier, Material,
     Recipe, RecipeItem,
 )
-from .templatetags.item_tags import item_text, material_img_url, num_items_text, tier_colored_text
+from .templatetags.item_tags import item_text, num_items_text, tier_colored_text
 
 
 class ItemTierAdmin(admin.ModelAdmin):
@@ -132,11 +132,10 @@ class MaterialAdmin(SimpleHistoryAdmin):
 
     @staticmethod
     def get_img(material: Material, *, extra_attrs: str = ""):
-        img_url = material_img_url(material)
-        if not img_url:
+        if not material.image_url:
             return mark_safe("<i>No image URL found.</i>")
         return mark_safe(f"""
-            <img src="{img_url}" alt="A rendered image of this material." {extra_attrs}/>
+            <img src="{material.image_url}" alt="A rendered image of this material." {extra_attrs}/>
         """)
 
 
@@ -194,11 +193,10 @@ class ItemAdmin(SimpleHistoryAdmin):
     @admin.display(description=Item._meta.get_field('material').verbose_name)
     def get_material(self, item: Item):
         admin_link = link_to_admin_change_form(item.material)
-        material_url = material_img_url(item.material)
-        if not material_url:
+        if not item.material.image_url:
             return admin_link
         return format_html(f"""
-            <img src="{material_url}" alt="Image of {{}}." width="64" style="display: block;"/>
+            <img src="{item.material.image_url}" alt="Image of {{}}." width="64" style="display: block;"/>
             {admin_link}
         """, item.name)
 
@@ -230,11 +228,10 @@ class ItemAdmin(SimpleHistoryAdmin):
 
     @admin.display(description="rendered material image")
     def get_material_img(self, item: Item):
-        material_url = material_img_url(item.material)
-        if not material_url:
+        if not item.material.image_url:
             return mark_safe("<i>No image URL found.</i>")
         return format_html(f"""
-            <img src="{material_url}" alt="Image of {{}}."/>
+            <img src="{item.material.image_url}" alt="Image of {{}}."/>
         """, item.name)
 
     def get_queryset(self, request):

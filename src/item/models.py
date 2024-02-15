@@ -7,7 +7,7 @@ from bs4 import BeautifulSoup
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.db.models import Count, JSONField, Q, Value
-from django.utils.safestring import SafeString
+from django.utils.safestring import SafeString, mark_safe
 from simple_history.models import HistoricalRecords
 
 from util.admin_utils import url_to_admin_change_form
@@ -103,6 +103,18 @@ class Material(models.Model):
     @property
     def color_code_display(self) -> str:
         return f"#{self.color_code}"
+
+    @cached_property
+    def image_url(self) -> SafeString | None:
+        # Avoids circular importing
+        from util.material_utils import skull_skin_dict_from_material, skull_skin_url_from_dict
+
+        skull_skin_dict = skull_skin_dict_from_material(self)
+        if not skull_skin_dict:
+            return None
+
+        url = skull_skin_url_from_dict(skull_skin_dict)
+        return mark_safe(url)
 
     def get_absolute_url(self):
         return url_to_admin_change_form(self)
