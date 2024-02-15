@@ -12,7 +12,7 @@ from util.admin_utils import link_to_admin_change_form, list_filter_factory
 from util.datetime_utils import long_datetime_format
 from util.material_utils import skull_skin_dict_from_material
 from util.misc_utils import get_attrs, standard_format_number
-from util.templatetags.html_tags import colored_text
+from util.templatetags.html_tags import colored_text, pre_tag
 from .forms import ItemForm
 from .models import (
     CompostableComponent, Item, ItemCategory, ItemConversionBase, ItemConversionThroughBase, ItemTier, Material,
@@ -221,11 +221,7 @@ class ItemAdmin(SimpleHistoryAdmin):
             # This should display "{}"
             return item.extra_data
 
-        prettified_json = json.dumps(item.extra_data, indent=4, ensure_ascii=False)
-        return format_html("""<details>
-            <summary>Extra data</summary>
-            <pre>{}</pre>
-        </details>""", prettified_json)
+        return pre_tag(item.extra_data, max_width="20em", max_num_lines=5)
 
     @admin.display(ordering='last_modified', description="last modified")
     def get_last_modified(self, item: Item):
