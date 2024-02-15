@@ -1,4 +1,4 @@
-from typing import NoReturn
+from typing import NoReturn, override
 
 from django.db import models
 
@@ -17,6 +17,7 @@ class ModelInstanceDescriptor:
 class CachedModelInstanceDescriptor(ModelInstanceDescriptor):
     cached_model_instance: models.Model = None
 
+    @override
     def __get__(self, instance, owner: type[models.Model]):
         if not self.cached_model_instance:
             self.cached_model_instance = super().__get__(instance, owner)

@@ -1,6 +1,6 @@
 from collections.abc import Iterable
 from dataclasses import dataclass
-from typing import Final
+from typing import Final, override
 
 from django.views.generic import TemplateView
 
@@ -80,6 +80,7 @@ class ComposterOrganicMatterView(BazaarDataMixin, TemplateView):
         'page_title': "Composter Calculator",
     }
 
+    @override
     def get_context_data(self, **kwargs):
         return {
             **self.static__get_context_data(bazaar_data=self.bazaar_data, **kwargs),

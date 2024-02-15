@@ -1,6 +1,6 @@
 from abc import ABCMeta
 from collections.abc import Callable
-from typing import Any, TYPE_CHECKING
+from typing import Any, TYPE_CHECKING, override
 
 from django.forms import MediaDefiningClass
 from django.forms.widgets import ChoiceWidget, Widget
@@ -37,6 +37,7 @@ class WidgetContextInsertionMixin(WidgetTypeHint):
     are interpreted in the same way. These subdicts cannot have additional dicts as values.
     """
 
+    @override
     def get_context(self, *args, **kwargs):
         context = super().get_context(*args, **kwargs)
         widget_context = context['widget']
@@ -73,11 +74,13 @@ class ChoiceWidgetContextInsertionMixin(WidgetContextInsertionMixin, ChoiceWidge
 
     default_empty_label = None
 
+    @override
     def __init__(self, *args, clearable=False, empty_label: str = None, **kwargs):
         super().__init__(*args, **kwargs)
         self.clearable = clearable
         self.empty_label = empty_label
 
+    @override
     def get_context(self, *args, **kwargs):
         context = super().get_context(*args, **kwargs)
         widget_context = context['widget']
@@ -103,6 +106,7 @@ class SelectWithDataAttrsMixin(ChoiceWidgetTypeHint):
     which allows adding data attributes to each option of the widget's generated ``<select>`` tag.
     """
 
+    @override
     def __init__(self, *args, attr_name_to_attr_value_getter: dict[str, Callable[[Any], Any]] = None, **kwargs):
         """
         :param attr_name_to_attr_value_getter: A dictionary that maps from the name of the data attribute to add,
@@ -117,6 +121,7 @@ class SelectWithDataAttrsMixin(ChoiceWidgetTypeHint):
         else:
             self._create_option_override_func = super().create_option
 
+    @override
     def create_option(self, name, value, *args, **kwargs):
         # This method is called for every single widget choice, so calling `_create_option_override_func`
         # instead of checking `attr_name_to_attr_value_getter` (like in `__init__()`) every iteration, for performance

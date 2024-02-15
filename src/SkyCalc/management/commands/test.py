@@ -1,3 +1,5 @@
+from typing import override
+
 from django.conf import settings
 from django.core.management import CommandError
 from django.core.management.commands import test
@@ -11,6 +13,7 @@ class Command(test.Command):
     # It could be better to override `handle()` instead, but PyCharm's `django_test_manage.py` overrides that method
     # without calling the super class (this class). It doesn't override `execute()`, though, which is why it's
     # overridden here.
+    @override
     def execute(self, *args, **options):
         relative_tests_dir = settings.TESTS_DIR.relative_to(settings.REPO_DIR)
         if not args:

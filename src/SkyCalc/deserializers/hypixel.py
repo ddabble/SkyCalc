@@ -1,5 +1,6 @@
 from abc import ABC
 from copy import deepcopy
+from typing import override
 
 from django.db.models import Model
 
@@ -44,6 +45,7 @@ class ModelDeserializer(ABC):
 
 class ItemDeserializer(ModelDeserializer):
 
+    @override
     def __init__(self, item_dict: dict, *, model_caches: LazyCacheStruct):
         super().__init__(model_caches=model_caches)
         item_dict = deepcopy(item_dict)
@@ -146,6 +148,7 @@ class ItemDeserializer(ModelDeserializer):
 
 class MinionDeserializer(ModelDeserializer):
 
+    @override
     def __init__(self, deserialized_item: Item, *, model_caches: LazyCacheStruct):
         super().__init__(model_caches=model_caches)
 

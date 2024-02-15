@@ -1,3 +1,5 @@
+from typing import override
+
 from bs4 import BeautifulSoup
 from django import forms
 
@@ -15,6 +17,7 @@ class APIResponseCacheForm(forms.ModelForm):
             }),
         }
 
+    @override
     def clean(self):
         cleaned_data = super().clean()
         name: str | None = cleaned_data.get('name')

@@ -1,6 +1,6 @@
 from abc import ABC
 from http import HTTPStatus
-from typing import Any, TYPE_CHECKING, TypeVar
+from typing import Any, TYPE_CHECKING, TypeVar, override
 
 from django.contrib import messages
 from django.core.exceptions import ValidationError
@@ -53,6 +53,7 @@ class QueryParameterFormMixin(ABC, TemplateViewTypeHint):
 
     _query_param_errors: dict = None
 
+    @override
     def get(self, request, *args, **kwargs):
         # This check allows inheriting views to potentially call `validate_query_params()` before this method is called,
         # without having to repeat the same validation
@@ -176,6 +177,7 @@ class QueryParameterFormMixin(ABC, TemplateViewTypeHint):
 
 class UTF8JsonResponse(JsonResponse):
 
+    @override
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **{
             'json_dumps_params': {'ensure_ascii': False},  # Prevents replacing unicode characters with \u encoding
@@ -186,6 +188,7 @@ class UTF8JsonResponse(JsonResponse):
 class BazaarDataMixin(ABC, ViewTypeHint):
     bazaar_data: dict
 
+    @override
     def setup(self, request, *args, **kwargs):
         from SkyCalc.models import JSONAPIResponseCache  # Avoids circular importing
 

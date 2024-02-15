@@ -1,7 +1,7 @@
 import re
 from collections.abc import Sequence
 from functools import cache, cached_property
-from typing import Final, Self, TypeVar
+from typing import Final, Self, TypeVar, override
 
 from bs4 import BeautifulSoup
 from django.core.validators import MaxValueValidator, MinValueValidator
@@ -26,6 +26,7 @@ class ItemTier(models.Model):
                                 help_text="Item tiers are naturally sorted by this value.")
     color_code = models.CharField(max_length=6, validators=[hex_color_validator], verbose_name="color hex code")
 
+    @override
     def __str__(self):
         return self.name
 
@@ -55,6 +56,7 @@ class ItemCategory(models.Model):
         verbose_name = "item category"
         verbose_name_plural = "item categories"
 
+    @override
     def __str__(self):
         return self.name
 
@@ -91,6 +93,7 @@ class Material(models.Model):
     objects = MaterialQueryset.as_manager()
     history = HistoricalRecords()
 
+    @override
     def __str__(self):
         string = self.base_material_id
         if self.glowing:
@@ -185,6 +188,7 @@ class Item(models.Model):
     OIL_BARREL: Final[Self] = CachedModelInstanceDescriptor(pk='OIL_BARREL')
     VOLTA: Final[Self] = CachedModelInstanceDescriptor(pk='VOLTA')
 
+    @override
     def __str__(self):
         return self.clean_name
 
@@ -246,6 +250,7 @@ class ItemConversionBase(models.Model):
     class Meta:
         abstract = True
 
+    @override
     def __str__(self):
         item_through: ItemConversionThroughBase
         input_item_num_strings = (item_through.num_items_string for item_through in self._input_items_through.all())
@@ -343,6 +348,7 @@ class ItemConversionThroughBase(models.Model):
     class Meta:
         abstract = True
 
+    @override
     def __str__(self):
         return self.num_items_string
 
@@ -390,6 +396,7 @@ class RecipeItem(ItemConversionThroughBase):
             models.UniqueConstraint(fields=('item', 'recipe'), name="%(class)s_unique_item_per_recipe"),
         )
 
+    @override
     def __str__(self):
         return f"{self.num_items_string} for the recipe {self.recipe}"
 
@@ -415,6 +422,7 @@ class CompostableComponent(models.Model):
 
     history = HistoricalRecords()
 
+    @override
     def __str__(self):
         return f"{self.item_ptr} [{self.__class__.__name__}]"
 

@@ -1,5 +1,5 @@
 from collections.abc import Callable
-from typing import ClassVar, Final, TYPE_CHECKING
+from typing import ClassVar, Final, TYPE_CHECKING, override
 
 from django.contrib import admin
 from django.contrib.admin import ModelAdmin
@@ -47,12 +47,14 @@ class YesNoListFilter(admin.SimpleListFilter):
 
     get_filter_func: ClassVar[Callable[[], Callable[[QuerySet, bool], QuerySet]]]
 
+    @override
     def lookups(self, request, model_admin):
         return (
             (self.YES, "Yes"),
             (self.NO, "No"),
         )
 
+    @override
     def queryset(self, request, queryset):
         try:
             value = int(self.value())
@@ -89,12 +91,14 @@ class LabelFreeRawIdWidgetAdminMixin(ModelAdminTypeHint):
     if the ``__str__()`` method of the admin class' model uses values from related fields.
     """
 
+    @override
     def formfield_for_foreignkey(self, db_field, request, **kwargs):
         if db_field.name not in self.raw_id_fields:
             return super().formfield_for_foreignkey(db_field, request, **kwargs)
 
         class LabelFreeRawIdWidget(ForeignKeyRawIdWidget):
 
+            @override
             def label_and_url_for_value(self, value):
                 return "", ""
 

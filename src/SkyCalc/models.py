@@ -1,6 +1,6 @@
 from abc import abstractmethod
 from datetime import datetime, timedelta, timezone
-from typing import Final, Self, TYPE_CHECKING
+from typing import Final, Self, TYPE_CHECKING, override
 from urllib.request import urlopen
 
 from django.core.exceptions import ValidationError
@@ -31,6 +31,7 @@ class APIResponseCache(models.Model):
     class Meta:
         abstract = True
 
+    @override
     def __str__(self):
         return self.name
 
@@ -101,6 +102,7 @@ class JSONAPIResponseCache(APIResponseCache):
         verbose_name_plural = "JSON API response caches"
 
     @property
+    @override
     def response_form_class(self) -> type['forms.JSONAPIResponseCacheResponseForm']:
         from .forms import JSONAPIResponseCacheResponseForm  # Avoids circular importing
 
@@ -117,6 +119,7 @@ class HTMLAPIResponseCache(APIResponseCache):
         verbose_name_plural = "HTML API response caches"
 
     @property
+    @override
     def response_form_class(self) -> type['forms.HTMLAPIResponseCacheResponseForm']:
         from .forms import HTMLAPIResponseCacheResponseForm  # Avoids circular importing
 

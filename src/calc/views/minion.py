@@ -8,7 +8,7 @@ from enum import Enum, StrEnum
 from itertools import chain
 from math import ceil
 from queue import SimpleQueue
-from typing import Final, Self
+from typing import Final, Self, override
 
 from django.db.models import Prefetch, QuerySet
 from django.utils.text import capfirst
@@ -153,6 +153,7 @@ class BoughtItemContextStruct(NumMinionsBasedStruct):
             return self.num * self.price
 
     @NumMinionsBasedStruct.num_minions.setter
+    @override
     def num_minions(self, value: int) -> None:
         # This is logically equivalent to `super().num_minions = value`
         NumMinionsBasedStruct.num_minions.fset(self, value)
@@ -232,6 +233,7 @@ class MinionContextStruct(NumMinionsBasedStruct):
         return harvested_profit
 
     @NumMinionsBasedStruct.num_minions.setter
+    @override
     def num_minions(self, value: int) -> None:
         current_value = self.num_minions
         # This is logically equivalent to `super().num_minions = value`
@@ -279,12 +281,14 @@ class MinionTableView(BazaarDataMixin, QueryParameterFormMixin, FormMixin, Templ
         for struct in query_param_form_class.TIER_ORDER_BY_STRUCTS
     }
 
+    @override
     def get_initial(self):
         initial = {}
         for field_name, field in self.form_class.base_fields.items():
             initial[field_name] = field.initial
         return initial
 
+    @override
     def get_form_kwargs(self):
         return {
             **super().get_form_kwargs(),
@@ -295,6 +299,7 @@ class MinionTableView(BazaarDataMixin, QueryParameterFormMixin, FormMixin, Templ
             'request_user': self.request.user,
         }
 
+    @override
     def get_form(self, form_class=None):
         form = super().get_form(form_class=form_class)
         # Validate the form so that its `cleaned_data` always can be used
@@ -302,6 +307,7 @@ class MinionTableView(BazaarDataMixin, QueryParameterFormMixin, FormMixin, Templ
         form.is_valid()
         return form
 
+    @override
     def get_context_data(self, **kwargs):
         context_data = super().get_context_data(**kwargs)
         valid_form: MinionTableForm = context_data['form']

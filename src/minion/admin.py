@@ -1,3 +1,5 @@
+from typing import override
+
 from django.contrib import admin
 from django.db.models import Count, Max, Min
 from django.db.models.functions import Concat
@@ -60,6 +62,7 @@ class MinionTypeAdmin(SimpleHistoryAdmin):
         # noinspection PyUnresolvedReferences
         return minion_type.max_minion_tier
 
+    @override
     def get_queryset(self, request):
         return (
             super().get_queryset(request)
@@ -110,6 +113,7 @@ class MinionAdmin(SimpleHistoryAdmin):
         text = item_text(minion.item_ptr, popup_link=False)
         return link_to_admin_change_form(minion.item_ptr, text=text)
 
+    @override
     def get_queryset(self, request):
         return (
             super().get_queryset(request)
@@ -150,6 +154,7 @@ class MinionItemTypeAdmin(SimpleHistoryAdmin):
         # noinspection PyUnresolvedReferences
         return item_type.item_conversion_count
 
+    @override
     def get_queryset(self, request):
         return (
             super().get_queryset(request)
@@ -211,6 +216,7 @@ class MinionItemAdmin(SimpleHistoryAdmin):
     def get_requires_presence(self, minion_item: MinionItem):
         return minion_item.requires_presence
 
+    @override
     def get_queryset(self, request):
         return (
             super().get_queryset(request)
@@ -244,6 +250,7 @@ class MinionItemConversionAdmin(ItemConversionBaseAdmin):
     def get_for_minion_item_type(self, item_conversion: MinionItemConversion):
         return link_to_admin_change_form(item_conversion.for_minion_item_type)
 
+    @override
     def get_queryset(self, request):
         return (
             super().get_queryset(request)

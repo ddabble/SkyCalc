@@ -1,7 +1,7 @@
 import enum
 from enum import Enum, StrEnum
 from functools import cache, cached_property
-from typing import Final, Self, TypeVar
+from typing import Final, Self, TypeVar, override
 
 from django.db.models import Model
 from lupa import LuaRuntime
@@ -166,6 +166,7 @@ def deserialize_and_update_objects(
 
 class MinionDataDeserializer(ModelDeserializer):
 
+    @override
     def __init__(self, minion_data_lua_response: str, *, model_caches: LazyCacheStruct):
         super().__init__(model_caches=model_caches)
 

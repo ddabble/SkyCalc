@@ -1,7 +1,7 @@
 import re
 from datetime import timedelta
 from functools import cached_property
-from typing import Final, Self
+from typing import Final, Self, override
 
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
@@ -51,6 +51,7 @@ class MinionType(models.Model):
     # TODO:
     # history = HistoricalRecords(m2m_fields=[production_items])
 
+    @override
     def __str__(self):
         return self.name
 
@@ -90,6 +91,7 @@ class MinionProductionItem(ItemConversionThroughBase):
             models.UniqueConstraint(fields=('item', 'minion_type'), name="%(class)s_unique_item_per_minion_type"),
         )
 
+    @override
     def __str__(self):
         return f"{self.num_items_string} produced by {self.minion_type}"
 
@@ -134,6 +136,7 @@ class Minion(models.Model):
             models.UniqueConstraint(fields=('tier', 'type'), name="%(class)s_unique_tier_per_minion_type"),
         )
 
+    @override
     def __str__(self):
         return self.name
 
@@ -196,6 +199,7 @@ class MinionItemType(models.Model):
     BEACON: Final[Self] = CachedModelInstanceDescriptor(name='Beacon')
     POWER_CRYSTAL: Final[Self] = CachedModelInstanceDescriptor(name='Power Crystal')
 
+    @override
     def __str__(self):
         return self.name
 
@@ -235,6 +239,7 @@ class MinionItem(models.Model):
 
     history = HistoricalRecords(m2m_fields=[types])
 
+    @override
     def __str__(self):
         return f"{self.item_ptr} [{self.__class__.__name__}]"
 
@@ -315,6 +320,7 @@ class MinionItemConversionInput(ItemConversionThroughBase):
                                     name="%(class)s_unique_item_per_item_conversion"),
         )
 
+    @override
     def __str__(self):
         return f"{self.num_items_string} for the item conversion {self.item_conversion}"
 
@@ -329,6 +335,7 @@ class MinionItemComponent(models.Model):
     class Meta:
         abstract = True
 
+    @override
     def __str__(self):
         return f"{self.item_ptr.item_ptr} [{self.__class__.__name__}]"
 

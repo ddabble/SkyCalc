@@ -1,4 +1,5 @@
 from abc import ABC, abstractmethod
+from typing import override
 
 from django.contrib import messages
 from django.contrib.auth.mixins import PermissionRequiredMixin
@@ -26,6 +27,7 @@ class ItemDetailView(BazaarDataMixin, DetailView):
     template_name = 'item/item_detail.html'
     context_object_name = 'item'
 
+    @override
     def get_context_data(self, **kwargs):
         item: Item = self.object
         return {

@@ -2,7 +2,7 @@ import dataclasses
 from collections import defaultdict
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
-from typing import Final, Optional, Self
+from typing import Final, Optional, Self, override
 
 from django import forms
 from django.db.models import Q, QuerySet, TextChoices
@@ -121,10 +121,12 @@ class MinionTableForm(forms.Form):
         widget=SemanticSelect,
     )
 
+    @override
     def __init__(self, *args, request_user: User, **kwargs):
         self.request_user = request_user
         super().__init__(*args, **kwargs)
 
+    @override
     def clean(self):
         cleaned_data = super().clean()
         all_minion_items = self.get_all_minion_items(
@@ -145,7 +147,7 @@ class MinionTableForm(forms.Form):
                                   if self.request_user.is_staff else str(item_type))
                 self.add_error(None, forms.ValidationError(
                     mark_safe(
-                        f"The items [{', '.join(minion_item_links)}] cannot all be used simultaneously,"
+                        f"The items [{", ".join(minion_item_links)}] cannot all be used simultaneously,"
                         f" as their type ({item_type_link}) does not allow more than"
                         f" {item_type.max_simultaneously_present} to be present."
                     ),
@@ -260,7 +262,7 @@ class MinionTableQueryForm(forms.Form):
     TIER_ORDER_BY_STRUCTS: Final = tuple(
         TableOrderByStruct(
             value=f'T{tier}',
-            label=f"Tier {'XI/' if tier == 12 else ''}{romanize(tier)}",
+            label=f"Tier {"XI/" if tier == 12 else ""}{romanize(tier)}",
             tier_index=i,
             tier_value=tier,
         )

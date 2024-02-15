@@ -1,4 +1,5 @@
 from collections.abc import Callable
+from typing import override
 
 from django.contrib import messages
 from django.contrib.auth.mixins import PermissionRequiredMixin
@@ -21,6 +22,7 @@ class IndexView(BazaarDataMixin, TemplateView):
         'page_title': "Home",
     }
 
+    @override
     def get_context_data(self, **kwargs):
         return {
             'rendered_composter_calculator': render_to_string(

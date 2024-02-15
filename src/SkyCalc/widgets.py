@@ -1,7 +1,7 @@
 from abc import ABC, abstractmethod
 from datetime import date, datetime
 from enum import Enum
-from typing import Final, TYPE_CHECKING
+from typing import Final, TYPE_CHECKING, override
 
 import django.forms as forms
 from django.conf import settings
@@ -22,6 +22,7 @@ class SemanticCalendarMixin(WidgetContextInsertionMixin, WidgetABC):
         'startMode': 'start_mode',
     }
 
+    @override
     def __init__(self, *args, start_mode: str, **kwargs):
         """
         The arguments are names of
@@ -42,6 +43,7 @@ class SemanticTimeInput(SemanticCalendarMixin, forms.TimeInput):
             JS('SkyCalc/js/forms/widgets/semantic_time.js', attrs={'defer': True}),
         )
 
+    @override
     def __init__(self, *args, start_mode='hour', **kwargs):
         """
         The arguments are names of
@@ -83,6 +85,7 @@ class SemanticDateCalendarMixin(SemanticCalendarMixin, WidgetABC):
             JS('SkyCalc/js/forms/widgets/semantic_date.js', attrs={'defer': True}),
         )
 
+    @override
     def __init__(self, *args,
                  default_to_now=True,
                  start_calendar_name: str = None,
@@ -113,6 +116,7 @@ class SemanticDateCalendarMixin(SemanticCalendarMixin, WidgetABC):
 class SemanticDateInput(SemanticDateCalendarMixin, forms.DateInput):
 
     @property
+    @override
     def now_value(self) -> str:
         return iso_localdate()
 
@@ -124,6 +128,7 @@ class SemanticDateTimeInput(SemanticDateCalendarMixin, forms.DateTimeInput):
     calendar_type = 'datetime'
 
     @property
+    @override
     def now_value(self) -> str:
         return iso_localtime()
 
@@ -145,6 +150,7 @@ class SemanticSelectionDropdownBase(ChoiceWidgetContextInsertionMixin, forms.Sel
             JS('SkyCalc/js/forms/widgets/semantic_select.js', attrs={'defer': True}),
         )
 
+    @override
     def get_context(self, name, value, attrs):
         self.rendered_value = self.format_rendered_value(value)
         return super().get_context(name, value, attrs)
@@ -158,6 +164,7 @@ class SemanticSelectionDropdownBase(ChoiceWidgetContextInsertionMixin, forms.Sel
 # https://github.com/MAKENTNU/web/blob/a90ac79f5756721c9a3864658a87fa62633dbc6c/src/web/widgets.py#L130-L139
 class SemanticSelect(SelectWithDataAttrsMixin, SemanticSelectionDropdownBase):
 
+    @override
     def format_rendered_value(self, value) -> str | None:
         formatted_value: list = super().format_value(value)
         assert isinstance(formatted_value, list)
@@ -192,6 +199,7 @@ class SemanticSearchableSelectMixin(SemanticSelectTypeHint):
 
     default_empty_label = _("Choose value")
 
+    @override
     def __init__(self, *args,
                  min_characters=0,
                  select_on_keydown=True,
@@ -235,6 +243,7 @@ class SemanticSelectMultipleMixin(SemanticSelectMultipleMixinTypeHint):
 
     default_empty_label = _("Choose values")
 
+    @override
     def format_rendered_value(self, value) -> str | None:
         formatted_value: list = super().format_value(value)
         assert isinstance(formatted_value, list)
@@ -243,6 +252,7 @@ class SemanticSelectMultipleMixin(SemanticSelectMultipleMixinTypeHint):
 
         return self.DELIMITER.join(formatted_value)
 
+    @override
     def value_from_datadict(self, data, files, name):
         value = data.get(name)
         if not value:
@@ -283,6 +293,7 @@ class SemanticImageFileInput(WidgetContextInsertionMixin, forms.ClearableFileInp
         'fileMaxSize': 'FILE_MAX_SIZE',
     }
 
+    @override
     def __init__(self, *args, clearable: bool = False, **kwargs):
         super().__init__(*args, **kwargs)
         self._clearable = clearable
@@ -318,6 +329,7 @@ class DirectionalCheckboxSelectMultiple(forms.CheckboxSelectMultiple):
     template_name = 'SkyCalc/forms/widgets/directional_checkbox_select.html'
     option_template_name = 'SkyCalc/forms/widgets/directional_checkbox_option.html'
 
+    @override
     def __init__(self, direction: Direction, *args, container_classes=None, option_classes=None, **kwargs):
         super().__init__(*args, **kwargs)
         self.direction = direction
@@ -330,7 +342,7 @@ class DirectionalCheckboxSelectMultiple(forms.CheckboxSelectMultiple):
         else:
             match self.direction:
                 case Direction.HORIZONTAL:
-                    return f"{self.NUMBERS_TO_WORDS.get(len(self.choices), '')} fields"
+                    return f"{self.NUMBERS_TO_WORDS.get(len(self.choices), "")} fields"
                 case Direction.VERTICAL:
                     return "list"
         return ""
@@ -346,11 +358,13 @@ class DirectionalCheckboxSelectMultiple(forms.CheckboxSelectMultiple):
                     return "item"
         return ""
 
+    @override
     def get_context(self, *args, **kwargs):
         context = super().get_context(*args, **kwargs)
         context['widget']['container_classes'] = self.get_container_classes()
         return context
 
+    @override
     def create_option(self, *args, **kwargs):
         options = super().create_option(*args, **kwargs)
         options['option_classes'] = self.get_option_classes()

@@ -1,5 +1,5 @@
 from enum import Enum
-from typing import Final, Optional, Self
+from typing import Final, Optional, Self, override
 
 
 class MinecraftColor(Enum):
@@ -33,6 +33,7 @@ class MinecraftColor(Enum):
         _hex, code = self.value
         return code
 
+    @override
     def __str__(self):
         return self.color_hex
 

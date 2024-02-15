@@ -1,8 +1,11 @@
+from typing import override
+
 from django import forms
 
 
 class CodeTextarea(forms.Textarea):
 
+    @override
     def __init__(self, attrs=None):
         default_attrs = {
             # This CSS variable is part of Django's bundled `base.css` for the admin site

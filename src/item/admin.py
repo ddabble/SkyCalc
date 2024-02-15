@@ -1,4 +1,5 @@
 import json
+from typing import override
 
 from django.contrib import admin
 from django.db.models import Count, Max
@@ -39,6 +40,7 @@ class ItemTierAdmin(admin.ModelAdmin):
         # noinspection PyUnresolvedReferences
         return item_tier.item_count
 
+    @override
     def get_queryset(self, request):
         return (
             super().get_queryset(request)
@@ -55,6 +57,7 @@ class ItemCategoryAdmin(admin.ModelAdmin):
         # noinspection PyUnresolvedReferences
         return item_category.item_count
 
+    @override
     def get_queryset(self, request):
         return (
             super().get_queryset(request)
@@ -124,6 +127,7 @@ class MaterialAdmin(SimpleHistoryAdmin):
     def get_img__form(self, material: Material):
         return self.get_img(material)
 
+    @override
     def get_queryset(self, request):
         return (
             super().get_queryset(request)
@@ -234,6 +238,7 @@ class ItemAdmin(SimpleHistoryAdmin):
             <img src="{item.material.image_url}" alt="Image of {{}}."/>
         """, item.name)
 
+    @override
     def get_queryset(self, request):
         return (
             super().get_queryset(request)
@@ -285,6 +290,7 @@ class ItemConversionBaseAdmin(SimpleHistoryAdmin):
     def get_num_output_items(self, item_conversion: ItemConversionBase):
         return standard_format_number(item_conversion.num_output_items)
 
+    @override
     def get_queryset(self, request):
         return (
             super().get_queryset(request)
