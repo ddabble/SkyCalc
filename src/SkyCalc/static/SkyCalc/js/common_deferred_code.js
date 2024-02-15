@@ -1,3 +1,5 @@
+const $horizontallyScrollingTables = $(".horizontally-scrolling-table-container .ui.head.stuck.table");
+
 $(".message .close").on("click", function () {
     $(this)
         .closest(".message")
@@ -6,7 +8,6 @@ $(".message .close").on("click", function () {
 
 setUpPopupTriggers();
 
-const $horizontallyScrollingTables = $(".horizontally-scrolling-table-container .ui.head.stuck.table");
 $horizontallyScrollingTables.each(function () {
     const $table = $(this);
     const $tableHead = $table.find("thead");
