@@ -4,6 +4,7 @@ from django.db import models
 
 
 class ModelInstanceDescriptor:
+
     def __init__(self, **kwargs):
         self.kwargs = kwargs
 
