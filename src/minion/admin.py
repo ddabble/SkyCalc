@@ -356,6 +356,7 @@ class MinionStorageComponentAdmin(MinionItemComponentAdmin):
     ordering = ['slots']
 
 
+# noinspection DuplicatedCode
 admin.site.register(MinionType, MinionTypeAdmin)
 admin.site.register(Minion, MinionAdmin)
 admin.site.register(MinionItemType, MinionItemTypeAdmin)

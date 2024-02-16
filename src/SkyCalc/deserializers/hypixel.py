@@ -37,6 +37,7 @@ def deserialize_and_update_items(json_response: dict,
 
 
 class ModelDeserializer(ABC):
+
     def __init__(self, *, model_caches: LazyCacheStruct):
         self.model_caches = model_caches
         self.created: list[Model] = []

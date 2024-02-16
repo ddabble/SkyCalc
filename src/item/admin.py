@@ -342,6 +342,7 @@ class CompostableComponentAdmin(SimpleHistoryAdmin):
         return CompostableComponent.ORGANIC_MATTER_PER_COMPOST / compostable.organic_matter_quantity
 
 
+# noinspection DuplicatedCode
 admin.site.register(ItemTier, ItemTierAdmin)
 admin.site.register(ItemCategory, ItemCategoryAdmin)
 admin.site.register(Material, MaterialAdmin)
