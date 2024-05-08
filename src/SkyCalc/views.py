@@ -11,6 +11,7 @@ from django.views import View
 from django.views.generic import TemplateView
 
 from calc.views.composter import ComposterOrganicMatterView
+from calc.views.npc_shop import BazaarToNPCView
 from util.misc_utils import zigzag_index_of_grid
 from util.view_utils import BazaarDataMixin
 from .models import JSONAPIResponseCache
@@ -24,13 +25,21 @@ class IndexView(BazaarDataMixin, TemplateView):
 
     @override
     def get_context_data(self, **kwargs):
-        return {
-            'rendered_composter_calculator': render_to_string(
-                'calc/composter/composter_organic_matter__contents.html',
-                context=ComposterOrganicMatterView.static__get_context_data(
-                    bazaar_data=self.bazaar_data, tiny_layout=True,
-                ),
+        rendered_composter_calculator = render_to_string(
+            'calc/composter/composter_organic_matter__contents.html',
+            context=ComposterOrganicMatterView.static__get_context_data(
+                bazaar_data=self.bazaar_data, tiny_layout=True,
             ),
+        )
+        rendered_bazaar_to_npc_calculator = render_to_string(
+            'calc/npc_shop/bazaar_to_npc__contents.html',
+            context=BazaarToNPCView.static__get_context_data(
+                bazaar_data=self.bazaar_data, tiny_layout=True,
+            ),
+        )
+        return {
+            'rendered_composter_calculator': rendered_composter_calculator,
+            'rendered_bazaar_to_npc_calculator': rendered_bazaar_to_npc_calculator,
             **self.get_logo_context_data(),
             **super().get_context_data(**kwargs),
         }

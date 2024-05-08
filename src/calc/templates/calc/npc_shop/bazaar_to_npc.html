@@ -1,0 +1,15 @@
+{% extends 'SkyCalc/base.html' %}
+{% load static %}
+
+
+{% block extra_head %}
+    <link rel="stylesheet" href="{% static 'calc/npc_shop/css/bazaar_to_npc.css' %}"/>
+{% endblock extra_head %}
+
+{% block body %}
+    <div class="ui container">
+        <h1>Bazaar to NPC Shop Calculator</h1>
+
+        {% include 'calc/npc_shop/bazaar_to_npc__contents.html' %}
+    </div>
+{% endblock body %}

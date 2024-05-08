@@ -1,0 +1,49 @@
+{% load item_tags %}
+
+
+{# Linking `bazaar_to_npc.css` is required when including this template #}
+
+<div class="bazaar-to-npc-calculator-container">
+
+    <div class="horizontally-scrolling-table-container">
+        <table class="ui head stuck unstackable inverted striped celled table"
+               aria-label="Table of profits from selling items purchased from the Bazaar to an NPC shop"
+               aria-readonly="true">
+            <thead>
+            <tr>
+                <th>Item</th>
+                {% if not tiny_layout %}
+                    <th>Bazaar Price</th>
+                    <th>NPC Price</th>
+                    <th>Profit</th>
+                {% endif %}
+                <th># to Sell for Daily Limit</th>
+                <th>Total Profit</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for npc_sellable_struct in npc_sellable_structs %}
+                <tr>
+                    <td>
+                        {% item_text npc_sellable_struct.item %}
+                    </td>
+                    {% if not tiny_layout %}
+                        <td>{% coin_text npc_sellable_struct.bazaar_price %}</td>
+                        <td>{% coin_text npc_sellable_struct.item.npc_sell_price %}</td>
+                        <td>{% coin_text npc_sellable_struct.profit %}</td>
+                    {% endif %}
+                    <td>
+                        <span class="no-wrap">
+                            {% num_text npc_sellable_struct.num_to_sell_daily_limit multiplication_suffix=False %}
+                        </span>
+                    </td>
+                    <td>
+                        <b>{% coin_text npc_sellable_struct.total_profit %}</b>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>

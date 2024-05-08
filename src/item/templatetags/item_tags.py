@@ -23,8 +23,9 @@ def tier_colored_text(text: Any, tier: ItemTier, *, classes="tier-colored-text")
 
 
 @register.simple_tag
-def num_text(num: int | float) -> SafeString:
-    return colored_text(format_num_str(num), MinecraftColor.GREEN.color_hex)
+def num_text(num: int | float, *, multiplication_suffix=True) -> SafeString:
+    text = format_num_str(num, multiplication_suffix=multiplication_suffix)
+    return colored_text(text, MinecraftColor.GREEN.color_hex)
 
 
 class MinecraftTextFormat(Flag):

@@ -62,8 +62,9 @@ def standard_format_number(num: int | float) -> str:
     return floatformat(num, "-1g")
 
 
-def format_num_str(num: int | float) -> str:
-    return f"{standard_format_number(num)} ×"
+def format_num_str(num: int | float, *, multiplication_suffix=True) -> str:
+    num_str = standard_format_number(num)
+    return f"{num_str} ×" if multiplication_suffix else num_str
 
 
 def arithmetic_series(a_1: int, a_n: int, n: int) -> int:
