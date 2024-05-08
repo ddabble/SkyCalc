@@ -62,6 +62,48 @@
     font-size: 1.25em !important; /* Overrides Fomantic-UI */
 }
 
+.rainbow-button-container {
+    --border-width: 5px;
+    --border-width-shrinking: 2px;
+    --transition-duration: 0.15s;
+
+    position: relative;
+    width: fit-content;
+    padding: 7px; /* --border-width + --border-width-shrinking */
+    z-index: 0;
+}
+
+.rainbow-button-container > .rainbow-button.ui.inverted.button {
+    margin: 0;
+    box-shadow: none;
+    background: #1B1C1D; /* Same as for Fomantic-UI's `.ui.inverted.styled.accordion` */
+    transition: all var(--transition-duration);
+}
+
+.rainbow-button-container > .rainbow-button.ui.inverted.button:hover {
+    color: #FFF;
+    mix-blend-mode: multiply;
+}
+
+.rainbow-button-container > .rainbow-button + .rainbow-button-background {
+    position: absolute;
+    width: calc(100% - 2 * var(--border-width-shrinking));
+    height: calc(100% - 2 * var(--border-width-shrinking));
+    left: var(--border-width-shrinking);
+    top: var(--border-width-shrinking);
+    border-radius: 0.28571429rem; /* Same as for Fomantic-UI's `.ui.button` */
+    /* Gradient copied from https://codepen.io/unnegative/pen/dVwYBq */
+    background: linear-gradient(to bottom right, #B827FC 0%, #2C90FC 25%, #B8FD33 50%, #FEC837 75%, #FD1892 100%);
+    filter: blur(2px);
+    z-index: -1;
+    transition: all var(--transition-duration);
+}
+
+.rainbow-button-container > .rainbow-button:hover + .rainbow-button-background {
+    --border-width-shrinking: 0px;
+    filter: blur(6px) saturate(2);
+}
+
 
 @keyframes animate-logo-colors {
     0% {
