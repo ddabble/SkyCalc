@@ -63,13 +63,12 @@
 }
 
 .rainbow-button-container {
-    --border-width: 5px;
     --border-width-shrinking: 2px;
     --transition-duration: 0.15s;
 
     position: relative;
     width: fit-content;
-    padding: 7px; /* --border-width + --border-width-shrinking */
+    padding: 5px;
     z-index: 0;
 }
 
