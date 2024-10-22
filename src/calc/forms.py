@@ -52,7 +52,7 @@ class MinionTableForm(forms.Form):
     )
     fuel_cost = forms.TypedChoiceField(
         required=False,
-        choices=FuelCostChoice.choices,
+        choices=FuelCostChoice,
         coerce=FuelCostChoice,
         initial=FuelCostChoice.DONT_USE,
         # TODO: make this into a radio menu?
@@ -114,7 +114,7 @@ class MinionTableForm(forms.Form):
     )
 
     bazaar_price = forms.TypedChoiceField(
-        choices=BazaarPriceChoice.choices,
+        choices=BazaarPriceChoice,
         coerce=BazaarPriceChoice,
         initial=BazaarPriceChoice.BUY,
         # TODO: make this into a radio menu?
