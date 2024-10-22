@@ -4,7 +4,7 @@ from typing import override
 from django.contrib import admin
 from django.db.models import Count, Max
 from django.utils.html import format_html
-from django.utils.safestring import mark_safe
+from django.utils.safestring import SafeString, mark_safe
 from simple_history.admin import SimpleHistoryAdmin
 
 from minion.models import MinionItem
@@ -27,16 +27,16 @@ class ItemTierAdmin(admin.ModelAdmin):
     ordering = ['value']
 
     @admin.display(ordering='name', description=ItemTier._meta.get_field('name').verbose_name)
-    def get_name(self, item_tier: ItemTier):
+    def get_name(self, item_tier: ItemTier) -> SafeString:
         return tier_colored_text(item_tier.name, item_tier)
 
     @admin.display(ordering='color_code', description=ItemTier._meta.get_field('color_code').verbose_name)
-    def get_color_code(self, item_tier: ItemTier):
+    def get_color_code(self, item_tier: ItemTier) -> SafeString:
         text = mark_safe(f"<b>{item_tier.color_code_display}</b>")
         return tier_colored_text(text, item_tier)
 
     @admin.display(ordering='item_count', description="number of items")
-    def get_num_items(self, item_tier: ItemTier):
+    def get_num_items(self, item_tier: ItemTier) -> int:
         # noinspection PyUnresolvedReferences
         return item_tier.item_count
 
@@ -53,7 +53,7 @@ class ItemCategoryAdmin(admin.ModelAdmin):
     ordering = ['name']
 
     @admin.display(ordering='item_count', description="number of items")
-    def get_num_items(self, item_category: ItemCategory):
+    def get_num_items(self, item_category: ItemCategory) -> int:
         # noinspection PyUnresolvedReferences
         return item_category.item_count
 
@@ -95,7 +95,7 @@ class MaterialAdmin(SimpleHistoryAdmin):
     readonly_fields = ['get_img__form']
 
     @admin.display(ordering='color_code', description=Material._meta.get_field('color_code').verbose_name)
-    def get_color_code(self, material: Material):
+    def get_color_code(self, material: Material) -> SafeString | None:
         if not material.color_code:
             return None
 
@@ -103,7 +103,7 @@ class MaterialAdmin(SimpleHistoryAdmin):
         return colored_text(text, material.color_code_display)
 
     @admin.display(ordering='skull_skin', description=Material._meta.get_field('skull_skin').verbose_name)
-    def get_skull_skin(self, material: Material):
+    def get_skull_skin(self, material: Material) -> SafeString | None:
         if not material.skull_skin:
             return None
 
@@ -115,16 +115,16 @@ class MaterialAdmin(SimpleHistoryAdmin):
         </details>""", prettified_skull_skin_json)
 
     @admin.display(ordering='item_count', description="number of items")
-    def get_num_items(self, material: Material):
+    def get_num_items(self, material: Material) -> int:
         # noinspection PyUnresolvedReferences
         return material.item_count
 
     @admin.display(description="rendered image")
-    def get_img__changelist(self, material: Material):
+    def get_img__changelist(self, material: Material) -> SafeString:
         return self.get_img(material, extra_attrs='width="64"')
 
     @admin.display(description="rendered image")
-    def get_img__form(self, material: Material):
+    def get_img__form(self, material: Material) -> SafeString:
         return self.get_img(material)
 
     @override
@@ -135,7 +135,7 @@ class MaterialAdmin(SimpleHistoryAdmin):
         )
 
     @staticmethod
-    def get_img(material: Material, *, extra_attrs: str = ""):
+    def get_img(material: Material, *, extra_attrs: str = "") -> SafeString:
         if not material.image_url:
             return mark_safe("<i>No image URL found.</i>")
         return mark_safe(f"""
@@ -145,7 +145,7 @@ class MaterialAdmin(SimpleHistoryAdmin):
 
 class ItemAdmin(SimpleHistoryAdmin):
     list_display = [
-        'id', 'get_name', 'get_tier', 'get_category', 'get_material', 'get_related_objects',
+        'pk', 'get_name', 'get_tier', 'get_category', 'get_material', 'get_related_objects',
         'npc_sell_price', 'get_extra_data', 'get_last_modified',
     ]
     list_filter = [
@@ -166,14 +166,14 @@ class ItemAdmin(SimpleHistoryAdmin):
             ),
         ),
     ]
-    search_fields = ['id', 'name', 'material__base_material_id', 'material__skull_skin', 'extra_data']
-    ordering = ['id']
+    search_fields = ['pk', 'name', 'material__base_material_id', 'material__skull_skin', 'extra_data']
+    ordering = ['pk']
 
     form = ItemForm
     fieldsets = [
         (None, {
             'fields': [
-                'id', 'name', 'tier', 'category', 'material',
+                'pk', 'name', 'tier', 'category', 'material',
                 'get_material_img',
                 'npc_sell_price', 'extra_data',
             ],
@@ -183,19 +183,19 @@ class ItemAdmin(SimpleHistoryAdmin):
     readonly_fields = ['get_material_img']
 
     @admin.display(ordering='name', description=Item._meta.get_field('name').verbose_name)
-    def get_name(self, item: Item):
+    def get_name(self, item: Item) -> SafeString:
         return item_text(item, popup_link=False)
 
     @admin.display(ordering='tier__value', description=Item._meta.get_field('tier').verbose_name)
-    def get_tier(self, item: Item):
+    def get_tier(self, item: Item) -> SafeString:
         return link_to_admin_change_form(item.tier, text=tier_colored_text(item.tier, item.tier))
 
     @admin.display(ordering='category__name', description=Item._meta.get_field('category').verbose_name)
-    def get_category(self, item: Item):
+    def get_category(self, item: Item) -> SafeString:
         return link_to_admin_change_form(item.category) if item.category else None
 
     @admin.display(description=Item._meta.get_field('material').verbose_name)
-    def get_material(self, item: Item):
+    def get_material(self, item: Item) -> SafeString:
         admin_link = link_to_admin_change_form(item.material)
         if not item.material.image_url:
             return admin_link
@@ -205,7 +205,7 @@ class ItemAdmin(SimpleHistoryAdmin):
         """, item.name)
 
     @admin.display(description="related objects")
-    def get_related_objects(self, item: Item):
+    def get_related_objects(self, item: Item) -> SafeString:
         related_objects = list(get_attrs(item, [
             'minion', 'minion_item',
             *(f'minion_item.{field}' for field in MinionItem.RELATED_FIELDS),
@@ -218,7 +218,7 @@ class ItemAdmin(SimpleHistoryAdmin):
         return html_utils.block_join(obj_strings, sep="<b>&bull;</b>") or None
 
     @admin.display(ordering='extra_data', description=Item._meta.get_field('extra_data').verbose_name)
-    def get_extra_data(self, item: Item):
+    def get_extra_data(self, item: Item) -> SafeString | dict:
         if not item.extra_data:
             # This should display "{}"
             return item.extra_data
@@ -226,12 +226,12 @@ class ItemAdmin(SimpleHistoryAdmin):
         return pre_tag(item.extra_data, max_width="20em", max_num_lines=5)
 
     @admin.display(ordering='last_modified', description="last modified")
-    def get_last_modified(self, item: Item):
+    def get_last_modified(self, item: Item) -> str:
         # noinspection PyUnresolvedReferences
         return long_datetime_format(item.last_modified)
 
     @admin.display(description="rendered material image")
-    def get_material_img(self, item: Item):
+    def get_material_img(self, item: Item) -> SafeString:
         if not item.material.image_url:
             return mark_safe("<i>No image URL found.</i>")
         return format_html(f"""
@@ -269,7 +269,7 @@ class ItemConversionBaseAdmin(SimpleHistoryAdmin):
     raw_id_fields = ['output_item']
 
     @admin.display(description="input items")
-    def get_input_items(self, item_conversion: ItemConversionBase):
+    def get_input_items(self, item_conversion: ItemConversionBase) -> SafeString:
         item_num_strings = []
         input_item_through: ItemConversionThroughBase
         # noinspection PyProtectedMember
@@ -282,12 +282,12 @@ class ItemConversionBaseAdmin(SimpleHistoryAdmin):
         return html_utils.block_join(item_num_strings, sep="<b>&bull;</b>") or "∅"
 
     @admin.display(ordering='output_item__name', description="output item")
-    def get_output_item(self, item_conversion: ItemConversionBase):
+    def get_output_item(self, item_conversion: ItemConversionBase) -> SafeString:
         text = item_text(item_conversion.output_item, popup_link=False)
         return link_to_admin_change_form(item_conversion.output_item, text=text)
 
     @admin.display(ordering='num_output_items', description="number of output items")
-    def get_num_output_items(self, item_conversion: ItemConversionBase):
+    def get_num_output_items(self, item_conversion: ItemConversionBase) -> str:
         return standard_format_number(item_conversion.num_output_items)
 
     @override
@@ -327,18 +327,18 @@ class CompostableComponentAdmin(SimpleHistoryAdmin):
 
     raw_id_fields = ['item_ptr']
 
-    @admin.display(ordering='item_ptr__pk', description=Item._meta.get_field('id').verbose_name)
-    def get_id(self, compostable: CompostableComponent):
+    @admin.display(ordering='item_ptr__pk', description=Item._meta.pk.verbose_name)
+    def get_id(self, compostable: CompostableComponent) -> str:
         return compostable.item_ptr.pk
 
     @admin.display(ordering='item_ptr__name',
                    description=CompostableComponent._meta.get_field('item_ptr').verbose_name)
-    def get_item_ptr(self, compostable: CompostableComponent):
+    def get_item_ptr(self, compostable: CompostableComponent) -> SafeString:
         text = item_text(compostable.item_ptr, popup_link=False)
         return link_to_admin_change_form(compostable.item_ptr, text=text)
 
     @admin.display(ordering='-organic_matter_quantity', description="amount per compost")
-    def get_amount_per_compost(self, compostable: CompostableComponent):
+    def get_amount_per_compost(self, compostable: CompostableComponent) -> float:
         return CompostableComponent.ORGANIC_MATTER_PER_COMPOST / compostable.organic_matter_quantity
 
 

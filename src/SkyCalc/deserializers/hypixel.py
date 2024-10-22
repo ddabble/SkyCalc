@@ -51,7 +51,7 @@ class ItemDeserializer(ModelDeserializer):
         super().__init__(model_caches=model_caches)
         item_dict = deepcopy(item_dict)
 
-        self.id = item_dict.pop('id')
+        self.pk = item_dict.pop('id')
         self.name = item_dict.pop('name')
         self.tier_data = {
             'tier': item_dict.pop('tier', None),
@@ -123,12 +123,12 @@ class ItemDeserializer(ModelDeserializer):
         return item_material
 
     def create_or_update_item(self) -> Item:
-        field_names = (field.name for field in Item._meta.fields if field.name != 'id')
-        item = self.model_caches.item.get(id=self.id)
+        field_names = (field.name for field in Item._meta.fields if not field.primary_key)
+        item = self.model_caches.item.get(pk=self.pk)
         if item:
             created = changed = False
         else:
-            item = Item(id=self.id)
+            item = Item(pk=self.pk)
             # A created item will necessarily be changed
             created = changed = True
 
@@ -185,13 +185,13 @@ class MinionDeserializer(ModelDeserializer):
             return None
         name = MinionType.get_name_from_item_name(self.item.name)
 
-        minion_type = self.model_caches.minion_type.get(id=generator)
+        minion_type = self.model_caches.minion_type.get(pk=generator)
         if minion_type:
             if update_if_different(minion_type, name=name):
                 self.updated.append(minion_type)
         else:
             minion_type = MinionType.objects.create(
-                id=generator,
+                pk=generator,
                 name=name,
             )
             self.model_caches.minion_type.update(minion_type)

@@ -309,7 +309,7 @@ class MinionDataDeserializer(ModelDeserializer):
             if item_id is None:
                 # The item was removed or should be ignored
                 return None
-            item = self.model_caches.item.get(id=item_id)
+            item = self.model_caches.item.get(pk=item_id)
         else:
             item = self.model_caches.item__name.get(lowercase_name=item_name.lower())
 

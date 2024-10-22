@@ -64,18 +64,18 @@ class ItemCache(ModelCache):
         super().__init__(queryset=queryset)
 
         item: Item
-        self.id_to_item = {
-            item.id: item for item in self.get_queryset()
+        self.pk_to_item = {
+            item.pk: item for item in self.get_queryset()
         }
 
     # noinspection PyShadowingBuiltins
     @override
-    def get(self, *, id: str) -> Item | None:
-        return self.id_to_item.get(id)
+    def get(self, *, pk: str) -> Item | None:
+        return self.pk_to_item.get(pk)
 
     @override
     def update(self, item: Item) -> None:
-        self.id_to_item[item.id] = item
+        self.pk_to_item[item.pk] = item
 
 
 class ItemNameCache(ItemCache):
@@ -166,18 +166,18 @@ class MinionTypeCache(ModelCache):
         super().__init__(queryset=queryset)
 
         minion_type: MinionType
-        self.id_to_type = {
-            minion_type.id: minion_type for minion_type in self.get_queryset()
+        self.pk_to_type = {
+            minion_type.pk: minion_type for minion_type in self.get_queryset()
         }
 
     # noinspection PyShadowingBuiltins
     @override
-    def get(self, *, id: str) -> MinionType | None:
-        return self.id_to_type.get(id)
+    def get(self, *, pk: str) -> MinionType | None:
+        return self.pk_to_type.get(pk)
 
     @override
     def update(self, minion_type: MinionType) -> None:
-        self.id_to_type[minion_type.id] = minion_type
+        self.pk_to_type[minion_type.pk] = minion_type
 
 
 class MinionTypeNameCache(MinionTypeCache):
@@ -319,7 +319,7 @@ class ItemConversionCache(ModelCache, ABC):
 
     @staticmethod
     def _sorted_items(items: Iterable[Item]) -> tuple[Item, ...]:
-        return tuple(sorted(items, key=lambda item: item.id))
+        return tuple(sorted(items, key=lambda item: item.pk))
 
 
 class RecipeCache(ItemConversionCache):

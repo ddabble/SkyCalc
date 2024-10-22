@@ -3,7 +3,7 @@ from typing import override
 from django.contrib import admin
 from django.db.models import Count, Max, Min
 from django.db.models.functions import Concat
-from django.utils.safestring import mark_safe
+from django.utils.safestring import SafeString, mark_safe
 from simple_history.admin import SimpleHistoryAdmin
 
 from item.admin import ItemConversionBaseAdmin, RecipeItemInline
@@ -29,14 +29,14 @@ class MinionProductionItemInline(admin.TabularInline):
 
 
 class MinionTypeAdmin(SimpleHistoryAdmin):
-    list_display = ['id', 'name', 'get_production_items', 'get_cooldown', 'get_storage', 'get_max_minion_tier']
-    search_fields = ['id', 'name', 'production_items__id', 'production_items__name']
-    ordering = ['id']
+    list_display = ['pk', 'name', 'get_production_items', 'get_cooldown', 'get_storage', 'get_max_minion_tier']
+    search_fields = ['pk', 'name', 'production_items__id', 'production_items__name']
+    ordering = ['pk']
 
     inlines = [MinionProductionItemInline]
 
     @admin.display(description="production items")
-    def get_production_items(self, minion_type: MinionType):
+    def get_production_items(self, minion_type: MinionType) -> SafeString:
         item_num_strings = []
         minion_production_items = minion_type.production_items_through.all()
         for production_item in minion_production_items:
@@ -48,17 +48,17 @@ class MinionTypeAdmin(SimpleHistoryAdmin):
         return html_utils.block_join(item_num_strings, sep="<b>&bull;</b>")
 
     @admin.display(ordering='max_cooldown', description=Minion._meta.get_field('cooldown_seconds').verbose_name)
-    def get_cooldown(self, minion_type: MinionType):
+    def get_cooldown(self, minion_type: MinionType) -> str:
         # noinspection PyUnresolvedReferences
         return f"{minion_type.max_cooldown}s→{minion_type.min_cooldown}s"
 
     @admin.display(ordering='min_storage', description=Minion._meta.get_field('storage').verbose_name)
-    def get_storage(self, minion_type: MinionType):
+    def get_storage(self, minion_type: MinionType) -> str:
         # noinspection PyUnresolvedReferences
         return f"{minion_type.min_storage}→{minion_type.max_storage}"
 
     @admin.display(ordering='max_minion_tier', description="highest minion tier")
-    def get_max_minion_tier(self, minion_type: MinionType):
+    def get_max_minion_tier(self, minion_type: MinionType) -> int:
         # noinspection PyUnresolvedReferences
         return minion_type.max_minion_tier
 
@@ -93,23 +93,23 @@ class MinionAdmin(SimpleHistoryAdmin):
 
     @admin.display(ordering=Concat('type__name', 'tier'),
                    description=Minion._meta.get_field('storage').verbose_name)
-    def get_name(self, minion: Minion):
+    def get_name(self, minion: Minion) -> str:
         return minion.name
 
     @admin.display(ordering='type__name', description=Minion._meta.get_field('type').verbose_name)
-    def get_type(self, minion: Minion):
+    def get_type(self, minion: Minion) -> SafeString:
         return link_to_admin_change_form(minion.type)
 
     @admin.display(ordering='cooldown_seconds', description=Minion._meta.get_field('cooldown_seconds').verbose_name)
-    def get_cooldown_seconds(self, minion: Minion):
+    def get_cooldown_seconds(self, minion: Minion) -> str:
         return minion.cooldown_display
 
     @admin.display(ordering='-cooldown_seconds', description="harvests per minute")
-    def get_harvests_per_minute(self, minion: Minion):
+    def get_harvests_per_minute(self, minion: Minion) -> str:
         return standard_format_number(60 * minion.harvests_per_second)
 
     @admin.display(ordering='item_ptr__name', description=Minion._meta.get_field('item_ptr').verbose_name)
-    def get_item_ptr(self, minion: Minion):
+    def get_item_ptr(self, minion: Minion) -> SafeString:
         text = item_text(minion.item_ptr, popup_link=False)
         return link_to_admin_change_form(minion.item_ptr, text=text)
 
@@ -137,7 +137,7 @@ class MinionItemTypeAdmin(SimpleHistoryAdmin):
     filter_horizontal = ['only_used_by']
 
     @admin.display(description=MinionItemType._meta.get_field('only_used_by').verbose_name)
-    def get_only_used_by(self, item_type: MinionItemType):
+    def get_only_used_by(self, item_type: MinionItemType) -> SafeString:
         minion_type_links = [
             link_to_admin_change_form(minion_type)
             for minion_type in item_type.only_used_by.all()
@@ -145,12 +145,12 @@ class MinionItemTypeAdmin(SimpleHistoryAdmin):
         return html_utils.block_join(minion_type_links, sep="<b>&bull;</b>") or None
 
     @admin.display(ordering='minion_item_count', description="number of minion items")
-    def get_num_minion_items(self, item_type: MinionItemType):
+    def get_num_minion_items(self, item_type: MinionItemType) -> int:
         # noinspection PyUnresolvedReferences
         return item_type.minion_item_count
 
     @admin.display(ordering='item_conversion_count', description="number of minion item conversions")
-    def get_num_minion_item_conversions(self, item_type: MinionItemType):
+    def get_num_minion_item_conversions(self, item_type: MinionItemType) -> int:
         # noinspection PyUnresolvedReferences
         return item_type.item_conversion_count
 
@@ -165,31 +165,31 @@ class MinionItemTypeAdmin(SimpleHistoryAdmin):
 
 class MinionItemAdmin(SimpleHistoryAdmin):
     list_display = [
-        'get_id', 'get_item_ptr', 'get_types',
+        'get_pk', 'get_item_ptr', 'get_types',
         'get_only_used_by', 'get_shared_by_all_minions', 'get_max_simultaneously_present', 'get_requires_presence',
     ]
     list_filter = ['types']
     search_fields = [
-        'item_ptr__id', 'item_ptr__name',
+        'item_ptr__pk', 'item_ptr__name',
         'types__name',
         'types__only_used_by__id', 'types__only_used_by__name',
     ]
-    ordering = ['item_ptr__id']
+    ordering = ['item_ptr__pk']
 
     raw_id_fields = ['item_ptr']
     filter_horizontal = ['types']
 
-    @admin.display(ordering='item_ptr__id', description=Item._meta.get_field('id').verbose_name)
-    def get_id(self, minion_item: MinionItem):
-        return minion_item.item_ptr.id
+    @admin.display(ordering='item_ptr__pk', description=Item._meta.pk.verbose_name)
+    def get_pk(self, minion_item: MinionItem) -> str:
+        return minion_item.item_ptr.pk
 
     @admin.display(ordering='item_ptr__name', description=MinionItem._meta.get_field('item_ptr').verbose_name)
-    def get_item_ptr(self, minion_item: MinionItem):
+    def get_item_ptr(self, minion_item: MinionItem) -> SafeString:
         text = item_text(minion_item.item_ptr, popup_link=False)
         return link_to_admin_change_form(minion_item.item_ptr, text=text)
 
     @admin.display(description=MinionItem._meta.get_field('types').verbose_name)
-    def get_types(self, minion_item: MinionItem):
+    def get_types(self, minion_item: MinionItem) -> SafeString:
         item_type_links = [
             link_to_admin_change_form(item_type)
             for item_type in minion_item.types.all()
@@ -197,7 +197,7 @@ class MinionItemAdmin(SimpleHistoryAdmin):
         return html_utils.block_join(item_type_links, sep="<b>&bull;</b>") or None
 
     @admin.display(description=MinionItemType._meta.get_field('only_used_by').verbose_name)
-    def get_only_used_by(self, minion_item: MinionItem):
+    def get_only_used_by(self, minion_item: MinionItem) -> SafeString:
         minion_type_links = [
             link_to_admin_change_form(minion_type)
             for minion_type in minion_item.only_used_by
@@ -205,15 +205,15 @@ class MinionItemAdmin(SimpleHistoryAdmin):
         return html_utils.block_join(minion_type_links, sep="<b>&bull;</b>") or mark_safe("<i>All minion types</i>")
 
     @admin.display(boolean=True, description=MinionItemType._meta.get_field('shared_by_all_minions').verbose_name)
-    def get_shared_by_all_minions(self, minion_item: MinionItem):
+    def get_shared_by_all_minions(self, minion_item: MinionItem) -> bool:
         return minion_item.shared_by_all_minions
 
     @admin.display(description=MinionItemType._meta.get_field('max_simultaneously_present').verbose_name)
-    def get_max_simultaneously_present(self, minion_item: MinionItem):
+    def get_max_simultaneously_present(self, minion_item: MinionItem) -> int:
         return minion_item.max_simultaneously_present
 
     @admin.display(boolean=True, description=MinionItemType._meta.get_field('requires_presence').verbose_name)
-    def get_requires_presence(self, minion_item: MinionItem):
+    def get_requires_presence(self, minion_item: MinionItem) -> bool:
         return minion_item.requires_presence
 
     @override
@@ -247,7 +247,7 @@ class MinionItemConversionAdmin(ItemConversionBaseAdmin):
 
     @admin.display(ordering='for_minion_item_type__name',
                    description=MinionItemConversion._meta.get_field('for_minion_item_type').verbose_name)
-    def get_for_minion_item_type(self, item_conversion: MinionItemConversion):
+    def get_for_minion_item_type(self, item_conversion: MinionItemConversion) -> SafeString:
         return link_to_admin_change_form(item_conversion.for_minion_item_type)
 
     @override
@@ -267,12 +267,12 @@ class MinionItemComponentAdmin(SimpleHistoryAdmin):
 
     raw_id_fields = ['item_ptr']
 
-    @admin.display(ordering='item_ptr__pk', description=Item._meta.get_field('id').verbose_name)
-    def get_id(self, item_component: MinionItemComponent):
+    @admin.display(ordering='item_ptr__pk', description=Item._meta.pk.verbose_name)
+    def get_id(self, item_component: MinionItemComponent) -> str:
         return item_component.item_ptr.pk
 
     @admin.display(ordering='item_ptr__item_ptr__name', description="minion item pointer")
-    def get_item_ptr(self, item_component: MinionItemComponent):
+    def get_item_ptr(self, item_component: MinionItemComponent) -> SafeString:
         text = item_text(item_component.item_ptr.item_ptr, popup_link=False)
         return link_to_admin_change_form(item_component.item_ptr, text=text)
 
@@ -283,7 +283,7 @@ class MinionSpeedBoosterComponentAdmin(MinionItemComponentAdmin):
 
     @admin.display(ordering='boost_percentage',
                    description=MinionSpeedBoosterComponent._meta.get_field('boost_percentage').verbose_name)
-    def get_boost_percentage(self, speed_booster: MinionSpeedBoosterComponent):
+    def get_boost_percentage(self, speed_booster: MinionSpeedBoosterComponent) -> str:
         return speed_booster.boost_percentage_display
 
 
@@ -293,7 +293,7 @@ class MinionConsumableComponentAdmin(MinionItemComponentAdmin):
 
     @admin.display(ordering='duration_seconds',
                    description=MinionConsumableComponent._meta.get_field('duration_seconds').verbose_name)
-    def get_duration(self, consumable: MinionConsumableComponent):
+    def get_duration(self, consumable: MinionConsumableComponent) -> str:
         return consumable.duration_display
 
 
@@ -314,12 +314,12 @@ class MinionFuelComponentAdmin(MinionItemComponentAdmin):
 
     @admin.display(ordering='consumable__duration_seconds',
                    description=MinionConsumableComponent._meta.get_field('duration_seconds').verbose_name)
-    def get_duration(self, fuel: MinionFuelComponent):
+    def get_duration(self, fuel: MinionFuelComponent) -> str:
         return fuel.duration_display
 
     @admin.display(ordering='consumable__item_ptr__item_ptr__name',
                    description=MinionFuelComponent._meta.get_field('consumable').verbose_name)
-    def get_consumable(self, fuel: MinionFuelComponent):
+    def get_consumable(self, fuel: MinionFuelComponent) -> SafeString | None:
         if fuel.is_duration_infinite:
             return None
         text = item_text(fuel.consumable.item_ptr.item_ptr, popup_link=False)
@@ -327,12 +327,12 @@ class MinionFuelComponentAdmin(MinionItemComponentAdmin):
 
     @admin.display(ordering='speed_booster__boost_percentage',
                    description=MinionSpeedBoosterComponent._meta.get_field('boost_percentage').verbose_name)
-    def get_boost_percentage(self, fuel: MinionFuelComponent):
+    def get_boost_percentage(self, fuel: MinionFuelComponent) -> str:
         return fuel.speed_booster.boost_percentage_display
 
     @admin.display(ordering='speed_booster__item_ptr__item_ptr__name',
                    description=MinionFuelComponent._meta.get_field('speed_booster').verbose_name)
-    def get_speed_booster(self, fuel: MinionFuelComponent):
+    def get_speed_booster(self, fuel: MinionFuelComponent) -> SafeString:
         text = item_text(fuel.speed_booster.item_ptr.item_ptr, popup_link=False)
         return link_to_admin_change_form(fuel.speed_booster, text=text)
 
@@ -343,7 +343,7 @@ class AutomatedShippingComponentAdmin(MinionItemComponentAdmin):
 
     @admin.display(ordering='npc_sell_price_percentage',
                    description=AutomatedShippingComponent._meta.get_field('npc_sell_price_percentage').verbose_name)
-    def get_npc_sell_price_percentage(self, automated_shipping: AutomatedShippingComponent):
+    def get_npc_sell_price_percentage(self, automated_shipping: AutomatedShippingComponent) -> str:
         return automated_shipping.npc_sell_price_percentage_display
 
 
