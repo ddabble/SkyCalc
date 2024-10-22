@@ -326,7 +326,7 @@ class Recipe(ItemConversionBase):
     compacting = models.CharField(
         blank=True,
         max_length=3,
-        choices=CompactingChoice.choices,
+        choices=CompactingChoice,
         default=CompactingChoice.NO,
         verbose_name="compacting",
         help_text=f"Whether the recipe is a compacting recipe for the input item(s), such that e.g. a Compactor"
