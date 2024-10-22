@@ -18,7 +18,7 @@ if TYPE_CHECKING:
 class APIResponseCache(models.Model):
     name = models.CharField(max_length=100, unique=True, verbose_name="name")
     url = models.URLField(max_length=500, unique=True, verbose_name="URL")
-    comment = models.TextField(verbose_name="comment")
+    comment = models.TextField(blank=True, verbose_name="comment")
     last_updated = models.DateTimeField(default=timezone_utils.now, verbose_name="last updated")
     expiration_duration_minutes = models.PositiveIntegerField(
         default=30,

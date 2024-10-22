@@ -30,7 +30,7 @@ class Migration(migrations.Migration):
                     "url",
                     models.URLField(max_length=500, unique=True, verbose_name="URL"),
                 ),
-                ("comment", models.TextField(verbose_name="comment")),
+                ("comment", models.TextField(blank=True, verbose_name="comment")),
                 (
                     "last_updated",
                     models.DateTimeField(
@@ -72,7 +72,7 @@ class Migration(migrations.Migration):
                     "url",
                     models.URLField(max_length=500, unique=True, verbose_name="URL"),
                 ),
-                ("comment", models.TextField(verbose_name="comment")),
+                ("comment", models.TextField(blank=True, verbose_name="comment")),
                 (
                     "last_updated",
                     models.DateTimeField(
