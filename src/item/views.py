@@ -123,10 +123,10 @@ class UpdateItemsFromHypixelAPIView(UpdateItemsFromAPIBaseView):
         response_cache = JSONAPIResponseCache.HYPIXEL_ITEMS_API
         response_cache.update_response_if_expired(force_update=True)
 
-        created, updated = hypixel.deserialize_and_update_items(response_cache.response, model_caches=model_caches)
+        changed_items_struct = hypixel.deserialize_and_update_items(response_cache.response, model_caches=model_caches)
 
-        self.add_objects_message(created, "created", request)
-        self.add_objects_message(updated, "updated", request)
+        self.add_objects_message(changed_items_struct.created, "created", request)
+        self.add_objects_message(changed_items_struct.updated, "updated", request)
 
         return self.get_success_response()
 
@@ -145,12 +145,12 @@ class UpdateItemsFromWikiView(UpdateItemsFromAPIBaseView):
         response_cache = HTMLAPIResponseCache.WIKI_MINION_DATA
         response_cache.update_response_if_expired(force_update=True)
 
-        created, updated = wiki.deserialize_and_update_objects(
+        changed_objs_struct = wiki.deserialize_and_update_objects(
             minion_data_lua_response=response_cache.response,
             model_caches=model_caches,
         )
 
-        self.add_objects_message(created, "created", request)
-        self.add_objects_message(updated, "updated", request)
+        self.add_objects_message(changed_objs_struct.created, "created", request)
+        self.add_objects_message(changed_objs_struct.updated, "updated", request)
 
         return self.get_success_response()

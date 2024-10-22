@@ -3,14 +3,13 @@ from enum import Enum, StrEnum
 from functools import cache, cached_property
 from typing import Final, Self, TypeVar, override
 
-from django.db.models import Model
 from lupa import LuaRuntime
 
 from item.models import Item, ItemConversionBase, ItemConversionThroughBase, Recipe
 from minion.models import Minion, MinionItemConversion, MinionItemType, MinionProductionItem, MinionType
 from util.model_utils import update_if_different
 from .caching import ItemConversionCache, LazyCacheStruct
-from .hypixel import ModelDeserializer
+from .hypixel import ChangedObjectsStruct, ModelDeserializer
 
 
 ItemConversionBaseT = TypeVar('ItemConversionBaseT', bound=ItemConversionBase)
@@ -141,16 +140,15 @@ class DropCondition(StrEnum):
 
 
 def deserialize_and_update_objects(
-        *, minion_data_lua_response: str,
-        model_caches: LazyCacheStruct) -> tuple[list[Model], list[Model]]:
+        *, minion_data_lua_response: str, model_caches: LazyCacheStruct
+) -> ChangedObjectsStruct:
     """
     Deserializes the response from `Hypixel's items API <https://api.hypixel.net/resources/skyblock/items>`_
     by creating/updating model objects based on the contents.
 
     :return: A tuple of the created and updated model objects ``(created, updated)``.
     """
-    created: list[Model] = []
-    updated: list[Model] = []
+    changed_objs_struct = ChangedObjectsStruct()
 
     minion_data_deserializer = MinionDataDeserializer(
         minion_data_lua_response=minion_data_lua_response,
@@ -158,10 +156,10 @@ def deserialize_and_update_objects(
     )
     minion_data_deserializer.create_or_update_minion_objects()
 
-    created.extend(minion_data_deserializer.created)
-    updated.extend(minion_data_deserializer.updated)
+    changed_objs_struct.created.extend(minion_data_deserializer.created)
+    changed_objs_struct.updated.extend(minion_data_deserializer.updated)
 
-    return created, updated
+    return changed_objs_struct
 
 
 class MinionDataDeserializer(ModelDeserializer):

@@ -1,5 +1,7 @@
+import dataclasses
 from abc import ABC
 from copy import deepcopy
+from dataclasses import dataclass
 from typing import override
 
 from django.db.models import Model
@@ -11,29 +13,31 @@ from util.model_utils import update_if_different
 from .caching import LazyCacheStruct, MaterialStruct
 
 
-def deserialize_and_update_items(json_response: dict,
-                                 *, model_caches: LazyCacheStruct) -> tuple[list[Model], list[Model]]:
+@dataclass(kw_only=True)
+class ChangedObjectsStruct:
+    created: list[Model] = dataclasses.field(default_factory=list)
+    updated: list[Model] = dataclasses.field(default_factory=list)
+
+
+def deserialize_and_update_items(json_response: dict, *, model_caches: LazyCacheStruct) -> ChangedObjectsStruct:
     """
     Deserializes the response from `Hypixel's items API <https://api.hypixel.net/resources/skyblock/items>`_
     by creating/updating model objects based on the contents.
-
-    :return: A tuple of the created and updated model objects ``(created, updated)``.
     """
-    created: list[Model] = []
-    updated: list[Model] = []
+    changed_objs_struct = ChangedObjectsStruct()
 
     for item_dict in json_response['items']:
         item_deserializer = ItemDeserializer(item_dict, model_caches=model_caches)
         item = item_deserializer.create_or_update_item()
-        created.extend(item_deserializer.created)
-        updated.extend(item_deserializer.updated)
+        changed_objs_struct.created.extend(item_deserializer.created)
+        changed_objs_struct.updated.extend(item_deserializer.updated)
 
         minion_deserializer = MinionDeserializer(item, model_caches=model_caches)
         minion_deserializer.create_or_update_minion_items()
-        created.extend(minion_deserializer.created)
-        updated.extend(minion_deserializer.updated)
+        changed_objs_struct.created.extend(minion_deserializer.created)
+        changed_objs_struct.updated.extend(minion_deserializer.updated)
 
-    return created, updated
+    return changed_objs_struct
 
 
 class ModelDeserializer(ABC):
