@@ -1,5 +1,6 @@
 from collections.abc import Iterable
 from dataclasses import dataclass
+from functools import cached_property
 from typing import Final, override
 
 from django.views.generic import TemplateView
@@ -9,46 +10,46 @@ from item.models import CompostableComponent, Item
 from util.view_utils import BazaarDataMixin
 
 
-@dataclass(kw_only=True)
+@dataclass(frozen=True, kw_only=True)
 class FuelContextStruct:
     item: Item
     fuel_amount: int
     price: float
     bought_from_shop: bool = False
 
-    @property
+    @cached_property
     def num_per_compost(self) -> float:
         return CompostableComponent.MACHINE_FUEL_PER_COMPOST / self.fuel_amount
 
-    @property
+    @cached_property
     def cost_per_compost(self) -> float:
         return self.num_per_compost * self.price
 
 
-@dataclass(kw_only=True)
+@dataclass(frozen=True, kw_only=True)
 class ComposterCalculationDataStruct:
     compost_price: float
     best_fuel_struct: FuelContextStruct
 
 
-@dataclass(kw_only=True)
+@dataclass(frozen=True, kw_only=True)
 class CompostableContextStruct:
     item: Item
     num_per_compost: float
     price: float | None
     calculation_data: ComposterCalculationDataStruct
 
-    @property
+    @cached_property
     def is_sold(self):
         return self.price is not None
 
-    @property
+    @cached_property
     def cost_per_compost(self) -> float | None:
         if not self.is_sold:
             return None
         return self.num_per_compost * self.price
 
-    @property
+    @cached_property
     def profit_per_compost(self) -> float | None:
         if not self.is_sold:
             return None
