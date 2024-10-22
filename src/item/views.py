@@ -152,5 +152,6 @@ class UpdateItemsFromWikiView(UpdateItemsFromAPIBaseView):
 
         self.add_objects_message(changed_objs_struct.created, "created", request)
         self.add_objects_message(changed_objs_struct.updated, "updated", request)
+        self.add_objects_message(changed_objs_struct.deleted, "deleted", request)
 
         return self.get_success_response()

@@ -17,6 +17,7 @@ from .caching import LazyCacheStruct, MaterialStruct
 class ChangedObjectsStruct:
     created: list[Model] = dataclasses.field(default_factory=list)
     updated: list[Model] = dataclasses.field(default_factory=list)
+    deleted: list[Model] = dataclasses.field(default_factory=list)
 
 
 def deserialize_and_update_items(json_response: dict, *, model_caches: LazyCacheStruct) -> ChangedObjectsStruct:
@@ -46,6 +47,7 @@ class ModelDeserializer(ABC):
         self.model_caches = model_caches
         self.created: list[Model] = []
         self.updated: list[Model] = []
+        self.deleted: list[Model] = []
 
 
 class ItemDeserializer(ModelDeserializer):

@@ -158,6 +158,7 @@ def deserialize_and_update_objects(
 
     changed_objs_struct.created.extend(minion_data_deserializer.created)
     changed_objs_struct.updated.extend(minion_data_deserializer.updated)
+    changed_objs_struct.deleted.extend(minion_data_deserializer.deleted)
 
     return changed_objs_struct
 
@@ -210,6 +211,13 @@ class MinionDataDeserializer(ModelDeserializer):
             )
 
     def deserialize_drops_table(self, drops_table, minion_type: MinionType) -> None:
+        # This should get the prefetched `production_items_through__item`
+        minion_type = self.model_caches.minion_type.get(pk=minion_type.pk)
+        item_to_production_item = {
+            prod_item.item: prod_item for prod_item in minion_type.production_items_through.all()
+        }
+        deserialized_production_items = set()
+
         drop_condition_str: str
         for drop_condition_str, drops_item_table in drops_table.items():
             for _index, item_data_table in drops_item_table.items():
@@ -225,9 +233,7 @@ class MinionDataDeserializer(ModelDeserializer):
                     case DropConditionType.SHOULD_IGNORE:
                         pass
                     case DropConditionType.HAS_MINION_PRODUCTION_ITEMS:
-                        production_item = self.model_caches.minion_production_item.get(item=item,
-                                                                                       minion_type=minion_type)
-                        if production_item:
+                        if production_item := item_to_production_item.get(item):
                             if update_if_different(production_item, num_items=num_items):
                                 self.updated.append(production_item)
                         else:
@@ -235,8 +241,11 @@ class MinionDataDeserializer(ModelDeserializer):
                                 item=item,
                                 minion_type=minion_type,
                             )
-                            self.model_caches.minion_production_item.update(production_item)
+                            item_to_production_item[item] = production_item
                             self.created.append(production_item)
+
+                        deserialized_production_items.add(production_item)
+
                     case (DropConditionType.HAS_NORMAL_COMPACTING_RECIPES
                           | DropConditionType.HAS_SUPER_COMPACTING_RECIPES):
                         self._create_or_update_item_conversion_obj(
@@ -260,6 +269,11 @@ class MinionDataDeserializer(ModelDeserializer):
                             num_output_items=num_items,
                             for_minion_item_type=self._get__minion_item_type__from__drop_condition(drop_condition),
                         )
+
+        production_items_to_remove = set(item_to_production_item.values()) - deserialized_production_items
+        for production_item in production_items_to_remove:
+            production_item.delete()
+            self.deleted.append(production_item)
 
     def deserialize_stats_table(self, stats_table, minion_type: MinionType) -> None:
         for index, stats_data_table in stats_table.items():

@@ -12,7 +12,7 @@ from item.models import (
     Recipe, RecipeItem,
 )
 from minion.models import (
-    Minion, MinionItemConversion, MinionItemConversionInput, MinionItemType, MinionProductionItem, MinionType,
+    Minion, MinionItemConversion, MinionItemConversionInput, MinionItemType, MinionType,
 )
 
 
@@ -159,7 +159,7 @@ class MaterialCache(ModelCache):
 
 
 class MinionTypeCache(ModelCache):
-    queryset = MinionType.objects.all()
+    queryset = MinionType.objects.prefetch_related("production_items_through__item")
 
     @override
     def __init__(self, *, queryset: QuerySet = None):
@@ -195,28 +195,6 @@ class MinionTypeNameCache(MinionTypeCache):
     @override
     def get(self, *, lowercase_name: str) -> MinionType | None:
         return self.lowercase_name_to_type.get(lowercase_name)
-
-
-class MinionProductionItemCache(ModelCache):
-    queryset = MinionProductionItem.objects.select_related('item', 'minion_type')
-
-    @override
-    def __init__(self, *, queryset: QuerySet = None):
-        super().__init__(queryset=queryset)
-
-        mpi: MinionProductionItem
-        self.item__and__minion_type__to__production_item = {
-            (mpi.item, mpi.minion_type): mpi for mpi in self.get_queryset()
-        }
-
-    @override
-    def get(self, *, item: Item, minion_type: MinionType) -> MinionProductionItem | None:
-        return self.item__and__minion_type__to__production_item.get((item, minion_type))
-
-    @override
-    def update(self, production_item: MinionProductionItem) -> None:
-        tuple_ = (production_item.item, production_item.minion_type)
-        self.item__and__minion_type__to__production_item[tuple_] = production_item
 
 
 class MinionCache(ModelCache):
@@ -438,7 +416,6 @@ class LazyCacheStruct:
 
     minion_type: MinionTypeCache
     minion_type__name: MinionTypeNameCache
-    minion_production_item: MinionProductionItemCache
     minion: MinionCache
     minion_item_type: MinionItemTypeCache
 
