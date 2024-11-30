@@ -35,7 +35,7 @@ class BazaarToNPCView(BazaarDataMixin, TemplateView):
     NUM_ROWS_ON_TINY_LAYOUT: Final = 6
     # See the entry for "Apr 6, 2021" at https://hypixel-skyblock.fandom.com/wiki/Shops#History
     NPC_DAILY_SELL_LIMIT: Final = 200_000_000
-    MAX_NUM_TO_SELL_DAILY_LIMIT = 20_000
+    MAX_NUM_TO_SELL_DAILY_LIMIT: Final = 20_000
 
     template_name = 'calc/npc_shop/bazaar_to_npc.html'
     extra_context = {
