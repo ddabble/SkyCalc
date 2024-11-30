@@ -899,6 +899,15 @@ class MinionTableView(BazaarDataMixin, QueryParameterFormMixin, FormMixin, Templ
             for compacting_choice in compacting_options:
                 input_items_through = cache.get(item=item, compacting=compacting_choice)
                 if input_items_through:
+                    # DEV: Find a better way to pick a compacting recipe, especially if more items get multiple
+                    #      compacting recipes for the same `CompactingChoice`, like Wheat does
+                    if item.pk == 'WHEAT' and compacting_choice == CompactingChoice.SUPER:
+                        input_items_through = [
+                            input_item_through for input_item_through in input_items_through
+                            # Wheat has two `SUPER` compacting recipes: Enchanted Bread and Enchanted Wheat
+                            if input_item_through.recipe.output_item.pk != 'ENCHANTED_BREAD'
+                        ]
+
                     # Assuming that each item has (at most) one compacting recipe of each kind (CompactingChoice)
                     assert len(input_items_through) == 1
                     (input_item_through,) = input_items_through
