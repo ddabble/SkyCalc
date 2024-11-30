@@ -73,10 +73,10 @@ class MaterialQueryset(models.QuerySet):
         return self.filter(color_code="")
 
     def has_skull_skin(self) -> Self:
-        return self.exclude(skull_skin="")
+        return self.filter(skull_skin__isnull=False)
 
     def has_non_skull_skin(self) -> Self:
-        return self.filter(skull_skin="")
+        return self.filter(skull_skin__isnull=True)
 
 
 class Material(models.Model):
@@ -86,9 +86,10 @@ class Material(models.Model):
     glowing = models.BooleanField(blank=True, default=False)
     color_code = models.CharField(blank=True, max_length=6, verbose_name="color hex code",
                                   help_text="Usually the dye color of a piece of leather armor.")
-    skull_skin = models.TextField(blank=True, verbose_name="skull skin",
-                                  help_text="The Base64 value of a skull skin"
-                                            " (requires 'base_material_id' to have the value 'SKULL_ITEM').")
+    skull_skin = models.JSONField(blank=True, null=True, verbose_name="skull skin",
+                                  help_text="A JSON object with the keys 'value' (the Base64 value of a skull skin)"
+                                            " and 'signature' (not used in this project)."
+                                            " ('base_material_id' must have the value 'SKULL_ITEM' to set this field.)")
 
     objects = MaterialQueryset.as_manager()
     history = HistoricalRecords()

@@ -114,7 +114,7 @@ class ItemDeserializer(ModelDeserializer):
             base_material_id=material,
             glowing=self.material_data['glowing'] or False,
             color_code=color_code,
-            skull_skin=self.material_data['skin'] or "",
+            skull_skin=self.material_data['skin'],
         )
         item_material = self.model_caches.material.get(material_struct=material_struct)
         if not item_material:
@@ -122,7 +122,7 @@ class ItemDeserializer(ModelDeserializer):
                 base_material_id=material_struct.base_material_id,
                 glowing=material_struct.glowing,
                 color_code=material_struct.color_code,
-                skull_skin=material_struct.skull_skin,
+                skull_skin=dataclasses.asdict(material_struct.skull_skin) if material_struct.skull_skin else None,
             )
             self.model_caches.material.update(item_material)
             self.created.append(item_material)

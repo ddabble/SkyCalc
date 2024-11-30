@@ -25,9 +25,10 @@ def skull_skin_dict_from_material(material: Material) -> dict | None:
     if not material.skull_skin:
         return None
 
+    skull_skin = material.skull_skin["value"]
     # `b64decode()` raises an error if the Base64 string's padding is incorrect,
     # so add the max amount of extra padding (see https://stackoverflow.com/a/49459036)
-    skull_skin_with_extra_padding = f"{material.skull_skin}=="
+    skull_skin_with_extra_padding = f"{skull_skin}=="
     skull_skin_json = b64decode(skull_skin_with_extra_padding).decode()
     return json.loads(skull_skin_json)
 

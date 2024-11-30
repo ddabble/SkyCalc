@@ -20,13 +20,30 @@ ItemConversionBaseT = TypeVar('ItemConversionBaseT', bound=ItemConversionBase)
 ItemConversionThroughBaseT = TypeVar('ItemConversionThroughBaseT', bound=ItemConversionThroughBase)
 
 
+@dataclass(frozen=True, kw_only=True)
+class SkullSkinStruct:
+    value: str
+    signature: str
+
 
 @dataclass(frozen=True, kw_only=True)
 class MaterialStruct:
     base_material_id: str
     glowing: bool
     color_code: str
-    skull_skin: str
+    skull_skin: SkullSkinStruct | None
+
+    def __init__(
+        self, base_material_id: str, glowing: bool, color_code: str, skull_skin: SkullSkinStruct | dict | None
+    ):
+        # Must use `object.__setattr__()`, since the dataclass is frozen
+        # (see https://docs.python.org/3/library/dataclasses.html#frozen-instances)
+        object.__setattr__(self, 'base_material_id', base_material_id)
+        object.__setattr__(self, 'glowing', glowing)
+        object.__setattr__(self, 'color_code', color_code)
+        if isinstance(skull_skin, dict):
+            skull_skin = SkullSkinStruct(**skull_skin)
+        object.__setattr__(self, 'skull_skin', skull_skin)
 
     @staticmethod
     def from_obj(material: Material) -> 'MaterialStruct':
