@@ -84,7 +84,7 @@ INSTALLED_APPS = [
 
     # Contains a lot of useful management commands, but is not strictly necessary for the project.
     # See this page for a list of all management commands:
-    # https://django-extensions.readthedocs.io/en/latest/command_extensions.html
+    # https://django-extensions.readthedocs.io/en/stable/command_extensions.html
     'django_extensions',
 
     *(['debug_toolbar'] if USE_DEBUG_TOOLBAR else []),
