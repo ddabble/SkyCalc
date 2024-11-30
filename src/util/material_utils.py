@@ -1,12 +1,13 @@
 import json
 import re
 from base64 import b64decode
+from typing import Final
 
 from item.models import Material
 
 
-SKIN_URL_UUID_REGEX_PARAM = 'uuid'
-SKIN_URL_UUID_REGEX = re.compile(fr"(?P<{SKIN_URL_UUID_REGEX_PARAM}>[0-9a-f]+)/?$")
+SKIN_URL_UUID_REGEX_PARAM: Final = 'uuid'
+SKIN_URL_UUID_REGEX: Final = re.compile(fr"(?P<{SKIN_URL_UUID_REGEX_PARAM}>[0-9a-f]+)/?$")
 
 
 def convert_rgb_to_hex(rgb: str) -> str:

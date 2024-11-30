@@ -1,10 +1,11 @@
 import re
 from functools import wraps
+from typing import Final
 
 from django.utils.safestring import SafeData, mark_safe
 
 
-MULTIPLE_CONSECUTIVE_WHITESPACE_CHARS = re.compile(r"\s{2,}")
+MULTIPLE_CONSECUTIVE_WHITESPACE_CHARS: Final = re.compile(r"\s{2,}")
 
 
 def clean_whitespace(func):
