@@ -634,7 +634,7 @@ class MinionTableView(BazaarDataMixin, QueryParameterFormMixin, FormMixin, Templ
                 if item_conversion_inputs:
                     # Assuming that each item has (at most) one minion item conversion
                     assert len(item_conversion_inputs) == 1
-                    item_conversion_input = item_conversion_inputs[0]
+                    (item_conversion_input,) = item_conversion_inputs
 
                     item_conversion = item_conversion_input.item_conversion
                     output_item = item_conversion.output_item
@@ -901,7 +901,7 @@ class MinionTableView(BazaarDataMixin, QueryParameterFormMixin, FormMixin, Templ
                 if input_items_through:
                     # Assuming that each item has (at most) one compacting recipe of each kind (CompactingChoice)
                     assert len(input_items_through) == 1
-                    input_item_through = input_items_through[0]
+                    (input_item_through,) = input_items_through
 
                     compacting_recipe = input_item_through.recipe
                     output_item = compacting_recipe.output_item

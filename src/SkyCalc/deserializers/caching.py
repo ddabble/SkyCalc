@@ -3,7 +3,7 @@ from collections import defaultdict
 from collections.abc import Iterable
 from dataclasses import dataclass
 from functools import cached_property, reduce
-from typing import Any, ClassVar, Final, TypeVar, override
+from typing import Any, ClassVar, TypeVar, override
 
 from django.db.models import QuerySet
 
@@ -19,10 +19,9 @@ from minion.models import (
 ItemConversionBaseT = TypeVar('ItemConversionBaseT', bound=ItemConversionBase)
 ItemConversionThroughBaseT = TypeVar('ItemConversionThroughBaseT', bound=ItemConversionThroughBase)
 
-MODEL_STRUCT_ARGS: Final = {'eq': True, 'frozen': True, 'unsafe_hash': True, 'kw_only': True}
 
 
-@dataclass(**MODEL_STRUCT_ARGS)
+@dataclass(frozen=True, kw_only=True)
 class MaterialStruct:
     base_material_id: str
     glowing: bool

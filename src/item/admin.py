@@ -160,10 +160,10 @@ class ItemAdmin(SimpleHistoryAdmin):
         ),
         list_filter_factory(
             "has skull material", 'has_skull_material',
-            lambda qs, yes_filter: (
-                qs.filter(material__in=Material.objects.has_skull_skin()) if yes_filter
-                else qs.filter(material__in=Material.objects.has_non_skull_skin())
-            ),
+            lambda qs, yes_filter: (qs.filter(
+                material__in=Material.objects.has_skull_skin() if yes_filter
+                else Material.objects.has_non_skull_skin()
+            )),
         ),
     ]
     search_fields = ['pk', 'name', 'material__base_material_id', 'material__skull_skin', 'extra_data']
@@ -173,7 +173,7 @@ class ItemAdmin(SimpleHistoryAdmin):
     fieldsets = [
         (None, {
             'fields': [
-                'pk', 'name', 'tier', 'category', 'material',
+                'id', 'name', 'tier', 'category', 'material',
                 'get_material_img',
                 'npc_sell_price', 'extra_data',
             ],
