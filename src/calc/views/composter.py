@@ -67,12 +67,12 @@ class ComposterOrganicMatterView(BazaarDataMixin, TemplateView):
     """
     NUM_ROWS_ON_TINY_LAYOUT: Final = 3
     # DEV: Turn this into a model (similar to `CompostableComponent`) if more items are added to the game
-    FUEL_ITEM__TO__FUEL_AMOUNT = {
+    FUEL_ITEM__TO__FUEL_AMOUNT: Final = {
         Item.BIOFUEL: 3000,
         Item.OIL_BARREL: 10_000,
         Item.VOLTA: 10_000,
     }
-    FUEL_ITEM__TO__SHOP_PRICE = {
+    FUEL_ITEM__TO__SHOP_PRICE: Final = {
         Item.BIOFUEL: 20_000,  # See https://hypixel-skyblock.fandom.com/wiki/Biofuel#Obtaining
     }
 
