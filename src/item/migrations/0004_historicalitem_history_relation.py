@@ -6,7 +6,7 @@ import django.db.models.deletion
 
 
 # Code based on
-# https://django-simple-history.readthedocs.io/en/latest/common_issues.html#setting-related-name-makes-django-ask-for-default-value-of-history-relation-when-running-makemigrations
+# https://django-simple-history.readthedocs.io/en/stable/common_issues.html#setting-related-name-makes-django-ask-for-default-value-of-history-relation-when-running-makemigrations
 def set_history_relation_from_id(apps, schema_editor):
     HistoricalItem = apps.get_model("item", "HistoricalItem")
     HistoricalItem.objects.update(history_relation=F("id"))
