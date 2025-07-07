@@ -23,7 +23,8 @@ ItemConversionThroughBaseT = TypeVar('ItemConversionThroughBaseT', bound=ItemCon
 @dataclass(frozen=True, kw_only=True)
 class SkullSkinStruct:
     value: str
-    signature: str
+    # This is apparently occasionally missing
+    signature: str | None = None
 
 
 @dataclass(frozen=True, kw_only=True)
