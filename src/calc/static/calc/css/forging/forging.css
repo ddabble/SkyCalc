@@ -1,0 +1,15 @@
+.forging-calculator-container {
+    font-size: 1rem;
+}
+
+ul.material-list {
+    padding-left: 2em;
+}
+
+ul.material-list > li:not(:last-child) {
+    margin-bottom: 0.5em;
+}
+
+ul.profit-calculation {
+    list-style-type: "= ";
+}

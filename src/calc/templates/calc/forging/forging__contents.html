@@ -1,0 +1,92 @@
+{% load item_tags %}
+
+
+{# Linking `forging.css` is required when including this template #}
+
+<div class="forging-calculator-container">
+
+    <div class="horizontally-scrolling-table-container">
+        {# TODO: Implement sorting #}
+        <table class="ui head stuck unstackable inverted striped celled table"
+               aria-label="Table of profits from selling forged items on the Bazaar"
+               aria-readonly="true">
+            <thead>
+            <tr>
+                <th>Item</th>
+                {% if not tiny_layout %}
+                    <th>Duration</th>
+                    <th>Materials per Item</th>
+                {% endif %}
+                <th>Profit/Trip</th>
+                <th>Profit/24h</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for forgeable_item_struct in forgeable_item_structs %}
+                <tr>
+                    <td>
+                        {% item_text forgeable_item_struct.output_item %}
+                        {% if not tiny_layout %}
+                            <ul class="item-comments-list">
+                                <li class="no-wrap">
+                                    Sell for {% coin_text forgeable_item_struct.bazaar_price %}
+                                </li>
+                            </ul>
+                        {% endif %}
+                    </td>
+                    {% if not tiny_layout %}
+                        <td>{{ forgeable_item_struct.verbose_duration }}</td>
+                        <td>
+                            <ul class="material-list">
+                                {% for input_item_struct in forgeable_item_struct.input_items %}
+                                    <li>
+                                        {% num_items_text input_item_struct.num input_item_struct.item %}
+                                        <ul class="item-comments-list">
+                                            <li class="no-wrap">
+                                                Insta-buy for {% coin_text input_item_struct.bazaar_price %} each
+                                            </li>
+                                        </ul>
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                            <ul class="profit-calculation material-list">
+                                <li class="no-wrap">
+                                    {% coin_text forgeable_item_struct.total_input_items_price %} in total
+                                </li>
+                            </ul>
+                        </td>
+                    {% endif %}
+                    <td>
+                        <b>{% coin_text forgeable_item_struct.all_slots_profit %}</b>
+                        <ul class="profit-calculation item-comments-list">
+                            <li>
+                                <span class="no-wrap">
+                                    {% num_text num_forge_slots %} {% coin_text forgeable_item_struct.bazaar_price %}
+                                </span>
+                                <br/>
+                                <span class="no-wrap">
+                                    &minus; {% num_text num_forge_slots %} {% coin_text forgeable_item_struct.total_input_items_price %}
+                                </span>
+                            </li>
+                            {% if not tiny_layout %}
+                                <li class="no-wrap">
+                                    {% num_text num_forge_slots %} {% coin_text forgeable_item_struct.single_slot_profit %}
+                                </li>
+                            {% endif %}
+                        </ul>
+                    </td>
+                    <td>
+                        <b>{% coin_text forgeable_item_struct.all_slots_profit_per_24h %}</b>
+                        <ul class="profit-calculation item-comments-list">
+                            <li class="no-wrap">
+                                {% num_text forgeable_item_struct.num_in_24h %} {% coin_text forgeable_item_struct.all_slots_profit %}
+                            </li>
+                        </ul>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>

@@ -16,8 +16,8 @@ from util.misc_utils import get_attrs, standard_format_number
 from util.templatetags.html_tags import colored_text, pre_tag
 from .forms import ItemForm
 from .models import (
-    CompostableComponent, Item, ItemCategory, ItemConversionBase, ItemConversionThroughBase, ItemTier, Material,
-    Recipe, RecipeItem,
+    CompostableComponent, ForgeRecipe, ForgeRecipeItem, Item, ItemCategory, ItemConversionBase,
+    ItemConversionThroughBase, ItemTier, Material, Recipe, RecipeItem,
 )
 from .templatetags.item_tags import item_text, num_items_text, tier_colored_text
 
@@ -319,6 +319,33 @@ class RecipeAdmin(ItemConversionBaseAdmin):
     inlines = [RecipeItemInline]
 
 
+class ForgeRecipeItemInline(admin.TabularInline):
+    model = ForgeRecipeItem
+
+    raw_id_fields = ['item']
+
+    min_num = 1
+    max_num = 9
+    extra = 0
+
+
+class ForgeRecipeAdmin(ItemConversionBaseAdmin):
+    list_display = ['__str__', 'get_input_items', 'get_output_item', 'get_duration']
+    list_filter = [
+        'input_items_through__num_items',
+        'input_items__tier',
+        'output_item__tier',
+        ('input_items__category', admin.RelatedOnlyFieldListFilter),
+        ('output_item__category', admin.RelatedOnlyFieldListFilter),
+    ]
+
+    inlines = [ForgeRecipeItemInline]
+
+    @admin.display(ordering='duration_seconds', description="duration")
+    def get_duration(self, recipe: ForgeRecipe) -> str:
+        return recipe.verbose_duration
+
+
 class CompostableComponentAdmin(SimpleHistoryAdmin):
     list_display = ['get_id', 'get_item_ptr', 'organic_matter_quantity', 'get_amount_per_compost']
     search_fields = ['item_ptr__id', 'item_ptr__name']
@@ -348,4 +375,5 @@ admin.site.register(ItemCategory, ItemCategoryAdmin)
 admin.site.register(Material, MaterialAdmin)
 admin.site.register(Item, ItemAdmin)
 admin.site.register(Recipe, RecipeAdmin)
+admin.site.register(ForgeRecipe, ForgeRecipeAdmin)
 admin.site.register(CompostableComponent, CompostableComponentAdmin)

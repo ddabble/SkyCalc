@@ -1,0 +1,13 @@
+ul.item-comments-list {
+    font-size: 80%;
+    margin-top: 0;
+    margin-left: 0;
+    padding-left: 1em;
+    line-height: normal;
+    list-style-type: "– ";
+}
+
+ul.item-comments-list ul {
+    margin-left: 0;
+    padding-left: 2em;
+}

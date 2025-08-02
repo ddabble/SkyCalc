@@ -11,6 +11,7 @@ from django.views import View
 from django.views.generic import TemplateView
 
 from calc.views.composter import ComposterOrganicMatterView
+from calc.views.forging import ForgingView
 from calc.views.npc_shop import BazaarToNPCView
 from util.misc_utils import zigzag_index_of_grid
 from util.view_utils import BazaarDataMixin
@@ -37,9 +38,16 @@ class IndexView(BazaarDataMixin, TemplateView):
                 bazaar_data=self.bazaar_data, tiny_layout=True,
             ),
         )
+        rendered_forging_calculator = render_to_string(
+            'calc/forging/forging__contents.html',
+            context=ForgingView.static__get_context_data(
+                bazaar_data=self.bazaar_data, tiny_layout=True,
+            ),
+        )
         return {
             'rendered_composter_calculator': rendered_composter_calculator,
             'rendered_bazaar_to_npc_calculator': rendered_bazaar_to_npc_calculator,
+            'rendered_forging_calculator': rendered_forging_calculator,
             **self.get_logo_context_data(),
             **super().get_context_data(**kwargs),
         }

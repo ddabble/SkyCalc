@@ -1,5 +1,6 @@
 import re
 from collections.abc import Sequence
+from datetime import timedelta
 from functools import cache, cached_property
 from typing import Final, Self, TypeVar, override
 
@@ -12,6 +13,7 @@ from django.utils.safestring import SafeString, mark_safe
 from simple_history.models import HistoricalRecords
 
 from util.admin_utils import url_to_admin_change_form
+from util.datetime_utils import verbosify_duration
 from util.misc_utils import format_num_str
 from util.model_utils import CachedModelInstanceDescriptor
 from util.validators import hex_color_validator
@@ -340,6 +342,29 @@ class Recipe(ItemConversionBase):
     # history = HistoricalRecords(m2m_fields=[input_items])
 
 
+class ForgeRecipe(ItemConversionBase):
+    input_items = ItemConversionBase.get_input_items_field(
+        through='item.ForgeRecipeItem',
+        related_name='forge_recipes_this_is_an_input_for',
+    )
+    num_output_items: Final = 1
+    output_item = ItemConversionBase.get_output_item_field(
+        related_name='forge_recipes_this_is_an_output_for',
+    )
+    duration_seconds = models.PositiveIntegerField(verbose_name="duration (seconds)")
+
+    # TODO:
+    # history = HistoricalRecords(m2m_fields=[input_items])
+
+    @property
+    def duration(self) -> timedelta:
+        return timedelta(seconds=self.duration_seconds)
+
+    @property
+    def verbose_duration(self) -> str:
+        return verbosify_duration(self.duration)
+
+
 class ItemConversionThroughBase(models.Model):
     NumItemsT = TypeVar('NumItemsT', bound=models.PositiveIntegerField | models.FloatField)
 
@@ -400,6 +425,35 @@ class RecipeItem(ItemConversionThroughBase):
     @override
     def __str__(self):
         return f"{self.num_items_string} for the recipe {self.recipe}"
+
+    def get_absolute_url(self):
+        return url_to_admin_change_form(self.recipe)
+
+
+class ForgeRecipeItem(ItemConversionThroughBase):
+    num_items = ItemConversionThroughBase.get_num_items_field(
+        field=models.PositiveIntegerField,
+    )
+    item = ItemConversionThroughBase.get_item_field(
+        related_name='forge_recipes_this_is_an_input_for_through',
+    )
+    recipe = models.ForeignKey(
+        to=ForgeRecipe,
+        on_delete=models.CASCADE,
+        related_name='input_items_through',
+        verbose_name="forge recipe",
+    )
+
+    history = HistoricalRecords()
+
+    class Meta:
+        constraints = (
+            models.UniqueConstraint(fields=('item', 'recipe'), name="%(class)s_unique_item_per_recipe"),
+        )
+
+    @override
+    def __str__(self):
+        return f"{self.num_items_string} for the forge recipe {self.recipe}"
 
     def get_absolute_url(self):
         return url_to_admin_change_form(self.recipe)

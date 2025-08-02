@@ -23,6 +23,7 @@
 
     <link rel="stylesheet" href="{% static 'calc/css/composter/composter_organic_matter.css' %}"/>
     <link rel="stylesheet" href="{% static 'calc/css/npc_shop/bazaar_to_npc.css' %}"/>
+    <link rel="stylesheet" href="{% static 'calc/css/forging/forging.css' %}"/>
 {% endblock extra_head %}
 
 {% block header %}
@@ -69,6 +70,29 @@
                     </a>
                     <div class="rainbow-button-background"></div>
                 </div>
+            </div>
+
+            <a class="active title">
+                <i class="dropdown icon"></i>
+                Forging Calculator
+            </a>
+            <div class="active content">
+                <p>
+                    A table showing profits from selling forged items on the Bazaar.
+                </p>
+                <p>
+                    <i>
+                        Inspired by
+                        <a href="https://hyminions.herokuapp.com/forge" target="_blank">{% spaceless %}
+                            HyMinions' <q>Forge</q> calculator
+                        {% endspaceless %}</a>.
+                    </i>
+                </p>
+                {{ rendered_forging_calculator }}
+                <br/>
+                <a class="ui inverted button" href="{% url 'forging' %}">
+                    View full calculator
+                </a>
             </div>
 
             <a class="active title">
