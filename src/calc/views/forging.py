@@ -76,7 +76,7 @@ class ForgingView(BazaarDataMixin, TemplateView):
     """
     Displays a table inspired by `HyMinions' "Forge" calculator <https://hyminions.herokuapp.com/forge>`_.
     """
-    NUM_ROWS_ON_TINY_LAYOUT: Final = 4
+    NUM_ROWS_ON_TINY_LAYOUT: Final = 5
 
     # TODO: Add a HOTM level cookie, to know how many forge slots are available
     NUM_FORGE_SLOTS: Final = 7
@@ -124,7 +124,7 @@ class ForgingView(BazaarDataMixin, TemplateView):
             )
             forgeable_item_structs.append(forgeable_item_struct)
 
-        forgeable_item_structs.sort(key=lambda struct: struct.all_slots_profit, reverse=True)
+        forgeable_item_structs.sort(key=lambda struct: struct.all_slots_profit_per_24h, reverse=True)
 
         if tiny_layout:
             forgeable_item_structs = forgeable_item_structs[:cls.NUM_ROWS_ON_TINY_LAYOUT]
