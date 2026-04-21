@@ -209,7 +209,7 @@ class MinionItemType(models.Model):
     # def apply_effects(self, minion, existing_generated_items, ...):
     # TODO: Diamond Spreading: 10%; Potato Spreading: 5%
     # TODO: Solar Panel has different speed boost depending of player presence
-    #       (https://hypixel-skyblock.fandom.com/wiki/Solar_Panel#Day_Saver)
+    #       (https://hypixelskyblock.minecraft.wiki/w/Solar_Panel#Day_Saver)
     # TODO: Berberis Fuel Injector produces 1 Lush Berberis per 5 minutes
     #       (https://hypixel.net/threads/whats-the-berberis-fuel-injector-chance-to-create-lush-berberis.5411699/#post-38431768)
     # TODO: Inferno fuel replaces 4/5 of items with a specialty item

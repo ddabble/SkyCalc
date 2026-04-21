@@ -29,7 +29,7 @@ class APIResponseCacheModelTests(TestCase):
             (JSONAPIResponseCache, 'Hypixel Bazaar API',
              'https://api.hypixel.net/skyblock/bazaar'),
             (HTMLAPIResponseCache, 'SkyBlock (unofficial) wiki minion data',
-             'https://hypixel-skyblock.fandom.com/wiki/Module:Minion/Data'),
+             'https://hypixelskyblock.minecraft.wiki/w/Module:Minion/Data'),
         ]:
             response_caches.append(
                 model.objects.create(

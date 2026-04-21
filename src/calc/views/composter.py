@@ -63,7 +63,7 @@ class CompostableContextStruct:
 class ComposterOrganicMatterView(BazaarDataMixin, TemplateView):
     """
     Displays a table heavily inspired by the "Organic Matter Table" at
-    https://hypixel-skyblock.fandom.com/wiki/Composter#Organic_Matter.
+    https://hypixelskyblock.minecraft.wiki/w/Composter#Organic_Matter.
     """
     NUM_ROWS_ON_TINY_LAYOUT: Final = 3
     # DEV: Turn this into a model (similar to `CompostableComponent`) if more items are added to the game
@@ -73,7 +73,7 @@ class ComposterOrganicMatterView(BazaarDataMixin, TemplateView):
         Item.VOLTA: 10_000,
     }
     FUEL_ITEM__TO__SHOP_PRICE: Final = {
-        Item.BIOFUEL: 20_000,  # See https://hypixel-skyblock.fandom.com/wiki/Biofuel#Obtaining
+        Item.BIOFUEL: 20_000,  # See https://hypixelskyblock.minecraft.wiki/w/Biofuel#Obtaining
     }
 
     template_name = 'calc/composter/composter_organic_matter.html'
