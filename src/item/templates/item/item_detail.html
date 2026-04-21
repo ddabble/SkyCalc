@@ -78,13 +78,13 @@
                         View in Django admin
                     </a>
                 {% endif %}
+                <a class="ui inverted button" href="https://wiki.hypixel.net/?search={{ item.clean_name }}"
+                   target="_blank">
+                    View on the wiki
+                </a>
                 <a class="ui inverted button" href="https://hypixel-skyblock.fandom.com/wiki/{{ item.clean_name }}"
                    target="_blank">
                     View on the unofficial wiki
-                </a>
-                <a class="ui inverted button" href="https://wiki.hypixel.net/?search={{ item.clean_name }}"
-                   target="_blank">
-                    View on the official wiki
                 </a>
                 <a class="ui inverted button" href="https://skyblock.finance/items/{{ item.pk }}"
                    target="_blank">
